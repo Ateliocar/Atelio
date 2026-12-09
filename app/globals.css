@@ -1,0 +1,4 @@
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: #FAF8F4; color: #18241E; font-family: Inter, system-ui, sans-serif; }
+img, video, svg { max-width: 100%; }

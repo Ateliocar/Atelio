@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Atelio – Créer mon garage</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&amp;family=Inter:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FAF8F4}
+a{color:#1E5B44}a:hover{color:#143F2F}
+button,input,select{font-family:inherit}
+button{cursor:pointer}
+.f{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:500}
+.f input,.f select{min-height:46px;border:1.5px solid #8C877C;border-radius:6px;padding:0 12px;font-size:15px;background:#FFFFFF;box-sizing:border-box}
+td,th{padding:10px 12px;text-align:left;border-bottom:1px solid #F0ECE4;font-size:14px;vertical-align:middle}
+th{font-size:13px;color:#5E5A52;font-weight:600}
+@keyframes pgIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes driveIn{from{opacity:0;transform:translateX(-60px)}to{opacity:1;transform:none}}
+.pg{animation:pgIn .45s cubic-bezier(.2,.7,.2,1) both}
+.pg>section,.pg>main,.pg>div{animation:pgIn .6s cubic-bezier(.2,.7,.2,1) both}
+.pg>section:nth-of-type(2),.pg>main{animation-delay:.08s}.pg>section:nth-of-type(3){animation-delay:.16s}.pg>section:nth-of-type(4){animation-delay:.24s}
+.pg a,.pg button{transition:transform .2s ease,box-shadow .2s ease,background-color .2s,color .2s,border-color .2s}
+.pg a[style*="padding"]:hover,.pg button:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(15,59,44,.16)}
+.pg div[style*="border: 1px solid #ECE7DE"]{transition:transform .25s ease,box-shadow .25s ease}
+.pg div[style*="border: 1px solid #ECE7DE"]:hover{transform:translateY(-3px);box-shadow:0 14px 32px rgba(15,59,44,.10)}
+.pg svg[viewBox="0 0 320 120"]{animation:driveIn .9s cubic-bezier(.2,.7,.2,1) .15s both}
+.pg ::selection{background:#C9A45C;color:#0F3B2C}
+@keyframes rvIn{from{opacity:0;translate:0 48px}to{opacity:1;translate:0 0}}
+@keyframes plx{from{translate:0 0}to{translate:0 -90px}}
+@supports (animation-timeline: view()){.pg div[style*="border: 1px solid #ECE7DE"],.pg div[style*="border: 2px solid #ECE7DE"],.pg a.brand,.pg a.model,.rv{animation:rvIn linear both;animation-timeline:view();animation-range:entry 0% cover 28%}.plx{animation:plx linear both;animation-timeline:scroll()}}
+@media (prefers-reduced-motion: reduce){.pg,.pg *{animation:none!important;transition:none!important}}
+/* Atelio · thème léger */
+.pg{background:#FAF8F4!important}
+.pg h1{font-weight:640!important;font-stretch:100%!important;letter-spacing:-.015em}
+.pg [style*="font-weight: 800"]{font-weight:640!important}
+.pg [style*="font-stretch: 115%"],.pg [style*="font-stretch: 118%"]{font-stretch:100%!important}
+.pg div[style*="border: 1px solid #ECE7DE"],.pg section[style*="border: 1px solid #ECE7DE"],.pg aside[style*="border: 1px solid #ECE7DE"]{box-shadow:0 1px 2px rgba(24,36,30,.03),0 12px 32px -16px rgba(24,36,30,.10)}
+.pg header{background:rgba(250,248,244,.88)!important;color:#18241E!important;border-bottom:1px solid #ECE7DE;backdrop-filter:saturate(1.4) blur(14px)}
+.pg header :is(a,span,div,button,strong){color:#2A3631!important}
+.pg header button{border-color:#DDD7CC!important}
+.pg header span[style*="background: #C9A45C"]{color:#FFFFFF!important}
+.pg header span[style*="background: #24503F"]{background:#E6F0EA!important;color:#1E5B44!important}
+.pg header svg [stroke="#F5F0E4"]{stroke:#1E5B44}.pg header svg [fill="#F5F0E4"]{fill:#1E5B44}.pg header svg [stroke="#C9A45C"]{stroke:#B8934A}
+.pg :is(div,section,aside)[style*="background: #0F3B2C"]{background:#EEF4F0!important;color:#18241E!important;border-color:transparent!important}
+.pg :is(div,section,aside)[style*="background: #0F3B2C"] [style*="color: #F5F0E4"]:not([style*="background: #0F3B2C"]):not([style*="background: #18241E"]){color:#18241E!important}
+.pg :is(div,section,aside)[style*="background: #0F3B2C"] :is([style*="color: #C9C5BC"],[style*="color: #D9D6CF"],[style*="color: #B9B3A6"]){color:#5E5A52!important}
+.pg :is(div,section,aside)[style*="background: #0F3B2C"] [style*="color: #C9A45C"]:not([style*="background"]){color:#8A6A2A!important}
+.pg :is(div,section,aside)[style*="background: #0F3B2C"] [style*="#24503F"],.pg :is(div,section,aside)[style*="background: #0F3B2C"] [style*="#4F7565"]{border-color:#D5E4DB!important}
+.pg :is(div,section,aside)[style*="background: #0F3B2C"] [style*="background: #24503F"]{background:#DCEBE2!important}
+.pg :is(div,section,aside)[style*="background: #0F3B2C"] button[style*="background: none"],.pg :is(div,section,aside)[style*="background: #0F3B2C"] button[style*="background: transparent"]{color:#18241E!important}
+.pg button,.pg a,.pg input,.pg select,.pg textarea{transition:background-color .25s,box-shadow .25s,transform .25s,border-color .25s}
+.pg input:focus,.pg select:focus,.pg textarea:focus{outline:none;border-color:#1E5B44!important;box-shadow:0 0 0 4px rgba(30,91,68,.12)}
+.pg th{color:#8C877C!important;font-weight:500!important}
+
+/* Atelio v2 · animations onctueuses */
+html{scroll-behavior:smooth}
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:vtOut .45s cubic-bezier(.4,0,.2,1) both}
+::view-transition-new(root){animation:vtIn .65s cubic-bezier(.16,1,.3,1) both}
+@keyframes vtOut{to{opacity:0;transform:scale(.97);filter:blur(6px)}}
+@keyframes vtIn{from{opacity:0;transform:translateY(24px) scale(1.01);filter:blur(8px)}}
+@keyframes silk{from{opacity:0;translate:0 22px;scale:.985;filter:blur(10px)}to{opacity:1;translate:0 0;scale:1;filter:none}}
+@keyframes pgFade{from{opacity:0}to{opacity:1}}
+@keyframes floatA{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(60px,40px) scale(1.12)}}
+@keyframes floatB{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-70px,-30px) scale(1.08)}}
+@keyframes sheen{from{transform:translateX(-120%) skewX(-18deg)}to{transform:translateX(220%) skewX(-18deg)}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.pg{position:relative;isolation:isolate;overflow-x:clip;animation:pgFade .8s ease both!important}
+.pg::before,.pg::after{content:"";position:fixed;z-index:-1;width:46vw;height:46vw;max-width:640px;max-height:640px;border-radius:50%;pointer-events:none;filter:blur(70px);opacity:.55}
+.pg::before{top:-12vw;right:-8vw;background:radial-gradient(circle,#DCEBE2 0%,rgba(220,235,226,0) 70%);animation:floatA 18s ease-in-out infinite}
+.pg::after{bottom:-14vw;left:-10vw;background:radial-gradient(circle,#F1E6CC 0%,rgba(241,230,204,0) 70%);animation:floatB 22s ease-in-out infinite}
+.sec{animation:silk .7s cubic-bezier(.16,1,.3,1) both!important}
+.sec>*{animation:silk .75s cubic-bezier(.16,1,.3,1) both}
+.sec>*:nth-child(2){animation-delay:.06s}.sec>*:nth-child(3){animation-delay:.12s}.sec>*:nth-child(4){animation-delay:.18s}.sec>*:nth-child(5){animation-delay:.24s}.sec>*:nth-child(n+6){animation-delay:.3s}
+.pg button,.pg a{transition:transform .45s cubic-bezier(.34,1.56,.64,1),box-shadow .45s cubic-bezier(.16,1,.3,1),background-color .35s,color .35s,border-color .35s!important}
+.pg button:hover,.pg a[style*="padding"]:hover{transform:translateY(-2px) scale(1.02)}
+.pg button:active{transform:scale(.97);transition-duration:.12s!important}
+.pg button[style*="background: #0F3B2C"],.pg button[style*="background: #C9A45C"],.pg button[style*="background: #1E5B44"]{position:relative;overflow:hidden}
+.pg button[style*="background: #0F3B2C"]::after,.pg button[style*="background: #C9A45C"]::after,.pg button[style*="background: #1E5B44"]::after{content:"";position:absolute;inset:0 auto 0 0;width:40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transform:translateX(-120%) skewX(-18deg);pointer-events:none}
+.pg button[style*="background: #0F3B2C"]:hover::after,.pg button[style*="background: #C9A45C"]:hover::after,.pg button[style*="background: #1E5B44"]:hover::after{animation:sheen .8s cubic-bezier(.16,1,.3,1)}
+.pg svg{transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
+.pg a:hover svg,.pg button:hover svg,.pg div:hover>svg{transform:scale(1.15) rotate(-6deg)}
+.pg header a:hover svg{transform:rotate(-12deg) scale(1.08)}
+.pg div[style*="border: 1px solid #ECE7DE"],.pg div[style*="border: 2px solid"]{transition:transform .55s cubic-bezier(.16,1,.3,1),box-shadow .55s cubic-bezier(.16,1,.3,1),border-color .35s!important}
+.pg div[style*="border: 1px solid #ECE7DE"]:hover{transform:translateY(-4px)!important;box-shadow:0 2px 4px rgba(24,36,30,.04),0 26px 50px -22px rgba(24,36,30,.22)!important}
+.pg nav button{position:relative}
+.pg nav button:hover{background:#F1EDE6!important;transform:translateX(4px)!important;box-shadow:none!important}
+.pg nav button[aria-current="true"]::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:3px;background:#C9A45C;transform-origin:top;animation:grow .5s cubic-bezier(.16,1,.3,1) both}
+.pg tbody tr{transition:background-color .3s}
+.pg tbody tr:hover{background:#FBF9F4}
+.pg input,.pg select,.pg textarea{transition:border-color .3s,box-shadow .4s cubic-bezier(.16,1,.3,1)!important}
+.pg header{position:sticky;top:0;z-index:30}
+@supports (animation-timeline: scroll()){
+.pg header::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:linear-gradient(90deg,#1E5B44,#C9A45C);transform-origin:left;animation:grow linear both;animation-timeline:scroll(root)}
+.pg section,.pg div[style*="border: 1px solid #ECE7DE"],.pg div[style*="border-radius: 18px"]{animation:silk linear both;animation-timeline:view();animation-range:entry 0% cover 22%}
+}
+@media (prefers-reduced-motion: reduce){.pg,.pg *,.pg::before,.pg::after{animation:none!important;transition:none!important}}
+
+/* Atelio · icônes animées */
+@keyframes ring{0%,100%{rotate:0deg}15%{rotate:16deg}30%{rotate:-14deg}45%{rotate:10deg}60%{rotate:-8deg}75%{rotate:4deg}}
+@keyframes flip{0%{transform:perspective(80px) rotateX(0)}45%{transform:perspective(80px) rotateX(-180deg)}100%{transform:perspective(80px) rotateX(-360deg)}}
+@keyframes bounce{0%,100%{translate:0 0}30%{translate:0 -7px}50%{translate:0 0}65%{translate:0 -3px}80%{translate:0 0}}
+@keyframes drive{0%{translate:0 0}35%{translate:7px 0}45%{translate:7px -1px}60%{translate:-3px 0}100%{translate:0 0}}
+@keyframes twist{0%,100%{rotate:0deg}40%{rotate:-50deg}70%{rotate:12deg}}
+@keyframes write{0%,100%{translate:0 0;rotate:0deg}25%{translate:2px -1px;rotate:-8deg}50%{translate:-1px 1px;rotate:6deg}75%{translate:2px 0;rotate:-4deg}}
+@keyframes flash{0%,100%{scale:1;filter:none}30%{scale:1.25;filter:drop-shadow(0 0 6px #C9A45C) brightness(1.6)}}
+@keyframes spin{to{rotate:360deg}}
+@keyframes starpop{0%{rotate:0deg;scale:1}50%{rotate:144deg;scale:1.35}100%{rotate:216deg;scale:1}}
+@keyframes buzz{0%,100%{translate:0 0}20%{translate:-2px 0}40%{translate:2px 0}60%{translate:-2px 0}80%{translate:2px 0}}
+@keyframes blink{0%,100%{scale:1 1}40%{scale:1 .1}60%{scale:1 1}}
+@keyframes swipe{0%,100%{translate:0 0;rotate:0deg}40%{translate:6px 0;rotate:-8deg}70%{translate:-2px 0;rotate:2deg}}
+@keyframes grow{0%{scale:1 .2}60%{scale:1 1.15}100%{scale:1 1}}
+@keyframes tick{0%,100%{scale:1}35%{scale:.8}65%{scale:1.2}}
+@keyframes hop{0%,100%{translate:0 0}30%{translate:0 -6px}55%{translate:0 0}70%{translate:0 -2px}}
+@keyframes shield{0%,100%{scale:1;filter:none}40%{scale:1.2;filter:drop-shadow(0 0 5px rgba(30,91,68,.6))}}
+@keyframes lift{0%,100%{translate:0 0;rotate:0deg}40%{translate:0 -5px;rotate:-6deg}70%{translate:0 -2px;rotate:3deg}}
+@keyframes drop{0%{translate:0 -8px;scale:1}50%{translate:0 0;scale:1.15 .85}75%{scale:.95 1.05}100%{translate:0 0;scale:1}}
+@keyframes pop{0%,100%{scale:1}40%{scale:1.3}70%{scale:.92}}
+@keyframes nudge{0%,100%{translate:0 0}40%{translate:6px 0}60%{translate:2px 0}80%{translate:5px 0}}
+@keyframes pulse{0%,100%{scale:1}25%{scale:1.2}50%{scale:1}75%{scale:1.12}}
+@keyframes logoRev{0%{rotate:0deg}30%{rotate:-25deg}60%{rotate:10deg}100%{rotate:0deg}}
+@keyframes tapRing{from{box-shadow:0 0 0 0 rgba(201,164,92,.55)}to{box-shadow:0 0 0 14px rgba(201,164,92,0)}}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M6 16V11"]),.pg :is(a,button):active svg:has(path[d^="M6 16V11"]){animation:ring .9s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:top center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M3 10h18"]),.pg :is(a,button):active svg:has(path[d^="M3 10h18"]){animation:flip .8s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M17 6.5"]),.pg :is(a,button):active svg:has(path[d^="M17 6.5"]){animation:bounce .8s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:bottom center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M5 16l1.5"]),.pg :is(a,button):active svg:has(path[d^="M5 16l1.5"]){animation:drive 1s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M14.7 6.3"]),.pg :is(a,button):active svg:has(path[d^="M14.7 6.3"]){animation:twist .9s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M4 20l4-1"]),.pg :is(a,button):active svg:has(path[d^="M4 20l4-1"]){animation:write .9s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:bottom left;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M4 8h3"]),.pg :is(a,button):active svg:has(path[d^="M4 8h3"]){animation:flash .7s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M12 7v5"]),.pg :is(a,button):active svg:has(path[d^="M12 7v5"]){animation:spin 1s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M12 3l2.7"]),.pg :is(a,button):active svg:has(path[d^="M12 3l2.7"]){animation:starpop .9s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M11 18h2"]),.pg :is(a,button):active svg:has(path[d^="M11 18h2"]){animation:buzz .6s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M2 12s4-7"]),.pg :is(a,button):active svg:has(path[d^="M2 12s4-7"]){animation:blink .7s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M2 10h20"]),.pg :is(a,button):active svg:has(path[d^="M2 10h20"]){animation:swipe .8s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M4 20V10"]),.pg :is(a,button):active svg:has(path[d^="M4 20V10"]){animation:grow .8s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:bottom center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M9 6h11"]),.pg :is(a,button):active svg:has(path[d^="M9 6h11"]){animation:tick .7s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M2 20c.8"]),.pg :is(a,button):active svg:has(path[d^="M2 20c.8"]){animation:hop .8s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:bottom center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M12 3l8 3"]),.pg :is(a,button):active svg:has(path[d^="M12 3l8 3"]){animation:shield .9s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M6 2h9"]),.pg :is(a,button):active svg:has(path[d^="M6 2h9"]){animation:lift .8s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:bottom center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M3 7l9-4"]),.pg :is(a,button):active svg:has(path[d^="M3 7l9-4"]){animation:drop .8s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:bottom center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M4 5h16"]),.pg :is(a,button):active svg:has(path[d^="M4 5h16"]){animation:pop .6s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:bottom left;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M5 12h14M13"]),.pg :is(a,button):active svg:has(path[d^="M5 12h14M13"]){animation:nudge .8s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M4 9v6h4"]),.pg :is(a,button):active svg:has(path[d^="M4 9v6h4"]){animation:pulse .8s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M5 12l5 5"]),.pg :is(a,button):active svg:has(path[d^="M5 12l5 5"]){animation:pop .6s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M8 11V7"]),.pg :is(a,button):active svg:has(path[d^="M8 11V7"]){animation:buzz .6s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:center;transform-box:fill-box}
+.pg a:hover svg[aria-label="Atelio"],.pg a:active svg[aria-label="Atelio"]{animation:logoRev .9s cubic-bezier(.34,1.4,.64,1) both!important}
+.pg :is(a,button):active{animation:tapRing .5s ease-out}
+.pg :is(a,button):active svg{scale:.88}
+@media (prefers-reduced-motion: reduce){.pg svg{animation:none!important}}
+/* Atelio · lisibilité boutons foncés */
+.pg header :is(a,span,button,div)[style*="background: #0F3B2C"],.pg header :is(a,span,button,div)[style*="background: #1E5B44"],.pg header :is(a,span,button,div)[style*="background: #143F2F"],.pg header [style*="background: #0F3B2C"] *,.pg header [style*="background: #1E5B44"] *{color:#FFFFFF!important}
+.pg header :is(a,button)[style*="background: #0F3B2C"]:hover{background:#1E5B44!important}
+.pg header .on-dark,.pg header .on-dark *{color:#FFFFFF!important}.pg header a.on-dark:hover{background:#1E5B44!important}
+</style>
+</helmet>
+<div class="pg" style="font-family: Inter, system-ui, sans-serif; color: #18241E; background: #F5F0E4; min-height: 100vh">
+
+<header style="background: #EEF4F0; color: #18241E">
+<div style="max-width: 1240px; margin: 0 auto; padding: 18px 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+<a href="OffrePro.dc.html" style="display: flex; align-items: center; gap: 12px; color: #18241E; text-decoration: none">
+<svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Atelio" style="flex: none; display: block"><circle cx="20" cy="20" r="18" fill="none" stroke="#C9A45C" stroke-width="2"></circle><path d="M12.5 29 L20 11.5 L27.5 29" fill="none" stroke="#C9A45C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path><path d="M15.6 23.4 Q20 20.6 24.4 23.4" fill="none" stroke="#1E5B44" stroke-width="2" stroke-linecap="round"></path><circle cx="20" cy="22" r="1.4" fill="#1E5B44"></circle></svg>
+<span style="font-family: Archivo; font-stretch: 112%; font-weight: 700; font-size: 18px; letter-spacing: .04em; text-transform: uppercase">Atelio</span>
+<span style="background: #C9A45C; color: #0F3B2C; font-family: 'IBM Plex Mono', monospace; font-size: 11px; padding: 4px 8px; border-radius: 20px; letter-spacing: .1em">PRO</span>
+</a>
+<span style="font-size: 14px; color: #6B675F">Enregistré automatiquement · modifiable à tout moment</span>
+</div>
+</header>
+
+<section style="max-width: 1240px; margin: 0 auto; padding: 32px 32px 0">
+<p style="margin: 0 0 8px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: #1E5B44">Créer mon garage · étape {{stepNo}} sur 6</p>
+<h1 style="margin: 0; font-family: Archivo; font-stretch: 118%; font-weight: 800; font-size: 40px">{{stepTitle}}</h1>
+<p style="margin: 8px 0 22px; font-size: 16px; color: #3D3A35; max-width: 760px">Plus votre profil est complet, plus les devis générés sont précis : temps, taux, sous-traitance et disponibilité de l'atelier.</p>
+<nav aria-label="Étapes" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px">
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="6">
+<button type="button" onClick="{{s.go}}" aria-current="{{s.on}}" style="{{s.style}}"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; opacity: .8">{{s.n}}</span><span>{{s.t}}</span></button>
+</sc-for>
+</nav>
+</section>
+
+<main style="max-width: 1240px; margin: 0 auto; padding: 24px 32px 96px; display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+<div style="flex: 999 1 680px; min-width: 0; background: #FFFFFF; border: 1px solid #ECE7DE; border-radius: 18px; padding: 28px; box-shadow: 0 14px 34px -20px rgba(24,36,30,.14)">
+
+<sc-if value="{{s1}}" hint-placeholder-val="{{ true }}">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px">
+<label class="f">Nom du garage<input type="text" value="Atelier Rétro Mécanique"></label>
+<label class="f">SIRET<input type="text" value="[SIRET]"></label>
+<label class="f">Adresse<input type="text" value="12 rue des Ateliers, 69100 Villeurbanne"></label>
+<label class="f">Horaires d'atelier<input type="text" value="Lun.–ven. 8 h–12 h, 13 h 30–18 h"></label>
+<label class="f">Régime de TVA<select><option>TVA 20 %</option><option>Franchise en base</option></select></label>
+<label class="f">Délai moyen avant prise en charge<select><option>1 à 2 semaines</option><option>Moins d'une semaine</option><option>Plus d'un mois</option></select></label>
+</div>
+<h2 style="margin: 26px 0 10px; font-size: 17px; font-weight: 600">Marques et spécialités</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{brands}}" as="b" hint-placeholder-count="6"><button type="button" onClick="{{b.t}}" aria-pressed="{{b.on}}" style="{{b.style}}">{{b.l}}</button></sc-for>
+</div>
+<h2 style="margin: 26px 0 10px; font-size: 17px; font-weight: 600">Assurances et certifications</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px">
+<label class="f">Responsabilité civile pro<input type="text" value="Assureur · n° de contrat"></label>
+<label class="f">Garantie des travaux<select><option>12 mois pièces et main-d'œuvre</option><option>6 mois</option><option>24 mois</option></select></label>
+<label class="f">Qualifications<input type="text" value="Ex. habilitation électrique, soudure"></label>
+<label class="f">Gardiennage des véhicules<select><option>Local fermé et assuré</option><option>Extérieur</option></select></label>
+</div>
+</sc-if>
+
+<sc-if value="{{s2}}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0 0 16px; font-size: 15px; color: #3D3A35">Chaque personne a ses compétences et son taux. Le devis attribue chaque tâche à la bonne compétence et au bon taux.</p>
+<div style="overflow-x: auto">
+<table style="width: 100%; min-width: 680px; border-collapse: collapse">
+<thead><tr><th>Nom</th><th>Poste</th><th>Compétences</th><th>Taux appliqué</th><th>Heures / sem.</th></tr></thead>
+<tbody>
+<sc-for list="{{staff}}" as="e" hint-placeholder-count="4">
+<tr><td style="font-weight: 600">{{e.n}}</td><td>{{e.p}}</td><td><div style="display: flex; flex-wrap: wrap; gap: 4px"><sc-for list="{{e.c}}" as="c" hint-placeholder-count="2"><span style="font-size: 12px; background: #ECE8E0; padding: 3px 8px; border-radius: 18px">{{c}}</span></sc-for></div></td><td>{{e.r}}</td><td>{{e.h}} h</td></tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+<button type="button" onClick="{{addStaff}}" style="margin-top: 14px; min-height: 46px; padding: 0 18px; border-radius: 10px; border: 1.5px dashed #8C877C; background: #FAF9F6; font-size: 15px; font-weight: 600; color: #3D3A35">+ Ajouter un employé</button>
+<div style="margin-top: 16px; font-size: 14px; color: #3D3A35">Capacité de l'équipe : <strong>{{hours}} h par semaine</strong></div>
+</sc-if>
+
+<sc-if value="{{s3}}" hint-placeholder-val="{{ false }}">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 24px">
+<sc-for list="{{counters}}" as="k" hint-placeholder-count="4">
+<div style="border: 1px solid #ECE7DE; border-radius: 16px; padding: 14px 16px">
+<div style="font-size: 14px; font-weight: 500; margin-bottom: 8px">{{k.l}}</div>
+<div style="display: flex; align-items: center; gap: 10px">
+<button type="button" onClick="{{k.minus}}" aria-label="Moins" style="width: 44px; height: 44px; border-radius: 12px; border: 1px solid #CFC8BB; background: #FFFFFF; font-size: 20px">−</button>
+<span style="font-family: Archivo; font-stretch: 115%; font-weight: 800; font-size: 26px; min-width: 32px; text-align: center">{{k.v}}</span>
+<button type="button" onClick="{{k.plus}}" aria-label="Plus" style="width: 44px; height: 44px; border-radius: 12px; border: 1px solid #CFC8BB; background: #FFFFFF; font-size: 20px">+</button>
+</div>
+</div>
+</sc-for>
+</div>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px"><h2 style="margin: 0; font-size: 17px; font-weight: 600">Équipements</h2><span style="font-size: 13px; color: #5E5A52">{{neTxt}}</span></div>
+<p style="margin: 0 0 14px; font-size: 14px; color: #5E5A52">Touchez ce que vous avez à l'atelier. Vous pourrez en ajouter à tout moment dans Profil et tarifs.</p>
+<sc-for list="{{eqGroups}}" as="g" hint-placeholder-count="4">
+<div style="margin-bottom: 16px">
+<div style="font-size: 13px; font-weight: 600; color: #1E5B44; margin-bottom: 8px">{{g.t}}</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{g.items}}" as="q" hint-placeholder-count="6"><button type="button" onClick="{{q.t}}" aria-pressed="{{q.on}}" style="{{q.style}}">{{q.l}}</button></sc-for></div>
+</div>
+</sc-for>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end">
+<label style="flex: 1 1 260px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500">Un équipement qui n'est pas dans la liste<input type="text" value="{{eqDraft}}" onChange="{{eqType}}" placeholder="Ex. : cintreuse de tubes de frein" style="min-height: 44px; border: 1px solid #CFC8BB; border-radius: 12px; padding: 0 12px; font-size: 15px; box-sizing: border-box"></label>
+<button type="button" onClick="{{eqAdd}}" style="min-height: 44px; padding: 0 18px; border-radius: 22px; border: 1.5px solid #1E5B44; background: #FFFFFF; color: #1E5B44; font-size: 14px; font-weight: 600">+ Ajouter</button>
+</div>
+<p style="margin: 16px 0 0; font-size: 14px; color: #5E5A52">Sans un équipement, la tâche qui en a besoin passe automatiquement en sous-traitance dans le devis.</p>
+</sc-if>
+
+<sc-if value="{{s4}}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0 0 16px; font-size: 15px; color: #3D3A35">Les entreprises auxquelles vous confiez certains travaux. Leur tarif et leur délai sont repris dans le devis, avec votre coefficient.</p>
+<div style="overflow-x: auto">
+<table style="width: 100%; min-width: 680px; border-collapse: collapse">
+<thead><tr><th>Entreprise</th><th>Travaux</th><th>Tarif</th><th>Délai</th><th>Coef. appliqué</th></tr></thead>
+<tbody>
+<sc-for list="{{subs}}" as="u" hint-placeholder-count="5">
+<tr><td style="font-weight: 600">{{u.n}}</td><td>{{u.w}}</td><td>{{u.p}}</td><td>{{u.d}}</td><td>{{u.k}}</td></tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+<button type="button" style="margin-top: 14px; min-height: 46px; padding: 0 18px; border-radius: 10px; border: 1.5px dashed #8C877C; background: #FAF9F6; font-size: 15px; font-weight: 600; color: #3D3A35">+ Ajouter un sous-traitant</button>
+</sc-if>
+
+<sc-if value="{{s5}}" hint-placeholder-val="{{ false }}">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px">
+<label class="f">T1 · tôlerie simple (€ / h)<input type="text" value="55"></label>
+<label class="f">T2 · tôlerie, soudure (€ / h)<input type="text" value="62"></label>
+<label class="f">T3 · structure (€ / h)<input type="text" value="70"></label>
+<label class="f">Mécanique M1 / M2 (€ / h)<input type="text" value="58 / 66"></label>
+<label class="f">Peinture main-d'œuvre (€ / h)<input type="text" value="65"></label>
+<label class="f">Ingrédients peinture (€ / h)<input type="text" value="32"></label>
+<label class="f">Coefficient sur pièces (%)<input type="text" value="15"></label>
+<label class="f">Coefficient sous-traitance (%)<input type="text" value="10"></label>
+<label class="f">Acompte demandé (%)<input type="text" value="30"></label>
+<label class="f">Validité des devis<select><option>30 jours</option><option>15 jours</option><option>60 jours</option></select></label>
+<label class="f">Marge de sécurité sur les temps (%)<input type="text" value="10"></label>
+<label class="f">Frais de gardiennage<input type="text" value="Offerts pendant les travaux"></label>
+</div>
+<p style="margin: 18px 0 0; font-size: 14px; color: #5E5A52">Ces valeurs se retrouvent dans « Mes tarifs » du tableau de bord. Chaque devis reste modifiable ligne par ligne avant envoi.</p>
+</sc-if>
+
+<sc-if value="{{s6}}" hint-placeholder-val="{{ false }}">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 22px">
+<sc-for list="{{recap}}" as="r" hint-placeholder-count="6">
+<div style="background: #F5F0E4; border-radius: 16px; padding: 14px 16px"><div style="font-size: 13px; color: #5E5A52">{{r.l}}</div><div style="font-weight: 600; font-size: 16px; margin-top: 4px">{{r.v}}</div></div>
+</sc-for>
+</div>
+<h2 style="margin: 0 0 10px; font-size: 17px; font-weight: 600">Exemple : comment votre profil chiffre un devis</h2>
+<div style="border: 1px solid #ECE7DE; border-radius: 16px; overflow: hidden">
+<sc-for list="{{demo}}" as="d" hint-placeholder-count="5">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; padding: 12px 16px; border-bottom: 1px solid #F3EFE8; font-size: 14px"><span><strong>{{d.t}}</strong> · {{d.how}}</span><span style="font-weight: 600">{{d.eur}}</span></div>
+</sc-for>
+<div style="display: flex; justify-content: space-between; padding: 14px 16px; background: #EEF4F0; color: #18241E; font-weight: 700"><span>Restauration culasse + soudure plancher · total HT</span><span>1 268 €</span></div>
+</div>
+<p style="margin: 12px 0 0; font-size: 14px; color: #5E5A52">Le devis propose aussi une date de début selon le planning des ponts et la disponibilité de l'équipe.</p>
+</sc-if>
+
+<div style="display: flex; justify-content: space-between; gap: 12px; margin-top: 28px; border-top: 1px solid #F0ECE4; padding-top: 20px">
+<button type="button" onClick="{{prev}}" style="min-height: 46px; padding: 0 20px; border-radius: 10px; border: 1px solid #CFC8BB; background: #FFFFFF; font-size: 15px; font-weight: 600; color: #3D3A35">← Précédent</button>
+<sc-if value="{{notLast}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{next}}" style="min-height: 46px; padding: 0 22px; border-radius: 10px; border: 0; background: #18241E; color: #F5F0E4; font-size: 15px; font-weight: 600">Suivant →</button></sc-if>
+<sc-if value="{{last}}" hint-placeholder-val="{{ false }}"><a href="Direction.dc.html" style="display: inline-flex; align-items: center; min-height: 46px; padding: 0 22px; border-radius: 10px; background: #C9A45C; color: #0F3B2C; font-size: 15px; font-weight: 600; text-decoration: none">Ouvrir mon tableau de bord →</a></sc-if>
+</div>
+</div>
+
+<aside style="flex: 1 1 300px; min-width: 0; background: #EEF4F0; color: #18241E; border-radius: 18px; padding: 24px">
+<div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: #9A7635">Profil complété</div>
+<div style="font-family: Archivo; font-stretch: 115%; font-weight: 800; font-size: 40px; margin: 6px 0 10px">{{pct}} %</div>
+<div style="height: 6px; background: #DCEBE2; border-radius: 20px; overflow: hidden; margin-bottom: 18px"><div style="width: {{pct}}%; height: 100%; background: #C9A45C"></div></div>
+<div style="font-size: 14px; font-weight: 600; margin-bottom: 8px">Ce que ça sert dans le devis</div>
+<div style="font-size: 14px; line-height: 1.7; color: #6B675F">Équipe → bon taux par tâche<br>Ponts et cabines → date de début<br>Équipements → fait maison ou sous-traité<br>Sous-traitants → prix et délais réels<br>Tarifs et coefficients → montant final<br>Assurances → mention sur le devis</div>
+</aside>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1900}}'>
+class Component extends DCLogic {
+goStep(n) {
+this.setState({ step: n });
+const up = () => { try { window.scrollTo({ top: 0, behavior: 'smooth' }); document.querySelectorAll('*').forEach(el => { if (!el.closest('nav') && el.scrollTop > 0 && el.scrollHeight > el.clientHeight + 4) el.scrollTo({ top: 0, behavior: 'smooth' }); }); } catch (e) {} };
+up(); setTimeout(up, 60);
+}
+constructor(p) {
+super(p);
+this.state = { step: 1, ponts: 3, cabines: 1, marbre: 1, places: 8, extra: 0,
+br: { Renault: true, Citroën: true, Peugeot: true }, eq: { 'Poste à souder MIG': true, 'Soudure par points': true, 'Sableuse': true, 'Banc de géométrie': true, 'Four de cabine': true, 'Pistolets HVLP': true, 'Banc moteur': true, 'Valise de diagnostic': true, 'Pont élévateur 2 colonnes': true, 'Pont élévateur 4 colonnes': true, 'Machine à pneus': true, 'Équilibreuse': true, 'Chargeur-mainteneur de batteries': true, 'Fontaine de dégraissage': true, 'Presse hydraulique': true, 'Grue d’atelier': true }, eqCustom: [], eqDraft: '' };
+}
+renderVals() {
+const s = this.state;
+const T = ['Entreprise', 'Équipe', 'Atelier', 'Sous-traitants', 'Tarifs', 'Récapitulatif'];
+const TT = ['Votre entreprise', 'Votre équipe et ses compétences', 'Votre atelier et ses équipements', 'Vos sous-traitants', 'Vos tarifs et conditions', 'Récapitulatif'];
+const steps = T.map((t, i) => { const on = s.step === i + 1, done = s.step > i + 1;
+return { n: (done ? '✓ ' : '') + '0' + (i + 1), t, on, go: () => this.goStep(i + 1),
+style: 'min-height: 52px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 2px; padding: 6px 12px; border-radius: 12px; font-size: 14px; font-weight: 600; text-align: left; border: 1.5px solid ' + (on ? '#1E5B44' : '#ECE7DE') + '; background: ' + (on ? '#E6F0EA' : (done ? '#F3EFE8' : '#FFFFFF')) + '; color: ' + (on ? '#143F2F' : '#18241E') }; });
+const chip = (on) => 'min-height: 44px; padding: 0 14px; border-radius: 22px; font-size: 14px; font-weight: 600; border: 1.5px solid ' + (on ? '#1E5B44' : '#ECE7DE') + '; background: ' + (on ? '#E6F0EA' : '#FFFFFF') + '; color: ' + (on ? '#143F2F' : '#3D3A35');
+const tog = (key, l) => ({ l, on: !!s[key][l], style: chip(!!s[key][l]), t: () => this.setState({ [key]: Object.assign({}, s[key], { [l]: !s[key][l] }) }) });
+const brands = ['Renault', 'Citroën', 'Peugeot', 'Volkswagen', 'Mini', 'BMW', 'Porsche', 'Mercedes-Benz', 'Toutes marques'].map(l => tog('br', l));
+const EG = [
+['Carrosserie et tôlerie', ['Poste à souder MIG', 'Poste à souder TIG', 'Soudure par points', 'Marbre', 'Redresseur (spotter)', 'Plieuse-cisaille', 'Roue anglaise', 'Outils de débosselage sans peinture']],
+['Peinture', ['Four de cabine', 'Aire de préparation ventilée', 'Plan aspirant', 'Spectrophotomètre', 'Laboratoire de teintes', 'Séchage infrarouge', 'Pistolets HVLP', 'Lustreuse']],
+['Décapage et nettoyage', ['Sableuse', 'Aérogommeuse', 'Cabine de microbillage', 'Bac de décapage chimique', 'Nettoyeur à ultrasons', 'Fontaine de dégraissage']],
+['Mécanique et moteur', ['Banc moteur', 'Rectifieuse', 'Presse hydraulique', 'Grue d’atelier', 'Support moteur rotatif', 'Rodeuse de soupapes', 'Tour', 'Perceuse à colonne']],
+['Diagnostic et réglages', ['Valise de diagnostic', 'Banc de géométrie', 'Banc de freinage', 'Banc de puissance', 'Analyseur de gaz', 'Lampe stroboscopique', 'Endoscope']],
+['Levage et manutention', ['Pont élévateur 4 colonnes', 'Pont élévateur 2 colonnes', 'Pont ciseaux', 'Rôtissoire de caisse', 'Chariots porte-roues', 'Cric rouleur']],
+['Roues, électricité et clim', ['Machine à pneus', 'Équilibreuse', 'Dresseur de jantes', 'Station de climatisation', 'Chargeur-mainteneur de batteries', 'Testeur de batterie']],
+['Sellerie', ['Machine à coudre industrielle', 'Agrafeuse pneumatique', 'Machine à boutons']]
+];
+const eqGroups = EG.map(([g, items]) => ({ t: g, items: items.map(l => tog('eq', l)) })).concat(s.eqCustom.length ? [{ t: 'Ajoutés par vous', items: s.eqCustom.map(l => tog('eq', l)) }] : []);
+const equip = [];
+let staff = [
+{ n: 'Antoine R.', p: 'Gérant, chef d’atelier', c: ['Mécanique M2', 'Diagnostic'], r: 'M2 · 66 €', h: 39 },
+{ n: 'Karim B.', p: 'Carrossier-tôlier', c: ['Tôlerie T3', 'Soudure', 'Marbre'], r: 'T3 · 70 €', h: 39 },
+{ n: 'Léa M.', p: 'Peintre', c: ['Peinture', 'Préparation', 'Teintes d’origine'], r: 'Peinture · 65 €', h: 35 },
+{ n: 'Hugo P.', p: 'Apprenti mécanicien', c: ['Mécanique M1'], r: 'M1 · 58 €', h: 35 }
+];
+for (let i = 0; i < s.extra; i++) staff = staff.concat([{ n: 'Nouvel employé', p: 'À renseigner', c: ['Compétence'], r: '–', h: 35 }]);
+const hours = staff.reduce((a, e) => a + e.h, 0);
+const cnt = (k, l) => ({ l, v: s[k], minus: () => this.setState({ [k]: Math.max(0, s[k] - 1) }), plus: () => this.setState({ [k]: s[k] + 1 }) });
+const counters = [cnt('ponts', 'Ponts élévateurs'), cnt('cabines', 'Cabines de peinture'), cnt('marbre', 'Postes de marbre'), cnt('places', 'Places de stockage')];
+const subs = [
+{ n: 'Atelier de rectification', w: 'Rectification culasse, rodage soupapes', p: '280 € forfait', d: '8 jours', k: '+ 10 %' },
+{ n: 'Chromeur partenaire', w: 'Chromage pare-chocs et enjoliveurs', p: 'sur devis', d: '3 semaines', k: '+ 10 %' },
+{ n: 'Sellier partenaire', w: 'Garnissage, cuir', p: '45 € / h', d: '2 semaines', k: '+ 10 %' },
+{ n: 'Sableur partenaire', w: 'Sablage caisse et pièces', p: '650 € caisse nue', d: '5 jours', k: '+ 10 %' },
+{ n: 'Électricien auto partenaire', w: 'Réfection démarreur, alternateur', p: '90 € forfait', d: '4 jours', k: '+ 10 %' }
+];
+const nb = Object.keys(s.br).filter(k => s.br[k]).length, ne = Object.keys(s.eq).filter(k => s.eq[k]).length;
+const recap = [
+{ l: 'Équipe', v: staff.length + ' personnes · ' + hours + ' h / sem.' }, { l: 'Atelier', v: s.ponts + ' ponts · ' + s.cabines + ' cabine(s) · ' + s.marbre + ' marbre' },
+{ l: 'Équipements', v: ne + ' déclarés' }, { l: 'Sous-traitants', v: subs.length + ' entreprises' },
+{ l: 'Marques', v: nb + ' sélectionnées' }, { l: 'Conditions', v: 'Acompte 30 % · devis 30 jours' }
+];
+const demo = [
+{ t: 'Dépose culasse', how: '3 h × M2 66 € (Antoine)', eur: '198 €' },
+{ t: 'Rectification culasse', how: 'Atelier de rectification · 280 € + 10 %', eur: '308 €' },
+{ t: 'Soudure plancher AR', how: '6 h × T2 62 € (Karim) + 10 % sécurité', eur: '409 €' },
+{ t: 'Peinture zone', how: '1,5 h × 65 € + ingrédients 32 € / h (Léa)', eur: '146 €' },
+{ t: 'Pièces', how: 'joints, tôle, cire · 180 € + 15 %', eur: '207 €' }
+];
+const pct = [30, 50, 65, 80, 95, 100][s.step - 1];
+return { steps, stepNo: s.step, stepTitle: TT[s.step - 1], s1: s.step === 1, s2: s.step === 2, s3: s.step === 3, s4: s.step === 4, s5: s.step === 5, s6: s.step === 6,
+last: s.step === 6, notLast: s.step < 6, prev: () => this.goStep(Math.max(1, s.step - 1)), next: () => this.goStep(Math.min(6, s.step + 1)),
+brands, equip, eqGroups, neTxt: ne + ' équipements déclarés', eqDraft: s.eqDraft, eqType: (e) => this.setState({ eqDraft: e.target.value }),
+eqAdd: () => { const v = (s.eqDraft || '').trim(); if (!v) return; this.setState({ eqCustom: s.eqCustom.concat([v]), eq: Object.assign({}, s.eq, { [v]: true }), eqDraft: '' }); },
+staff, hours, addStaff: () => this.setState({ extra: s.extra + 1 }), counters, subs, recap, demo, pct };
+}
+}
+</script>
+</body>
+</html>
