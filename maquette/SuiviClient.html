@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Atelio – Suivi de ma voiture au garage</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&amp;family=Inter:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FAF8F4}
+a{color:#1E5B44}a:hover{color:#143F2F}
+button,input{font-family:inherit}
+button{cursor:pointer}
+.ph{background:repeating-linear-gradient(135deg,#DDD8CD 0 8px,#E7E3DA 8px 16px)}
+@keyframes pgIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes driveIn{from{opacity:0;transform:translateX(-60px)}to{opacity:1;transform:none}}
+.pg{animation:pgIn .45s cubic-bezier(.2,.7,.2,1) both}
+.pg>section,.pg>main,.pg>div{animation:pgIn .6s cubic-bezier(.2,.7,.2,1) both}
+.pg>section:nth-of-type(2),.pg>main{animation-delay:.08s}.pg>section:nth-of-type(3){animation-delay:.16s}.pg>section:nth-of-type(4){animation-delay:.24s}
+.pg a,.pg button{transition:transform .2s ease,box-shadow .2s ease,background-color .2s,color .2s,border-color .2s}
+.pg a[style*="padding"]:hover,.pg button:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(15,59,44,.16)}
+.pg div[style*="border: 1px solid #ECE7DE"]{transition:transform .25s ease,box-shadow .25s ease}
+.pg div[style*="border: 1px solid #ECE7DE"]:hover{transform:translateY(-3px);box-shadow:0 14px 32px rgba(15,59,44,.10)}
+.pg svg[viewBox="0 0 320 120"]{animation:driveIn .9s cubic-bezier(.2,.7,.2,1) .15s both}
+.pg ::selection{background:#C9A45C;color:#0F3B2C}
+@keyframes rvIn{from{opacity:0;translate:0 48px}to{opacity:1;translate:0 0}}
+@keyframes plx{from{translate:0 0}to{translate:0 -90px}}
+@supports (animation-timeline: view()){.pg div[style*="border: 1px solid #ECE7DE"],.pg div[style*="border: 2px solid #ECE7DE"],.pg a.brand,.pg a.model,.rv{animation:rvIn linear both;animation-timeline:view();animation-range:entry 0% cover 28%}.plx{animation:plx linear both;animation-timeline:scroll()}}
+@media (prefers-reduced-motion: reduce){.pg,.pg *{animation:none!important;transition:none!important}}
+/* Atelio · thème léger */
+.pg{background:#FAF8F4!important}
+.pg h1{font-weight:640!important;font-stretch:100%!important;letter-spacing:-.015em}
+.pg [style*="font-weight: 800"]{font-weight:640!important}
+.pg [style*="font-stretch: 115%"],.pg [style*="font-stretch: 118%"]{font-stretch:100%!important}
+.pg div[style*="border: 1px solid #ECE7DE"],.pg section[style*="border: 1px solid #ECE7DE"],.pg aside[style*="border: 1px solid #ECE7DE"]{box-shadow:0 1px 2px rgba(24,36,30,.03),0 12px 32px -16px rgba(24,36,30,.10)}
+.pg header{background:rgba(250,248,244,.88)!important;color:#18241E!important;border-bottom:1px solid #ECE7DE;backdrop-filter:saturate(1.4) blur(14px)}
+.pg header :is(a,span,div,button,strong){color:#2A3631!important}
+.pg header button{border-color:#DDD7CC!important}
+.pg header span[style*="background: #C9A45C"]{color:#FFFFFF!important}
+.pg header span[style*="background: #24503F"]{background:#E6F0EA!important;color:#1E5B44!important}
+.pg header svg [stroke="#F5F0E4"]{stroke:#1E5B44}.pg header svg [fill="#F5F0E4"]{fill:#1E5B44}.pg header svg [stroke="#C9A45C"]{stroke:#B8934A}
+.pg :is(div,section,aside)[style*="background: #0F3B2C"]{background:#EEF4F0!important;color:#18241E!important;border-color:transparent!important}
+.pg :is(div,section,aside)[style*="background: #0F3B2C"] [style*="color: #F5F0E4"]:not([style*="background: #0F3B2C"]):not([style*="background: #18241E"]){color:#18241E!important}
+.pg :is(div,section,aside)[style*="background: #0F3B2C"] :is([style*="color: #C9C5BC"],[style*="color: #D9D6CF"],[style*="color: #B9B3A6"]){color:#5E5A52!important}
+.pg :is(div,section,aside)[style*="background: #0F3B2C"] [style*="color: #C9A45C"]:not([style*="background"]){color:#8A6A2A!important}
+.pg :is(div,section,aside)[style*="background: #0F3B2C"] [style*="#24503F"],.pg :is(div,section,aside)[style*="background: #0F3B2C"] [style*="#4F7565"]{border-color:#D5E4DB!important}
+.pg :is(div,section,aside)[style*="background: #0F3B2C"] [style*="background: #24503F"]{background:#DCEBE2!important}
+.pg :is(div,section,aside)[style*="background: #0F3B2C"] button[style*="background: none"],.pg :is(div,section,aside)[style*="background: #0F3B2C"] button[style*="background: transparent"]{color:#18241E!important}
+.pg button,.pg a,.pg input,.pg select,.pg textarea{transition:background-color .25s,box-shadow .25s,transform .25s,border-color .25s}
+.pg input:focus,.pg select:focus,.pg textarea:focus{outline:none;border-color:#1E5B44!important;box-shadow:0 0 0 4px rgba(30,91,68,.12)}
+.pg th{color:#8C877C!important;font-weight:500!important}
+
+/* Atelio v2 · animations onctueuses */
+html{scroll-behavior:smooth}
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:vtOut .45s cubic-bezier(.4,0,.2,1) both}
+::view-transition-new(root){animation:vtIn .65s cubic-bezier(.16,1,.3,1) both}
+@keyframes vtOut{to{opacity:0;transform:scale(.97);filter:blur(6px)}}
+@keyframes vtIn{from{opacity:0;transform:translateY(24px) scale(1.01);filter:blur(8px)}}
+@keyframes silk{from{opacity:0;translate:0 22px;scale:.985;filter:blur(10px)}to{opacity:1;translate:0 0;scale:1;filter:none}}
+@keyframes pgFade{from{opacity:0}to{opacity:1}}
+@keyframes floatA{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(60px,40px) scale(1.12)}}
+@keyframes floatB{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-70px,-30px) scale(1.08)}}
+@keyframes sheen{from{transform:translateX(-120%) skewX(-18deg)}to{transform:translateX(220%) skewX(-18deg)}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.pg{position:relative;isolation:isolate;overflow-x:clip;animation:pgFade .8s ease both!important}
+.pg::before,.pg::after{content:"";position:fixed;z-index:-1;width:46vw;height:46vw;max-width:640px;max-height:640px;border-radius:50%;pointer-events:none;filter:blur(70px);opacity:.55}
+.pg::before{top:-12vw;right:-8vw;background:radial-gradient(circle,#DCEBE2 0%,rgba(220,235,226,0) 70%);animation:floatA 18s ease-in-out infinite}
+.pg::after{bottom:-14vw;left:-10vw;background:radial-gradient(circle,#F1E6CC 0%,rgba(241,230,204,0) 70%);animation:floatB 22s ease-in-out infinite}
+.sec{animation:silk .7s cubic-bezier(.16,1,.3,1) both!important}
+.sec>*{animation:silk .75s cubic-bezier(.16,1,.3,1) both}
+.sec>*:nth-child(2){animation-delay:.06s}.sec>*:nth-child(3){animation-delay:.12s}.sec>*:nth-child(4){animation-delay:.18s}.sec>*:nth-child(5){animation-delay:.24s}.sec>*:nth-child(n+6){animation-delay:.3s}
+.pg button,.pg a{transition:transform .45s cubic-bezier(.34,1.56,.64,1),box-shadow .45s cubic-bezier(.16,1,.3,1),background-color .35s,color .35s,border-color .35s!important}
+.pg button:hover,.pg a[style*="padding"]:hover{transform:translateY(-2px) scale(1.02)}
+.pg button:active{transform:scale(.97);transition-duration:.12s!important}
+.pg button[style*="background: #0F3B2C"],.pg button[style*="background: #C9A45C"],.pg button[style*="background: #1E5B44"]{position:relative;overflow:hidden}
+.pg button[style*="background: #0F3B2C"]::after,.pg button[style*="background: #C9A45C"]::after,.pg button[style*="background: #1E5B44"]::after{content:"";position:absolute;inset:0 auto 0 0;width:40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transform:translateX(-120%) skewX(-18deg);pointer-events:none}
+.pg button[style*="background: #0F3B2C"]:hover::after,.pg button[style*="background: #C9A45C"]:hover::after,.pg button[style*="background: #1E5B44"]:hover::after{animation:sheen .8s cubic-bezier(.16,1,.3,1)}
+.pg svg{transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
+.pg a:hover svg,.pg button:hover svg,.pg div:hover>svg{transform:scale(1.15) rotate(-6deg)}
+.pg header a:hover svg{transform:rotate(-12deg) scale(1.08)}
+.pg div[style*="border: 1px solid #ECE7DE"],.pg div[style*="border: 2px solid"]{transition:transform .55s cubic-bezier(.16,1,.3,1),box-shadow .55s cubic-bezier(.16,1,.3,1),border-color .35s!important}
+.pg div[style*="border: 1px solid #ECE7DE"]:hover{transform:translateY(-4px)!important;box-shadow:0 2px 4px rgba(24,36,30,.04),0 26px 50px -22px rgba(24,36,30,.22)!important}
+.pg nav button{position:relative}
+.pg nav button:hover{background:#F1EDE6!important;transform:translateX(4px)!important;box-shadow:none!important}
+.pg nav button[aria-current="true"]::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:3px;background:#C9A45C;transform-origin:top;animation:grow .5s cubic-bezier(.16,1,.3,1) both}
+.pg tbody tr{transition:background-color .3s}
+.pg tbody tr:hover{background:#FBF9F4}
+.pg input,.pg select,.pg textarea{transition:border-color .3s,box-shadow .4s cubic-bezier(.16,1,.3,1)!important}
+.pg header{position:sticky;top:0;z-index:30}
+@supports (animation-timeline: scroll()){
+.pg header::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:linear-gradient(90deg,#1E5B44,#C9A45C);transform-origin:left;animation:grow linear both;animation-timeline:scroll(root)}
+.pg section,.pg div[style*="border: 1px solid #ECE7DE"],.pg div[style*="border-radius: 18px"]{animation:silk linear both;animation-timeline:view();animation-range:entry 0% cover 22%}
+}
+@media (prefers-reduced-motion: reduce){.pg,.pg *,.pg::before,.pg::after{animation:none!important;transition:none!important}}
+
+/* Atelio · icônes animées */
+@keyframes ring{0%,100%{rotate:0deg}15%{rotate:16deg}30%{rotate:-14deg}45%{rotate:10deg}60%{rotate:-8deg}75%{rotate:4deg}}
+@keyframes flip{0%{transform:perspective(80px) rotateX(0)}45%{transform:perspective(80px) rotateX(-180deg)}100%{transform:perspective(80px) rotateX(-360deg)}}
+@keyframes bounce{0%,100%{translate:0 0}30%{translate:0 -7px}50%{translate:0 0}65%{translate:0 -3px}80%{translate:0 0}}
+@keyframes drive{0%{translate:0 0}35%{translate:7px 0}45%{translate:7px -1px}60%{translate:-3px 0}100%{translate:0 0}}
+@keyframes twist{0%,100%{rotate:0deg}40%{rotate:-50deg}70%{rotate:12deg}}
+@keyframes write{0%,100%{translate:0 0;rotate:0deg}25%{translate:2px -1px;rotate:-8deg}50%{translate:-1px 1px;rotate:6deg}75%{translate:2px 0;rotate:-4deg}}
+@keyframes flash{0%,100%{scale:1;filter:none}30%{scale:1.25;filter:drop-shadow(0 0 6px #C9A45C) brightness(1.6)}}
+@keyframes spin{to{rotate:360deg}}
+@keyframes starpop{0%{rotate:0deg;scale:1}50%{rotate:144deg;scale:1.35}100%{rotate:216deg;scale:1}}
+@keyframes buzz{0%,100%{translate:0 0}20%{translate:-2px 0}40%{translate:2px 0}60%{translate:-2px 0}80%{translate:2px 0}}
+@keyframes blink{0%,100%{scale:1 1}40%{scale:1 .1}60%{scale:1 1}}
+@keyframes swipe{0%,100%{translate:0 0;rotate:0deg}40%{translate:6px 0;rotate:-8deg}70%{translate:-2px 0;rotate:2deg}}
+@keyframes grow{0%{scale:1 .2}60%{scale:1 1.15}100%{scale:1 1}}
+@keyframes tick{0%,100%{scale:1}35%{scale:.8}65%{scale:1.2}}
+@keyframes hop{0%,100%{translate:0 0}30%{translate:0 -6px}55%{translate:0 0}70%{translate:0 -2px}}
+@keyframes shield{0%,100%{scale:1;filter:none}40%{scale:1.2;filter:drop-shadow(0 0 5px rgba(30,91,68,.6))}}
+@keyframes lift{0%,100%{translate:0 0;rotate:0deg}40%{translate:0 -5px;rotate:-6deg}70%{translate:0 -2px;rotate:3deg}}
+@keyframes drop{0%{translate:0 -8px;scale:1}50%{translate:0 0;scale:1.15 .85}75%{scale:.95 1.05}100%{translate:0 0;scale:1}}
+@keyframes pop{0%,100%{scale:1}40%{scale:1.3}70%{scale:.92}}
+@keyframes nudge{0%,100%{translate:0 0}40%{translate:6px 0}60%{translate:2px 0}80%{translate:5px 0}}
+@keyframes pulse{0%,100%{scale:1}25%{scale:1.2}50%{scale:1}75%{scale:1.12}}
+@keyframes logoRev{0%{rotate:0deg}30%{rotate:-25deg}60%{rotate:10deg}100%{rotate:0deg}}
+@keyframes tapRing{from{box-shadow:0 0 0 0 rgba(201,164,92,.55)}to{box-shadow:0 0 0 14px rgba(201,164,92,0)}}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M6 16V11"]),.pg :is(a,button):active svg:has(path[d^="M6 16V11"]){animation:ring .9s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:top center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M3 10h18"]),.pg :is(a,button):active svg:has(path[d^="M3 10h18"]){animation:flip .8s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M17 6.5"]),.pg :is(a,button):active svg:has(path[d^="M17 6.5"]){animation:bounce .8s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:bottom center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M5 16l1.5"]),.pg :is(a,button):active svg:has(path[d^="M5 16l1.5"]){animation:drive 1s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M14.7 6.3"]),.pg :is(a,button):active svg:has(path[d^="M14.7 6.3"]){animation:twist .9s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M4 20l4-1"]),.pg :is(a,button):active svg:has(path[d^="M4 20l4-1"]){animation:write .9s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:bottom left;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M4 8h3"]),.pg :is(a,button):active svg:has(path[d^="M4 8h3"]){animation:flash .7s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M12 7v5"]),.pg :is(a,button):active svg:has(path[d^="M12 7v5"]){animation:spin 1s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M12 3l2.7"]),.pg :is(a,button):active svg:has(path[d^="M12 3l2.7"]){animation:starpop .9s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M11 18h2"]),.pg :is(a,button):active svg:has(path[d^="M11 18h2"]){animation:buzz .6s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M2 12s4-7"]),.pg :is(a,button):active svg:has(path[d^="M2 12s4-7"]){animation:blink .7s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M2 10h20"]),.pg :is(a,button):active svg:has(path[d^="M2 10h20"]){animation:swipe .8s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M4 20V10"]),.pg :is(a,button):active svg:has(path[d^="M4 20V10"]){animation:grow .8s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:bottom center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M9 6h11"]),.pg :is(a,button):active svg:has(path[d^="M9 6h11"]){animation:tick .7s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M2 20c.8"]),.pg :is(a,button):active svg:has(path[d^="M2 20c.8"]){animation:hop .8s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:bottom center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M12 3l8 3"]),.pg :is(a,button):active svg:has(path[d^="M12 3l8 3"]){animation:shield .9s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M6 2h9"]),.pg :is(a,button):active svg:has(path[d^="M6 2h9"]){animation:lift .8s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:bottom center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M3 7l9-4"]),.pg :is(a,button):active svg:has(path[d^="M3 7l9-4"]){animation:drop .8s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:bottom center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M4 5h16"]),.pg :is(a,button):active svg:has(path[d^="M4 5h16"]){animation:pop .6s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:bottom left;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M5 12h14M13"]),.pg :is(a,button):active svg:has(path[d^="M5 12h14M13"]){animation:nudge .8s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M4 9v6h4"]),.pg :is(a,button):active svg:has(path[d^="M4 9v6h4"]){animation:pulse .8s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M5 12l5 5"]),.pg :is(a,button):active svg:has(path[d^="M5 12l5 5"]){animation:pop .6s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M8 11V7"]),.pg :is(a,button):active svg:has(path[d^="M8 11V7"]){animation:buzz .6s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:center;transform-box:fill-box}
+.pg a:hover svg[aria-label="Atelio"],.pg a:active svg[aria-label="Atelio"]{animation:logoRev .9s cubic-bezier(.34,1.4,.64,1) both!important}
+.pg :is(a,button):active{animation:tapRing .5s ease-out}
+.pg :is(a,button):active svg{scale:.88}
+@media (prefers-reduced-motion: reduce){.pg svg{animation:none!important}}
+/* Atelio · lisibilité boutons foncés */
+.pg header :is(a,span,button,div)[style*="background: #0F3B2C"],.pg header :is(a,span,button,div)[style*="background: #1E5B44"],.pg header :is(a,span,button,div)[style*="background: #143F2F"],.pg header [style*="background: #0F3B2C"] *,.pg header [style*="background: #1E5B44"] *{color:#FFFFFF!important}
+.pg header :is(a,button)[style*="background: #0F3B2C"]:hover{background:#1E5B44!important}
+.pg header .on-dark,.pg header .on-dark *{color:#FFFFFF!important}.pg header a.on-dark:hover{background:#1E5B44!important}
+</style>
+</helmet>
+<div class="pg" style="font-family: Inter, system-ui, sans-serif; color: #18241E; background: #F5F0E4; min-height: 100vh">
+
+<header style="background: #EEF4F0; color: #18241E">
+<div style="max-width: 1300px; margin: 0 auto; padding: 14px 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+<a href="Connexion.dc.html" style="display: flex; align-items: center; gap: 12px; color: #18241E; text-decoration: none">
+<svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Atelio" style="flex: none; display: block"><circle cx="20" cy="20" r="18" fill="none" stroke="#C9A45C" stroke-width="2"></circle><path d="M12.5 29 L20 11.5 L27.5 29" fill="none" stroke="#C9A45C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path><path d="M15.6 23.4 Q20 20.6 24.4 23.4" fill="none" stroke="#1E5B44" stroke-width="2" stroke-linecap="round"></path><circle cx="20" cy="22" r="1.4" fill="#1E5B44"></circle></svg>
+<span style="font-family: Archivo; font-stretch: 112%; font-weight: 700; font-size: 18px; letter-spacing: .04em; text-transform: uppercase">Mon garage</span>
+</a>
+<div style="display: flex; align-items: center; gap: 18px; font-size: 14px; color: #6B675F"><button type="button" onClick="{{openAvis}}" style="min-height: 40px; padding: 0 14px; border-radius: 20px; border: 1px solid #DCE8E1; background: transparent; color: #18241E; font-size: 13px; font-weight: 600">Donner mon avis</button><a class="on-dark" href="RendezVous.dc.html" style="color: #F5F0E4; background: #0F3B2C; padding: 10px 16px; border-radius: 12px; text-decoration: none; font-weight: 600">Prendre rendez-vous</a><a href="Direction.dc.html" style="color: #6B675F">Voir côté atelier</a><span style="width: 36px; height: 36px; border-radius: 50%; background: #DCEBE2; color: #18241E; display: flex; align-items: center; justify-content: center; font-weight: 600">M</span></div>
+</div>
+</header>
+
+<section style="max-width: 1300px; margin: 0 auto; padding: 32px 32px 0; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 20px">
+<div>
+<p style="margin: 0 0 8px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: #1E5B44">Suivi client · compte gratuit</p>
+<h1 style="margin: 0; font-family: Archivo; font-stretch: 118%; font-weight: 800; font-size: 40px">Super 5 Baccara</h1>
+<p style="margin: 6px 0 0; font-size: 15px; color: #3D3A35">Confiée à <strong>Atelier Rétro Mécanique</strong> depuis le 2 déc. 2026 · Rénovation · livraison prévue le <strong>18 déc.</strong></p>
+</div>
+<div style="flex: 0 1 380px; background: #FFFFFF; border: 1px solid #ECE7DE; border-radius: 16px; padding: 12px 16px">
+<div style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; margin-bottom: 6px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"></path><path d="M10 21h4"></path></svg>Notifications <span style="background: #1E5B44; color: #FFFFFF; border-radius: 18px; padding: 0 7px; font-size: 12px">4</span></div>
+<div style="font-size: 13px; line-height: 1.7; color: #3D3A35">Facture F-090 à régler en ligne · 6 déc.<br>Nouveau devis à signer · 5 déc.<br>3 nouvelles photos · 4 déc.<br>Étape terminée : roulements arrière · 3 déc.</div>
+</div>
+<span style="display: inline-flex; align-items: center; gap: 8px; border: 1px solid #CFC8BB; border-radius: 20px; padding: 8px 14px; font-size: 13px; color: #3D3A35"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>Consultation seule · vous validez, le garage met à jour</span>
+</section>
+
+<section style="max-width: 1300px; margin: 0 auto; padding: 24px 32px 0">
+<h2 style="margin: 0 0 12px; font-size: 20px; font-weight: 600">À valider <span style="font-size: 14px; color: #5E5A52; font-weight: 400">· {{pending}} en attente</span></h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px">
+<sc-for list="{{asks}}" as="a" hint-placeholder-count="2">
+<div style="background: #FFFFFF; border: 2px solid {{a.border}}; border-radius: 18px; padding: 22px">
+<div style="display: flex; justify-content: space-between; gap: 10px; align-items: baseline"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: #1E5B44">{{a.kind}}</span><span style="font-size: 13px; color: #5E5A52">{{a.date}}</span></div>
+<div style="font-size: 18px; font-weight: 600; margin: 8px 0 6px">{{a.title}}</div>
+<p style="margin: 0 0 12px; font-size: 14px; line-height: 1.5; color: #3D3A35">{{a.text}}</p>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+<span style="font-family: Archivo; font-stretch: 112%; font-weight: 800; font-size: 26px">{{a.eur}}</span>
+<sc-if value="{{a.open}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; gap: 8px">
+<button type="button" onClick="{{a.no}}" style="min-height: 46px; padding: 0 18px; border-radius: 10px; border: 1px solid #CFC8BB; background: #FFFFFF; font-size: 15px; font-weight: 600; color: #3D3A35">Refuser</button>
+<button type="button" onClick="{{a.yes}}" style="min-height: 46px; padding: 0 20px; border-radius: 10px; border: 0; background: #1E5B44; color: #FFFFFF; font-size: 15px; font-weight: 600">Valider</button>
+</div>
+</sc-if>
+<sc-if value="{{a.signing}}" hint-placeholder-val="{{ false }}">
+<div style="width: 100%; border-top: 1px solid #F0ECE4; padding-top: 14px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 14px; font-weight: 600">Signature électronique</div>
+<div style="height: 90px; border: 1.5px dashed #8C877C; border-radius: 12px; background: #FAF9F6; display: flex; align-items: center; justify-content: center; position: relative"><svg viewBox="0 0 200 50" style="width: 180px; height: 46px" aria-hidden="true"><path d="M8 34 C 20 10, 30 44, 44 26 S 66 8, 74 30 S 98 40, 110 22 S 140 18, 150 30 L 190 26" fill="none" stroke="#18241E" stroke-width="2.5" stroke-linecap="round"></path></svg><span style="position: absolute; left: 10px; bottom: 6px; font-size: 11px; color: #5E5A52">Signez avec le doigt ou la souris</span></div>
+<div style="font-size: 13px; color: #3D3A35">Acompte de 30 % à régler en ligne à la signature : <strong>{{a.deposit}} €</strong></div>
+<button type="button" onClick="{{a.sign}}" style="min-height: 46px; border-radius: 10px; border: 0; background: #C9A45C; color: #0F3B2C; font-size: 15px; font-weight: 600">Signer et passer au paiement</button>
+</div>
+</sc-if>
+<sc-if value="{{a.paying}}" hint-placeholder-val="{{ false }}">
+<div style="width: 100%; border-top: 1px solid #F0ECE4; padding-top: 14px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; font-size: 14px"><strong>Acompte de 30 %</strong><span>Devis signé ✓</span></div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{a.methods}}" as="m" hint-placeholder-count="3"><button type="button" onClick="{{m.go}}" aria-pressed="{{m.on}}" style="min-height: 40px; padding: 0 12px; border-radius: 20px; border: 1.5px solid {{m.bd}}; background: {{m.bg}}; color: {{m.fg}}; font-size: 13px; font-weight: 600">{{m.l}}</button></sc-for></div>
+<sc-if value="{{a.isCard}}" hint-placeholder-val="{{ true }}"><div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 8px"><label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 500">Numéro de carte<input type="text" value="4970 •••• •••• 2048" style="min-height: 44px; border: 1px solid #CFC8BB; border-radius: 12px; padding: 0 10px; font-size: 14px; box-sizing: border-box; min-width: 0"></label><label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 500">Expire<input type="text" value="09/29" style="min-height: 44px; border: 1px solid #CFC8BB; border-radius: 12px; padding: 0 10px; font-size: 14px; box-sizing: border-box; min-width: 0"></label><label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 500">Code<input type="text" value="•••" style="min-height: 44px; border: 1px solid #CFC8BB; border-radius: 12px; padding: 0 10px; font-size: 14px; box-sizing: border-box; min-width: 0"></label></div></sc-if>
+<sc-if value="{{a.isWire}}" hint-placeholder-val="{{ false }}"><div style="background: #F5F0E4; border-radius: 12px; padding: 10px 12px; font-size: 13px; line-height: 1.5">Vous êtes redirigé vers votre banque pour valider le virement instantané. Le garage est prévenu en quelques secondes.</div></sc-if>
+<sc-if value="{{a.isThree}}" hint-placeholder-val="{{ false }}"><div style="background: #F5F0E4; border-radius: 12px; padding: 10px 12px; font-size: 13px; line-height: 1.5">{{a.threeTxt}}</div></sc-if>
+<div style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #5E5A52"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>Paiement sécurisé avec validation par votre banque. Reçu envoyé par e-mail.</div>
+</div>
+<button type="button" onClick="{{a.payDep}}" style="min-height: 46px; border-radius: 10px; border: 0; background: #0F3B2C; color: #F5F0E4; font-size: 15px; font-weight: 600">Payer {{a.deposit}} €</button>
+</div>
+</sc-if>
+<sc-if value="{{a.closed}}" hint-placeholder-val="{{ false }}">
+<span style="font-size: 14px; font-weight: 600; padding: 8px 12px; border-radius: 10px; background: {{a.resBg}}; color: {{a.resFg}}">{{a.result}}</span>
+</sc-if>
+</div>
+</div>
+</sc-for>
+</div>
+</section>
+
+<main style="max-width: 1300px; margin: 0 auto; padding: 28px 32px 96px; display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+<div style="flex: 999 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+<section style="background: #FFFFFF; border: 1px solid #ECE7DE; border-radius: 16px; padding: 22px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-bottom: 10px"><h2 style="margin: 0; font-size: 20px; font-weight: 600">Avancement</h2><strong>46 %</strong></div>
+<div style="height: 8px; background: #F0ECE4; border-radius: 10px; overflow: hidden; margin-bottom: 18px"><div style="width: 46%; height: 100%; background: #1E5B44"></div></div>
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="6">
+<div style="display: flex; align-items: center; gap: 14px; padding: 10px 0; border-top: 1px solid #F3EFE8">
+<span style="width: 22px; height: 22px; border-radius: 50%; flex: none; border: 2px solid {{s.ring}}; background: {{s.fill}}"></span>
+<span style="flex: 1; font-size: 15px; font-weight: {{s.weight}}">{{s.t}}</span>
+<span style="font-size: 13px; color: #5E5A52">{{s.info}}</span>
+</div>
+</sc-for>
+</section>
+
+<section style="background: #FFFFFF; border: 1px solid #ECE7DE; border-radius: 16px; padding: 22px">
+<h2 style="margin: 0 0 14px; font-size: 20px; font-weight: 600">Photos du garage</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px">
+<sc-for list="{{photos}}" as="p" hint-placeholder-count="6">
+<div class="ph" style="aspect-ratio: 4 / 3; border-radius: 12px; display: flex; flex-direction: column; justify-content: flex-end; padding: 8px; box-sizing: border-box; font-size: 12px; color: #3D3A35"><strong style="font-weight: 600">{{p.t}}</strong>{{p.d}}</div>
+</sc-for>
+</div>
+</section>
+
+<section style="background: #FFFFFF; border: 1px solid #ECE7DE; border-radius: 16px; padding: 22px">
+<h2 style="margin: 0 0 14px; font-size: 20px; font-weight: 600">Budget</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px">
+<div style="background: #F5F0E4; border-radius: 12px; padding: 14px"><div style="font-size: 13px; color: #5E5A52">Devis validés</div><div style="font-family: Archivo; font-stretch: 112%; font-weight: 800; font-size: 24px">{{validated}} €</div></div>
+<div style="background: #F5F0E4; border-radius: 12px; padding: 14px"><div style="font-size: 13px; color: #5E5A52">Facturé à ce jour</div><div style="font-family: Archivo; font-stretch: 112%; font-weight: 800; font-size: 24px">1 690 €</div></div>
+<div style="background: #F5F0E4; border-radius: 12px; padding: 14px"><div style="font-size: 13px; color: #5E5A52">En attente de votre accord</div><div style="font-family: Archivo; font-stretch: 112%; font-weight: 800; font-size: 24px; color: #1E5B44">{{waiting}} €</div></div>
+</div>
+</section>
+
+<section id="paiements" style="background: #FFFFFF; border: 1px solid #ECE7DE; border-radius: 16px; padding: 22px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 6px"><h2 style="margin: 0; font-size: 20px; font-weight: 600">Paiements</h2><span style="font-size: 14px; color: #3D3A35">Reste à régler aujourd'hui : <strong style="color: {{dueCol}}">{{dueNow}} €</strong></span></div>
+<p style="margin: 0 0 8px; font-size: 14px; color: #3D3A35">Réglez vos factures, acomptes et le solde directement ici. Chaque paiement vous donne un reçu.</p>
+<sc-for list="{{pays}}" as="p" hint-placeholder-count="4">
+<div style="border-top: 1px solid #F3EFE8; padding: 14px 0">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px">
+<span style="flex: 1 1 260px"><strong style="font-size: 15px; font-weight: 600">{{p.t}}</strong><span style="display: block; font-size: 13px; color: #5E5A52">{{p.sub}}</span></span>
+<strong style="font-family: Archivo; font-stretch: 112%; font-weight: 800; font-size: 20px">{{p.eur}} €</strong>
+<span style="font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 20px; background: {{p.bg}}; color: {{p.fg}}">{{p.st}}</span>
+<sc-if value="{{p.canPay}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{p.open}}" style="min-height: 44px; padding: 0 18px; border-radius: 10px; border: 0; background: #C9A45C; color: #0F3B2C; font-size: 14px; font-weight: 700">Payer</button></sc-if>
+<sc-if value="{{p.later}}" hint-placeholder-val="{{ false }}"><button type="button" disabled style="min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1.5px dashed #B9B3A6; background: #FFFFFF; color: #5E5A52; font-size: 13px; font-weight: 600; cursor: default">{{p.laterTxt}}</button></sc-if>
+<sc-if value="{{p.rc}}" hint-placeholder-val="{{ false }}"><button type="button" style="min-height: 40px; padding: 0 10px; border: 0; background: none; color: #1E5B44; font-size: 13px; font-weight: 600; text-decoration: underline">Reçu PDF</button></sc-if>
+</div>
+<sc-if value="{{p.form}}" hint-placeholder-val="{{ false }}">
+<div style="margin-top: 12px; background: #FBF9F4; border: 1px solid #F0ECE4; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{p.methods}}" as="m" hint-placeholder-count="3"><button type="button" onClick="{{m.go}}" aria-pressed="{{m.on}}" style="min-height: 40px; padding: 0 12px; border-radius: 20px; border: 1.5px solid {{m.bd}}; background: {{m.bg}}; color: {{m.fg}}; font-size: 13px; font-weight: 600">{{m.l}}</button></sc-for></div>
+<sc-if value="{{p.isCard}}" hint-placeholder-val="{{ true }}"><div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 8px"><label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 500">Numéro de carte<input type="text" value="4970 •••• •••• 2048" style="min-height: 44px; border: 1px solid #CFC8BB; border-radius: 12px; padding: 0 10px; font-size: 14px; box-sizing: border-box; min-width: 0"></label><label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 500">Expire<input type="text" value="09/29" style="min-height: 44px; border: 1px solid #CFC8BB; border-radius: 12px; padding: 0 10px; font-size: 14px; box-sizing: border-box; min-width: 0"></label><label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 500">Code<input type="text" value="•••" style="min-height: 44px; border: 1px solid #CFC8BB; border-radius: 12px; padding: 0 10px; font-size: 14px; box-sizing: border-box; min-width: 0"></label></div></sc-if>
+<sc-if value="{{p.isWire}}" hint-placeholder-val="{{ false }}"><div style="background: #F5F0E4; border-radius: 12px; padding: 10px 12px; font-size: 13px; line-height: 1.5">Vous êtes redirigé vers votre banque pour valider le virement instantané. Le garage est prévenu en quelques secondes.</div></sc-if>
+<sc-if value="{{p.isThree}}" hint-placeholder-val="{{ false }}"><div style="background: #F5F0E4; border-radius: 12px; padding: 10px 12px; font-size: 13px; line-height: 1.5">{{p.threeTxt}}</div></sc-if>
+<div style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #5E5A52"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>Paiement sécurisé avec validation par votre banque. Reçu envoyé par e-mail.</div>
+</div>
+<div style="display: flex; gap: 8px; justify-content: flex-end"><button type="button" onClick="{{p.closePay}}" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #CFC8BB; background: #FFFFFF; font-size: 14px; font-weight: 600; color: #3D3A35">Annuler</button><button type="button" onClick="{{p.confirm}}" style="min-height: 44px; padding: 0 20px; border-radius: 10px; border: 0; background: #0F3B2C; color: #F5F0E4; font-size: 14px; font-weight: 600">Payer {{p.eur}} €</button></div>
+</div>
+</sc-if>
+<sc-if value="{{p.justPaid}}" hint-placeholder-val="{{ false }}"><div style="margin-top: 10px; background: #E2EDE6; color: #1F4A36; border-radius: 12px; padding: 10px 12px; font-size: 14px; font-weight: 600">✓ Paiement reçu. Reçu {{p.rcNo}} envoyé par e-mail, le garage est prévenu.</div></sc-if>
+</div>
+</sc-for>
+</section>
+</div>
+
+<aside style="flex: 1 1 360px; min-width: 0; background: #FFFFFF; border: 1px solid #ECE7DE; border-radius: 16px; display: flex; flex-direction: column">
+<div style="padding: 18px 20px; border-bottom: 1px solid #F0ECE4"><h2 style="margin: 0; font-size: 18px; font-weight: 600">Messages</h2><div style="font-size: 13px; color: #5E5A52; margin-top: 2px">Avec Atelier Rétro Mécanique</div></div>
+<div style="padding: 16px 20px; display: flex; flex-direction: column; gap: 12px">
+<sc-for list="{{msgs}}" as="m" hint-placeholder-count="4">
+<div style="align-self: {{m.side}}; max-width: 85%; background: {{m.bg}}; color: {{m.fg}}; border-radius: 18px; padding: 10px 14px">
+<div style="font-size: 12px; opacity: .75; margin-bottom: 3px">{{m.who}} · {{m.d}}</div>
+<div style="font-size: 14px; line-height: 1.45">{{m.t}}</div>
+</div>
+</sc-for>
+</div>
+<div style="padding: 14px 20px 20px; border-top: 1px solid #F0ECE4; display: flex; gap: 8px">
+<label style="flex: 1; display: flex"><span style="position: absolute; left: -9999px">Votre message</span><input type="text" value="{{draft}}" onChange="{{type}}" placeholder="Écrire au garage…" style="flex: 1; min-height: 46px; border: 1px solid #CFC8BB; border-radius: 12px; padding: 0 12px; font-size: 15px; box-sizing: border-box"></label>
+<button type="button" onClick="{{send}}" style="min-height: 46px; padding: 0 16px; border-radius: 10px; border: 0; background: #C9A45C; color: #0F3B2C; font-size: 15px; font-weight: 600">Envoyer</button>
+</div>
+</aside>
+</main>
+<sc-if value="{{avis}}" hint-placeholder-val="{{ false }}">
+<div role="dialog" aria-label="Donner mon avis" style="position: fixed; right: 24px; bottom: 24px; width: 340px; max-width: calc(100% - 48px); background: #FFFFFF; border: 1px solid #ECE7DE; border-radius: 20px; box-shadow: 0 24px 60px rgba(15,59,44,.25); padding: 20px; z-index: 40">
+<div style="display: flex; justify-content: space-between; align-items: center"><strong>Votre avis compte</strong><button type="button" onClick="{{closeAvis}}" aria-label="Fermer" style="width: 40px; height: 40px; border: 0; background: none; font-size: 18px">✕</button></div>
+<textarea rows="3" aria-label="Votre avis" style="width: 100%; box-sizing: border-box; margin-top: 8px; border: 1px solid #CFC8BB; border-radius: 16px; padding: 10px; font-size: 14px">Recevoir une notification quand une photo est ajoutée.</textarea>
+<button type="button" onClick="{{closeAvis}}" style="margin-top: 10px; width: 100%; min-height: 44px; border-radius: 12px; border: 0; background: #0F3B2C; color: #F5F0E4; font-weight: 600">Envoyer</button>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2250}}'>
+class Component extends DCLogic {
+constructor(p) {
+super(p);
+this.state = { dec: {}, paid: {}, payOpen: null, just: null, method: 'cb', draft: '', msgs: [
+{ me: false, d: '4 déc.', t: 'Bonjour, en découpant le bas de caisse on a trouvé le plancher arrière droit percé. Photos ajoutées, je vous envoie un devis.' },
+{ me: true, d: '4 déc.', t: 'Merci. C’est grave ? On peut attendre le printemps ?' },
+{ me: false, d: '5 déc.', t: 'Déconseillé : c’est structurel. Le devis est dans « À valider ». Les cylindres de roue étaient aussi grippés, on les a remplacés.' }
+] };
+}
+renderVals() {
+const s = this.state;
+const A = [
+{ id: 'q', kind: 'Devis complémentaire', date: 'Reçu le 5 déc.', title: 'Soudure du plancher arrière droit', text: 'Découpe de la zone percée, tôle de réparation, traitement et cire de corps creux. 6 h de tôlerie et 1,5 h de peinture incluses.', eur: '577 €', v: 577 },
+{ id: 'x', kind: 'Dépense imprévue', date: 'Reçue le 5 déc.', title: 'Cylindres de roue arrière', text: 'Grippés au démontage des freins, remplacés pour la sécurité. Pièces et 30 min de main-d’œuvre.', eur: '64 €', v: 64 }
+];
+const three = (n) => n >= 300 ? '3 prélèvements de ' + Math.ceil(n / 3).toLocaleString('fr-FR') + ' € : aujourd’hui, dans 30 jours et dans 60 jours, sans frais.' : 'Le paiement en 3 fois est proposé à partir de 300 €.';
+const methods = [['cb', 'Carte bancaire'], ['wire', 'Virement instantané'], ['three', '3 fois sans frais']].map(([id, l]) => { const on = s.method === id; return { l, on, bd: on ? '#0F3B2C' : '#B9B3A6', bg: on ? '#0F3B2C' : '#FFFFFF', fg: on ? '#F5F0E4' : '#3D3A35', go: () => this.setState({ method: id }) }; });
+const PM = { methods, isCard: s.method === 'cb', isWire: s.method === 'wire', isThree: s.method === 'three', closePay: () => this.setState({ payOpen: null }) };
+const asks = A.map(a => { const d = s.dec[a.id];
+const quote = a.id === 'q', closed = d === 'ok' || d === 'no';
+return { ...a, ...PM, open: !d, signing: d === 'sign', closed, border: closed ? '#ECE7DE' : '#1E5B44', deposit: Math.round(a.v * 0.3),
+sign: () => this.setState({ dec: Object.assign({}, s.dec, { [a.id]: 'pay' }), method: 'cb' }), paying: d === 'pay', threeTxt: three(Math.round(a.v * 0.3)),
+payDep: () => this.setState({ dec: Object.assign({}, s.dec, { [a.id]: 'ok' }), paid: Object.assign({}, s.paid, { dep: true }), just: 'dep' }),
+result: d === 'ok' ? (quote ? 'Signé · acompte payé' : 'Validé aujourd’hui') : 'Refusé : le garage est prévenu', resBg: d === 'ok' ? '#E2EDE6' : '#ECE8E0', resFg: d === 'ok' ? '#1F4A36' : '#3D3A35',
+yes: () => this.setState({ dec: Object.assign({}, s.dec, { [a.id]: quote ? 'sign' : 'ok' }) }), no: () => this.setState({ dec: Object.assign({}, s.dec, { [a.id]: 'no' }) }) };
+});
+let validated = 3450, waiting = 0;
+A.forEach(a => { if (s.dec[a.id] === 'ok') validated += a.v; if (!s.dec[a.id]) waiting += a.v; });
+const fmt = (n) => n.toLocaleString('fr-FR');
+const depAmt = Math.round(577 * 0.3);
+const solde = validated - 1690 - 312 - (s.paid.dep ? depAmt : 0);
+const P = [
+{ id: 'f087', t: 'Facture F-087', sub: 'Freins, moteur, amortisseurs, pneus, roulements · payée en 3 fois', amt: 1690, st: '2 échéances sur 3 · prochaine le 2 janv.', k: 'info', rc: 1 },
+{ id: 'f090', t: 'Facture F-090', sub: 'Pièces du train arrière : kit roulements, flexibles · à régler avant le 15 déc.', amt: 312, payable: 1 }
+];
+if (s.paid.dep) P.push({ id: 'dep', t: 'Acompte devis plancher', sub: '30 % du devis signé de 577 €', amt: depAmt, st: 'Payé aujourd’hui', k: 'ok', rc: 1 });
+P.push({ id: 'solde', t: 'Solde à la livraison', sub: 'Estimé d’après les devis validés, ajusté sur la facture finale', amt: solde, later: 1 });
+const pays = P.map(p => { const paid = !!s.paid[p.id] && p.id !== 'dep';
+const st = p.payable ? (paid ? 'Payée aujourd’hui' : 'À régler') : p.later ? 'Fin des travaux' : p.st;
+const k = p.payable ? (paid ? 'ok' : 'warn') : p.later ? 'mute' : p.k;
+const pal = { ok: ['#E2EDE6', '#1F4A36'], warn: ['#F6E3E3', '#9B2C2C'], info: ['#E6EDF2', '#23465C'], mute: ['#ECE8E0', '#3D3A35'] }[k];
+return { ...PM, t: p.t, sub: p.sub, eur: fmt(p.amt), st, bg: pal[0], fg: pal[1], canPay: !!p.payable && !paid && s.payOpen !== p.id, later: !!p.later, laterTxt: 'Payable dès le 18 déc.', rc: !!p.rc || paid,
+form: s.payOpen === p.id, threeTxt: three(p.amt), justPaid: s.just === p.id, rcNo: p.id === 'dep' ? 'R-2026-0418' : 'R-2026-0417',
+open: () => this.setState({ payOpen: p.id, method: 'cb' }), confirm: () => this.setState({ paid: Object.assign({}, s.paid, { [p.id]: true }), payOpen: null, just: p.id }) }; });
+const dueNow = s.paid.f090 ? 0 : 312;
+const ST = [['Freins arrière, flexibles et purge', 2, 'Terminé · 12 oct.'], ['Entretien moteur', 2, 'Terminé · 19 oct.'], ['Amortisseurs', 2, 'Terminé · 9 nov.'], ['Pneumatiques', 2, 'Terminé · 16 nov.'], ['Roulements des bras arrière', 2, 'Terminé · 3 déc.'], ['Bas de caisse : soudure', 1, 'En cours'], ['Plancher arrière droit', 0, 'Attend votre accord'], ['Passages de roue, électricité, intérieur', 0, 'À venir']];
+const steps = ST.map(x => ({ t: x[0], info: x[2], ring: x[1] ? '#1E5B44' : '#B8B2A6', fill: x[1] === 2 ? '#1E5B44' : (x[1] === 1 ? '#F1EBDB' : '#FFFFFF'), weight: x[1] === 1 ? 600 : 400 }));
+const msgs = s.msgs.map(m => ({ ...m, who: m.me ? 'Vous' : 'Atelier', side: m.me ? 'flex-end' : 'flex-start', bg: m.me ? '#E6F0EA' : '#F3EFE8', fg: m.me ? '#143F2F' : '#18241E' }));
+return { pays, methods, isCard: s.method === 'cb', isWire: s.method === 'wire', isThree: s.method === 'three', closePay: () => this.setState({ payOpen: null }), dueNow: fmt(dueNow), dueCol: dueNow ? '#9B2C2C' : '#1F4A36',
+avis: !!s.avis, openAvis: () => this.setState({ avis: true }), closeAvis: () => this.setState({ avis: false }), asks, steps, msgs, pending: A.filter(a => !s.dec[a.id]).length, validated: fmt(validated), waiting: fmt(waiting), draft: s.draft,
+type: (e) => this.setState({ draft: e.target.value }),
+send: () => { if (!s.draft.trim()) return; this.setState({ msgs: s.msgs.concat([{ me: true, d: 'à l’instant', t: s.draft }]), draft: '' }); },
+photos: [{ t: 'Plancher AR droit', d: 'percé · 4 déc.' }, { t: 'Bas de caisse', d: 'après découpe · 4 déc.' }, { t: 'Cylindres', d: 'grippés · 5 déc.' }, { t: 'Train arrière', d: 'remonté · 3 déc.' }, { t: 'Roulements', d: 'usés · 30 nov.' }, { t: 'Arrivée', d: 'à l’atelier · 2 déc.' }] };
+}
+}
+</script>
+</body>
+</html>

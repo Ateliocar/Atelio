@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Atelio – Espace collaborateur (mobile)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&amp;family=Inter:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F5F0E4}
+a{color:#1E5B44}
+button,input,textarea{font-family:inherit}button{cursor:pointer}
+@keyframes scr{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(201,164,92,.6)}100%{box-shadow:0 0 0 18px rgba(201,164,92,0)}}
+.scr{animation:scr .35s cubic-bezier(.2,.7,.2,1) both}
+.live{animation:pulse 1.6s ease-out infinite}
+.ph{background:repeating-linear-gradient(135deg,#DDD8CD 0 8px,#E7E3DA 8px 16px)}
+@keyframes pgIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes driveIn{from{opacity:0;transform:translateX(-60px)}to{opacity:1;transform:none}}
+.pg{animation:pgIn .45s cubic-bezier(.2,.7,.2,1) both}
+.pg>section,.pg>main,.pg>div{animation:pgIn .6s cubic-bezier(.2,.7,.2,1) both}
+.pg>section:nth-of-type(2),.pg>main{animation-delay:.08s}.pg>section:nth-of-type(3){animation-delay:.16s}.pg>section:nth-of-type(4){animation-delay:.24s}
+.pg a,.pg button{transition:transform .2s ease,box-shadow .2s ease,background-color .2s,color .2s,border-color .2s}
+.pg a[style*="padding"]:hover,.pg button:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(15,59,44,.16)}
+.pg div[style*="border: 1px solid #D6D1C6"]{transition:transform .25s ease,box-shadow .25s ease}
+.pg div[style*="border: 1px solid #D6D1C6"]:hover{transform:translateY(-3px);box-shadow:0 14px 32px rgba(15,59,44,.10)}
+.pg svg[viewBox="0 0 320 120"]{animation:driveIn .9s cubic-bezier(.2,.7,.2,1) .15s both}
+.pg ::selection{background:#C9A45C;color:#0F3B2C}
+@keyframes rvIn{from{opacity:0;translate:0 48px}to{opacity:1;translate:0 0}}
+@keyframes plx{from{translate:0 0}to{translate:0 -90px}}
+@supports (animation-timeline: view()){.pg div[style*="border: 1px solid #D6D1C6"],.pg div[style*="border: 2px solid #D6D1C6"],.pg a.brand,.pg a.model,.rv{animation:rvIn linear both;animation-timeline:view();animation-range:entry 0% cover 28%}.plx{animation:plx linear both;animation-timeline:scroll()}}
+@media (prefers-reduced-motion: reduce){.pg,.pg *{animation:none!important;transition:none!important}}
+
+
+/* Atelio v2 · animations onctueuses */
+html{scroll-behavior:smooth}
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:vtOut .45s cubic-bezier(.4,0,.2,1) both}
+::view-transition-new(root){animation:vtIn .65s cubic-bezier(.16,1,.3,1) both}
+@keyframes vtOut{to{opacity:0;transform:scale(.97);filter:blur(6px)}}
+@keyframes vtIn{from{opacity:0;transform:translateY(24px) scale(1.01);filter:blur(8px)}}
+@keyframes silk{from{opacity:0;translate:0 22px;scale:.985;filter:blur(10px)}to{opacity:1;translate:0 0;scale:1;filter:none}}
+@keyframes pgFade{from{opacity:0}to{opacity:1}}
+@keyframes floatA{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(60px,40px) scale(1.12)}}
+@keyframes floatB{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-70px,-30px) scale(1.08)}}
+@keyframes sheen{from{transform:translateX(-120%) skewX(-18deg)}to{transform:translateX(220%) skewX(-18deg)}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.pg{position:relative;isolation:isolate;overflow-x:clip;animation:pgFade .8s ease both!important}
+.pg::before,.pg::after{content:"";position:fixed;z-index:-1;width:46vw;height:46vw;max-width:640px;max-height:640px;border-radius:50%;pointer-events:none;filter:blur(70px);opacity:.55}
+.pg::before{top:-12vw;right:-8vw;background:radial-gradient(circle,#DCEBE2 0%,rgba(220,235,226,0) 70%);animation:floatA 18s ease-in-out infinite}
+.pg::after{bottom:-14vw;left:-10vw;background:radial-gradient(circle,#F1E6CC 0%,rgba(241,230,204,0) 70%);animation:floatB 22s ease-in-out infinite}
+.sec{animation:silk .7s cubic-bezier(.16,1,.3,1) both!important}
+.sec>*{animation:silk .75s cubic-bezier(.16,1,.3,1) both}
+.sec>*:nth-child(2){animation-delay:.06s}.sec>*:nth-child(3){animation-delay:.12s}.sec>*:nth-child(4){animation-delay:.18s}.sec>*:nth-child(5){animation-delay:.24s}.sec>*:nth-child(n+6){animation-delay:.3s}
+.pg button,.pg a{transition:transform .45s cubic-bezier(.34,1.56,.64,1),box-shadow .45s cubic-bezier(.16,1,.3,1),background-color .35s,color .35s,border-color .35s!important}
+.pg button:hover,.pg a[style*="padding"]:hover{transform:translateY(-2px) scale(1.02)}
+.pg button:active{transform:scale(.97);transition-duration:.12s!important}
+.pg button[style*="background: #0F3B2C"],.pg button[style*="background: #C9A45C"],.pg button[style*="background: #1E5B44"]{position:relative;overflow:hidden}
+.pg button[style*="background: #0F3B2C"]::after,.pg button[style*="background: #C9A45C"]::after,.pg button[style*="background: #1E5B44"]::after{content:"";position:absolute;inset:0 auto 0 0;width:40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transform:translateX(-120%) skewX(-18deg);pointer-events:none}
+.pg button[style*="background: #0F3B2C"]:hover::after,.pg button[style*="background: #C9A45C"]:hover::after,.pg button[style*="background: #1E5B44"]:hover::after{animation:sheen .8s cubic-bezier(.16,1,.3,1)}
+.pg svg{transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
+.pg a:hover svg,.pg button:hover svg,.pg div:hover>svg{transform:scale(1.15) rotate(-6deg)}
+.pg header a:hover svg{transform:rotate(-12deg) scale(1.08)}
+.pg div[style*="border: 1px solid #ECE7DE"],.pg div[style*="border: 2px solid"]{transition:transform .55s cubic-bezier(.16,1,.3,1),box-shadow .55s cubic-bezier(.16,1,.3,1),border-color .35s!important}
+.pg div[style*="border: 1px solid #ECE7DE"]:hover{transform:translateY(-4px)!important;box-shadow:0 2px 4px rgba(24,36,30,.04),0 26px 50px -22px rgba(24,36,30,.22)!important}
+.pg nav button{position:relative}
+.pg nav button:hover{background:#F1EDE6!important;transform:translateX(4px)!important;box-shadow:none!important}
+.pg nav button[aria-current="true"]::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:3px;background:#C9A45C;transform-origin:top;animation:grow .5s cubic-bezier(.16,1,.3,1) both}
+.pg tbody tr{transition:background-color .3s}
+.pg tbody tr:hover{background:#FBF9F4}
+.pg input,.pg select,.pg textarea{transition:border-color .3s,box-shadow .4s cubic-bezier(.16,1,.3,1)!important}
+.pg header{position:sticky;top:0;z-index:30}
+@supports (animation-timeline: scroll()){
+.pg header::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:linear-gradient(90deg,#1E5B44,#C9A45C);transform-origin:left;animation:grow linear both;animation-timeline:scroll(root)}
+.pg section,.pg div[style*="border: 1px solid #ECE7DE"],.pg div[style*="border-radius: 18px"]{animation:silk linear both;animation-timeline:view();animation-range:entry 0% cover 22%}
+}
+@media (prefers-reduced-motion: reduce){.pg,.pg *,.pg::before,.pg::after{animation:none!important;transition:none!important}}
+
+/* Atelio · icônes animées */
+@keyframes ring{0%,100%{rotate:0deg}15%{rotate:16deg}30%{rotate:-14deg}45%{rotate:10deg}60%{rotate:-8deg}75%{rotate:4deg}}
+@keyframes flip{0%{transform:perspective(80px) rotateX(0)}45%{transform:perspective(80px) rotateX(-180deg)}100%{transform:perspective(80px) rotateX(-360deg)}}
+@keyframes bounce{0%,100%{translate:0 0}30%{translate:0 -7px}50%{translate:0 0}65%{translate:0 -3px}80%{translate:0 0}}
+@keyframes drive{0%{translate:0 0}35%{translate:7px 0}45%{translate:7px -1px}60%{translate:-3px 0}100%{translate:0 0}}
+@keyframes twist{0%,100%{rotate:0deg}40%{rotate:-50deg}70%{rotate:12deg}}
+@keyframes write{0%,100%{translate:0 0;rotate:0deg}25%{translate:2px -1px;rotate:-8deg}50%{translate:-1px 1px;rotate:6deg}75%{translate:2px 0;rotate:-4deg}}
+@keyframes flash{0%,100%{scale:1;filter:none}30%{scale:1.25;filter:drop-shadow(0 0 6px #C9A45C) brightness(1.6)}}
+@keyframes spin{to{rotate:360deg}}
+@keyframes starpop{0%{rotate:0deg;scale:1}50%{rotate:144deg;scale:1.35}100%{rotate:216deg;scale:1}}
+@keyframes buzz{0%,100%{translate:0 0}20%{translate:-2px 0}40%{translate:2px 0}60%{translate:-2px 0}80%{translate:2px 0}}
+@keyframes blink{0%,100%{scale:1 1}40%{scale:1 .1}60%{scale:1 1}}
+@keyframes swipe{0%,100%{translate:0 0;rotate:0deg}40%{translate:6px 0;rotate:-8deg}70%{translate:-2px 0;rotate:2deg}}
+@keyframes grow{0%{scale:1 .2}60%{scale:1 1.15}100%{scale:1 1}}
+@keyframes tick{0%,100%{scale:1}35%{scale:.8}65%{scale:1.2}}
+@keyframes hop{0%,100%{translate:0 0}30%{translate:0 -6px}55%{translate:0 0}70%{translate:0 -2px}}
+@keyframes shield{0%,100%{scale:1;filter:none}40%{scale:1.2;filter:drop-shadow(0 0 5px rgba(30,91,68,.6))}}
+@keyframes lift{0%,100%{translate:0 0;rotate:0deg}40%{translate:0 -5px;rotate:-6deg}70%{translate:0 -2px;rotate:3deg}}
+@keyframes drop{0%{translate:0 -8px;scale:1}50%{translate:0 0;scale:1.15 .85}75%{scale:.95 1.05}100%{translate:0 0;scale:1}}
+@keyframes pop{0%,100%{scale:1}40%{scale:1.3}70%{scale:.92}}
+@keyframes nudge{0%,100%{translate:0 0}40%{translate:6px 0}60%{translate:2px 0}80%{translate:5px 0}}
+@keyframes pulse{0%,100%{scale:1}25%{scale:1.2}50%{scale:1}75%{scale:1.12}}
+@keyframes logoRev{0%{rotate:0deg}30%{rotate:-25deg}60%{rotate:10deg}100%{rotate:0deg}}
+@keyframes tapRing{from{box-shadow:0 0 0 0 rgba(201,164,92,.55)}to{box-shadow:0 0 0 14px rgba(201,164,92,0)}}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M6 16V11"]),.pg :is(a,button):active svg:has(path[d^="M6 16V11"]){animation:ring .9s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:top center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M3 10h18"]),.pg :is(a,button):active svg:has(path[d^="M3 10h18"]){animation:flip .8s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M17 6.5"]),.pg :is(a,button):active svg:has(path[d^="M17 6.5"]){animation:bounce .8s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:bottom center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M5 16l1.5"]),.pg :is(a,button):active svg:has(path[d^="M5 16l1.5"]){animation:drive 1s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M14.7 6.3"]),.pg :is(a,button):active svg:has(path[d^="M14.7 6.3"]){animation:twist .9s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M4 20l4-1"]),.pg :is(a,button):active svg:has(path[d^="M4 20l4-1"]){animation:write .9s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:bottom left;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M4 8h3"]),.pg :is(a,button):active svg:has(path[d^="M4 8h3"]){animation:flash .7s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M12 7v5"]),.pg :is(a,button):active svg:has(path[d^="M12 7v5"]){animation:spin 1s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M12 3l2.7"]),.pg :is(a,button):active svg:has(path[d^="M12 3l2.7"]){animation:starpop .9s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M11 18h2"]),.pg :is(a,button):active svg:has(path[d^="M11 18h2"]){animation:buzz .6s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M2 12s4-7"]),.pg :is(a,button):active svg:has(path[d^="M2 12s4-7"]){animation:blink .7s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M2 10h20"]),.pg :is(a,button):active svg:has(path[d^="M2 10h20"]){animation:swipe .8s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M4 20V10"]),.pg :is(a,button):active svg:has(path[d^="M4 20V10"]){animation:grow .8s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:bottom center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M9 6h11"]),.pg :is(a,button):active svg:has(path[d^="M9 6h11"]){animation:tick .7s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M2 20c.8"]),.pg :is(a,button):active svg:has(path[d^="M2 20c.8"]){animation:hop .8s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:bottom center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M12 3l8 3"]),.pg :is(a,button):active svg:has(path[d^="M12 3l8 3"]){animation:shield .9s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M6 2h9"]),.pg :is(a,button):active svg:has(path[d^="M6 2h9"]){animation:lift .8s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:bottom center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M3 7l9-4"]),.pg :is(a,button):active svg:has(path[d^="M3 7l9-4"]){animation:drop .8s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:bottom center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M4 5h16"]),.pg :is(a,button):active svg:has(path[d^="M4 5h16"]){animation:pop .6s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:bottom left;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M5 12h14M13"]),.pg :is(a,button):active svg:has(path[d^="M5 12h14M13"]){animation:nudge .8s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M4 9v6h4"]),.pg :is(a,button):active svg:has(path[d^="M4 9v6h4"]){animation:pulse .8s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M5 12l5 5"]),.pg :is(a,button):active svg:has(path[d^="M5 12l5 5"]){animation:pop .6s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M8 11V7"]),.pg :is(a,button):active svg:has(path[d^="M8 11V7"]){animation:buzz .6s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:center;transform-box:fill-box}
+.pg a:hover svg[aria-label="Atelio"],.pg a:active svg[aria-label="Atelio"]{animation:logoRev .9s cubic-bezier(.34,1.4,.64,1) both!important}
+.pg :is(a,button):active{animation:tapRing .5s ease-out}
+.pg :is(a,button):active svg{scale:.88}
+@media (prefers-reduced-motion: reduce){.pg svg{animation:none!important}}
+/* Atelio · lisibilité boutons foncés */
+.pg header :is(a,span,button,div)[style*="background: #0F3B2C"],.pg header :is(a,span,button,div)[style*="background: #1E5B44"],.pg header :is(a,span,button,div)[style*="background: #143F2F"],.pg header [style*="background: #0F3B2C"] *,.pg header [style*="background: #1E5B44"] *{color:#FFFFFF!important}
+.pg header :is(a,button)[style*="background: #0F3B2C"]:hover{background:#1E5B44!important}
+.pg header .on-dark,.pg header .on-dark *{color:#FFFFFF!important}.pg header a.on-dark:hover{background:#1E5B44!important}
+</style>
+</helmet>
+<div class="pg" style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; font-family: Inter, system-ui, sans-serif; color: #18241E; background: #F5F0E4; display: flex; flex-direction: column; position: relative">
+
+<sc-if value="{{isCode}}" hint-placeholder-val="{{ true }}">
+<div class="scr" style="flex: 1; background: #0F3B2C; color: #F5F0E4; padding: 64px 28px 32px; display: flex; flex-direction: column; gap: 22px">
+<svg width="64" height="64" viewBox="0 0 40 40" role="img" aria-label="Atelio" style="flex: none; display: block"><circle cx="20" cy="20" r="18" fill="none" stroke="#C9A45C" stroke-width="2"></circle><path d="M12.5 29 L20 11.5 L27.5 29" fill="none" stroke="#C9A45C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path><path d="M15.6 23.4 Q20 20.6 24.4 23.4" fill="none" stroke="#F5F0E4" stroke-width="2" stroke-linecap="round"></path><circle cx="20" cy="22" r="1.4" fill="#F5F0E4"></circle></svg>
+<div><div style="font-family: Archivo; font-stretch: 115%; font-weight: 800; font-size: 30px; line-height: 1.1">Atelier Rétro Mécanique</div><div style="font-size: 15px; color: #C9C5BC; margin-top: 8px">Entrez le code remis par votre chef d'atelier.</div></div>
+<label style="display: flex; flex-direction: column; gap: 8px; font-size: 13px; font-weight: 500; color: #C9C5BC">Code d'accès<input type="text" value="AT-4827-KQ" style="min-height: 58px; border: 1.5px solid #4F7565; border-radius: 10px; padding: 0 16px; font-size: 22px; letter-spacing: .12em; background: #123B2C; color: #F5F0E4; font-family: 'IBM Plex Mono', monospace; box-sizing: border-box"></label>
+<button type="button" onClick="{{login}}" style="min-height: 56px; border-radius: 10px; border: 0; background: #C9A45C; color: #0F3B2C; font-size: 17px; font-weight: 700">Entrer</button>
+<div style="margin-top: auto; font-size: 13px; color: #B9B3A6; line-height: 1.5">Code perdu ? Demandez-en un nouveau à la direction. L'ancien est désactivé aussitôt.</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isApp}}" hint-placeholder-val="{{ false }}">
+<header style="background: #0F3B2C; color: #F5F0E4; padding: 18px 20px 16px; display: flex; justify-content: space-between; align-items: center">
+<div><div style="font-size: 12px; color: #C9A45C; font-family: 'IBM Plex Mono', monospace; letter-spacing: .1em">LUNDI 7 DÉC.</div><div style="font-family: Archivo; font-stretch: 112%; font-weight: 800; font-size: 22px">Bonjour Samir</div></div>
+<button type="button" onClick="{{openAvis}}" aria-label="Donner mon avis" style="min-height: 40px; padding: 0 12px; border-radius: 20px; border: 1px solid #4F7565; background: transparent; color: #F5F0E4; font-size: 12px; font-weight: 600">Mon avis</button>
+</header>
+
+<div style="flex: 1; overflow-y: auto">
+<sc-if value="{{tab.day}}" hint-placeholder-val="{{ true }}">
+<div class="scr" style="padding: 18px 18px 24px">
+<div style="background: #FFFFFF; border: 1px solid #D6D1C6; border-radius: 14px; padding: 16px; margin-bottom: 18px">
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px"><strong style="font-size: 15px">Pointage</strong><span style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #5E5A52">{{clockInfo}}</span></div>
+<button type="button" onClick="{{clock}}" class="{{clockCls}}" style="width: 100%; min-height: 56px; border-radius: 12px; border: 0; background: {{clockBg}}; color: {{clockFg}}; font-size: 17px; font-weight: 700">{{clockLabel}}</button>
+</div>
+<h2 style="margin: 0 0 10px; font-size: 16px; font-weight: 600">Mes tâches du jour</h2>
+<sc-for list="{{tasks}}" as="t" hint-placeholder-count="3">
+<button type="button" onClick="{{t.open}}" style="width: 100%; text-align: left; background: #FFFFFF; border: 1px solid #D6D1C6; border-radius: 14px; padding: 14px 16px; margin-bottom: 10px; color: #18241E; display: flex; gap: 12px; align-items: center">
+<span style="width: 6px; align-self: stretch; border-radius: 3px; background: {{t.bar}}"></span>
+<span style="flex: 1"><span style="display: block; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #1E5B44">{{t.or}} · {{t.pont}}</span><strong style="display: block; font-size: 16px; margin: 2px 0">{{t.car}}</strong><span style="font-size: 13px; color: #3D3A35">{{t.task}} · {{t.time}}</span></span>
+<span style="font-size: 20px; color: #8C877C" aria-hidden="true">›</span>
+</button>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{tab.or}}" hint-placeholder-val="{{ false }}">
+<div class="scr" style="padding: 18px 18px 24px">
+<button type="button" onClick="{{back}}" style="background: none; border: 0; padding: 0; min-height: 40px; color: #1E5B44; font-weight: 600; font-size: 14px">‹ Mes tâches</button>
+<div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #1E5B44; margin-top: 4px">OR-121 · Pont 2</div>
+<h1 style="margin: 2px 0 4px; font-family: Archivo; font-stretch: 112%; font-weight: 800; font-size: 26px">205 GTI 1.6</h1>
+<div style="font-size: 13px; color: #3D3A35; margin-bottom: 14px">Remontage moteur · prévu 5 h</div>
+<div style="background: #0F3B2C; color: #F5F0E4; border-radius: 14px; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px">
+<div><div style="font-size: 12px; color: #C9C5BC">Temps sur cette tâche</div><div style="font-family: 'IBM Plex Mono', monospace; font-size: 24px; color: #C9A45C">{{taskTime}}</div></div>
+<button type="button" onClick="{{toggleTask}}" class="{{taskCls}}" style="min-height: 48px; padding: 0 18px; border-radius: 24px; border: 0; background: #C9A45C; color: #0F3B2C; font-weight: 700; font-size: 15px">{{taskLabel}}</button>
+</div>
+<h2 style="margin: 0 0 8px; font-size: 15px; font-weight: 600">Étapes · {{doneCount}}/{{stepCount}}</h2>
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="5">
+<button type="button" onClick="{{s.toggle}}" aria-pressed="{{s.on}}" style="width: 100%; min-height: 52px; display: flex; align-items: center; gap: 12px; padding: 10px 12px; margin-bottom: 6px; border-radius: 10px; border: 1px solid #D6D1C6; background: #FFFFFF; text-align: left; color: #18241E; font-size: 14px">
+<span style="width: 24px; height: 24px; border-radius: 6px; border: 2px solid #1E5B44; background: {{s.box}}; color: #F5F0E4; display: flex; align-items: center; justify-content: center; font-size: 14px; flex: none">{{s.mark}}</span>
+<span style="text-decoration: {{s.deco}}; color: {{s.col}}">{{s.t}}</span>
+</button>
+</sc-for>
+<h2 style="margin: 16px 0 8px; font-size: 15px; font-weight: 600">Photos</h2>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<div class="ph" style="aspect-ratio: 1; border-radius: 8px; font-size: 10px; display: flex; align-items: flex-end; padding: 5px; box-sizing: border-box">Bloc nettoyé</div>
+<div class="ph" style="aspect-ratio: 1; border-radius: 8px; font-size: 10px; display: flex; align-items: flex-end; padding: 5px; box-sizing: border-box">Repères calage</div>
+<button type="button" style="aspect-ratio: 1; border-radius: 8px; border: 1.5px dashed #8C877C; background: #FAF9F6; font-size: 12px; color: #3D3A35">+ Photo</button>
+</div>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500; margin-top: 14px">Note pour le chef d'atelier<textarea rows="2" style="border: 1.5px solid #8C877C; border-radius: 8px; padding: 10px; font-size: 14px">Pompe à eau suintante, à changer ? Pièce à prévoir.</textarea></label>
+<div style="margin-top: 12px; font-size: 12px; color: #5E5A52">Vous ne voyez ni les prix ni les coordonnées du client.</div>
+</div>
+</sc-if>
+
+<sc-if value="{{tab.week}}" hint-placeholder-val="{{ false }}">
+<div class="scr" style="padding: 18px">
+<h2 style="margin: 0 0 12px; font-size: 16px; font-weight: 600">Ma semaine</h2>
+<sc-for list="{{week}}" as="w" hint-placeholder-count="5">
+<div style="display: flex; justify-content: space-between; align-items: center; background: #FFFFFF; border: 1px solid #D6D1C6; border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; font-size: 14px"><span><strong style="font-weight: 600">{{w.d}}</strong><span style="display: block; font-size: 12px; color: #5E5A52">{{w.t}}</span></span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 13px">{{w.h}}</span></div>
+</sc-for>
+<button type="button" style="width: 100%; min-height: 50px; margin-top: 8px; border-radius: 12px; border: 1.5px solid #0F3B2C; background: transparent; color: #0F3B2C; font-size: 15px; font-weight: 600">Demander un congé</button>
+</div>
+</sc-if>
+</div>
+
+<nav aria-label="Navigation" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: #FFFFFF; border-top: 1px solid #D6D1C6">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="3"><button type="button" onClick="{{t.go}}" aria-current="{{t.on}}" style="min-height: 60px; border: 0; background: none; font-size: 13px; font-weight: 600; color: {{t.col}}; border-top: 3px solid {{t.line}}">{{t.l}}</button></sc-for>
+</nav>
+</sc-if>
+
+<sc-if value="{{avis}}" hint-placeholder-val="{{ false }}">
+<div role="dialog" aria-label="Donner mon avis" style="position: absolute; left: 0; right: 0; bottom: 0; background: #FFFFFF; border-radius: 18px 18px 0 0; box-shadow: 0 -12px 40px rgba(15,59,44,.25); padding: 20px; z-index: 5" class="scr">
+<div style="display: flex; justify-content: space-between; align-items: center"><strong>Votre avis compte</strong><button type="button" onClick="{{closeAvis}}" aria-label="Fermer" style="width: 40px; height: 40px; border: 0; background: none; font-size: 18px">✕</button></div>
+<textarea rows="3" aria-label="Votre avis" style="width: 100%; box-sizing: border-box; margin-top: 8px; border: 1.5px solid #8C877C; border-radius: 8px; padding: 10px; font-size: 14px">Pouvoir dicter la note au lieu de l'écrire.</textarea>
+<button type="button" onClick="{{closeAvis}}" style="margin-top: 10px; width: 100%; min-height: 48px; border-radius: 10px; border: 0; background: #0F3B2C; color: #F5F0E4; font-weight: 600">Envoyer</button>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(p) { super(p); this.state = { screen: 'code', tab: 'day', clock: 0, running: false, sec: 4920, done: { 0: true, 1: true }, avis: false }; }
+componentWillUnmount() { clearInterval(this.iv); }
+renderVals() {
+const s = this.state;
+const fmt = (n) => { const h = Math.floor(n / 3600), m = Math.floor(n / 60) % 60, x = n % 60; return h + ' h ' + String(m).padStart(2, '0') + ' ' + String(x).padStart(2, '0'); };
+const CL = [['Pointer mon arrivée', '#C9A45C', '#0F3B2C', 'Non pointé'], ['Partir en pause', '#0F3B2C', '#F5F0E4', 'Arrivé à 8 h 12'], ['Reprendre', '#C9A45C', '#0F3B2C', 'En pause depuis 12 h'], ['Pointer mon départ', '#0F3B2C', '#F5F0E4', 'Repris à 13 h 30'], ['Journée terminée', '#ECE8E0', '#3D3A35', 'Départ 17 h 30 · 7 h 48']];
+const c = CL[s.clock];
+const tasks = [
+{ or: 'OR-121', pont: 'Pont 2', car: '205 GTI 1.6', task: 'Remontage moteur', time: '5 h', bar: '#9B2C2C' },
+{ or: 'OR-119', pont: 'Pont 2', car: 'Golf GTI I', task: 'Réfection bas moteur', time: '3 h', bar: '#1E5B44' },
+{ or: 'OR-109', pont: 'Pont 3', car: '4L GTL', task: 'Contrôle avant livraison', time: '30 min', bar: '#C9A45C' }
+].map(t => ({ ...t, open: () => this.setState({ tab: 'or' }) }));
+const ST = ['Nettoyer plan de joint et bloc', 'Poser joint de culasse neuf', 'Reposer la culasse rectifiée, serrage au couple', 'Caler la distribution, courroie neuve', 'Remettre les fluides et faire tourner'];
+const steps = ST.map((t, i) => { const on = !!s.done[i];
+return { t, on, box: on ? '#1E5B44' : '#FFFFFF', mark: on ? '✓' : '', deco: on ? 'line-through' : 'none', col: on ? '#5E5A52' : '#18241E', toggle: () => this.setState({ done: Object.assign({}, s.done, { [i]: !on }) }) }; });
+const tabs = [['day', 'Aujourd’hui'], ['or', 'Ordre en cours'], ['week', 'Ma semaine']].map(([id, l]) => { const on = s.tab === id; return { l, on, col: on ? '#0F3B2C' : '#5E5A52', line: on ? '#C9A45C' : 'transparent', go: () => this.setState({ tab: id }) }; });
+return {
+isCode: s.screen === 'code', isApp: s.screen === 'app', login: () => this.setState({ screen: 'app' }),
+tab: { day: s.tab === 'day', or: s.tab === 'or', week: s.tab === 'week' }, tabs, back: () => this.setState({ tab: 'day' }),
+clockLabel: c[0], clockBg: c[1], clockFg: c[2], clockInfo: c[3], clockCls: s.clock === 0 ? 'live' : '',
+clock: () => this.setState({ clock: Math.min(4, s.clock + 1) }),
+tasks, steps, doneCount: steps.filter(x => x.on).length, stepCount: steps.length,
+taskTime: fmt(s.sec), taskLabel: s.running ? 'Pause' : 'Démarrer', taskCls: s.running ? 'live' : '',
+toggleTask: () => { if (s.running) { clearInterval(this.iv); this.setState({ running: false }); } else { this.iv = setInterval(() => this.setState({ sec: this.state.sec + 1 }), 1000); this.setState({ running: true }); } },
+week: [{ d: 'Lundi 7', t: '205 GTI, Golf GTI I', h: 'en cours' }, { d: 'Mardi 8', t: '205 GTI', h: '7 h 30' }, { d: 'Mercredi 9', t: 'Golf GTI I', h: '7 h 30' }, { d: 'Jeudi 10', t: 'Golf GTI I', h: '7 h 30' }, { d: 'Vendredi 11', t: 'Golf GTI I', h: '7 h' }],
+avis: s.avis, openAvis: () => this.setState({ avis: true }), closeAvis: () => this.setState({ avis: false })
+};
+}
+}
+</script>
+</body>
+</html>

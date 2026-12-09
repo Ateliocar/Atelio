@@ -1,0 +1,185 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-08T07:25:00Z"
+ },
+ "title": "Maquette Atelio v2",
+ "launch": {
+  "view": "canvas",
+  "page": "pro"
+ },
+ "pages": [
+  {
+   "id": "pro",
+   "name": "Espace pro · v2"
+  }
+ ],
+ "boards": {
+  "SuiviClient.dc.html": {
+   "x": 3510,
+   "y": 0,
+   "w": 1440,
+   "h": 2250,
+   "title": "D · Client (gratuit) : suivi et accords",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "pro"
+  },
+  "OffrePro.dc.html": {
+   "x": 0,
+   "y": 2670,
+   "w": 1440,
+   "h": 6150,
+   "title": "E · Site vitrine Atelio (accueil, produit, tarifs)",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "pro"
+  },
+  "CreerGarage.dc.html": {
+   "x": 1520,
+   "y": 2670,
+   "w": 1440,
+   "h": 1900,
+   "title": "F · Créer mon garage (profil et tarifs)",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "pro"
+  },
+  "Connexion.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1100,
+   "title": "A · Connexion (onglet du menu)",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "pro"
+  },
+  "Direction.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 1900,
+   "title": "B · Direction / chef d’atelier (33 rubriques)",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "pro"
+  },
+  "Collaborateur.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "C · Appli mobile collaborateur (pointage, photos, frais)",
+   "is_interactive": true,
+   "page": "pro"
+  },
+  "RendezVous.dc.html": {
+   "x": 3040,
+   "y": 2670,
+   "w": 1440,
+   "h": 1900,
+   "title": "G · Client : prendre rendez-vous et donner son avis",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "pro"
+  },
+  "Inscription.dc.html": {
+   "x": 1520,
+   "y": 4690,
+   "w": 1440,
+   "h": 900,
+   "title": "H · Créer mon compte (essai gratuit)",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "pro"
+  },
+  "Presentation.dc.html": {
+   "x": -1520,
+   "y": 0,
+   "w": 1440,
+   "h": 2800,
+   "title": "1 · Accueil : présentation d’Atelio (page d’entrée)",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "pro"
+  },
+  "AdminAtelio.dc.html": {
+   "x": -1520,
+   "y": 3040,
+   "w": 1440,
+   "h": 1500,
+   "title": "J · Espace Atelio (toi) : satisfaction des garages, NPS et CSAT",
+   "expand": "fill",
+   "is_interactive": false,
+   "page": "pro"
+  },
+  "Vitrine.dc.html": {
+   "x": 4560,
+   "y": 4100,
+   "w": 1440,
+   "h": 4200,
+   "title": "K · Page vitrine de l’atelier (publique, créée par le garage)",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "pro"
+  }
+ },
+ "order": [
+  "Presentation.dc.html",
+  "Connexion.dc.html",
+  "Direction.dc.html",
+  "Collaborateur.dc.html",
+  "SuiviClient.dc.html",
+  "OffrePro.dc.html",
+  "CreerGarage.dc.html",
+  "RendezVous.dc.html",
+  "Vitrine.dc.html",
+  "Inscription.dc.html",
+  "AdminAtelio.dc.html"
+ ],
+ "notes": {
+  "p1": {
+   "x": -1520,
+   "y": -300,
+   "text": "Atelio · logiciel d’atelier : direction, collaborateurs, clients",
+   "kind": "title1",
+   "maxW": 6470,
+   "page": "pro"
+  },
+  "p2": {
+   "x": 0,
+   "y": 2370,
+   "text": "Vendre l'offre, configurer le garage, recevoir les clients",
+   "kind": "title1",
+   "maxW": 4480,
+   "page": "pro"
+  },
+  "p3": {
+   "x": 3040,
+   "y": 960,
+   "w": 390,
+   "text": "Appli mobile : le collaborateur se connecte avec le code remis par la direction. Pointage, étapes et photos depuis le pont. Il ne voit ni prix ni coordonnées client.",
+   "fill": "green",
+   "page": "pro"
+  },
+  "p4": {
+   "x": 4560,
+   "y": 2670,
+   "w": 360,
+   "text": "Nouveau en v2 : facture électronique et FEC, factures inaltérables, RGPD, DUERP, rendez-vous en ligne, SMS automatiques, avis clients, catalogue pièces et barèmes, fournisseurs reliés en 3 niveaux, variables de paie, notes de frais, entretiens, multi-ateliers, import de données, aide intégrée. Animations plus fluides partout.",
+   "fill": "teal",
+   "page": "pro"
+  },
+  "p5": {
+   "x": 4560,
+   "y": 3400,
+   "w": 360,
+   "text": "Où le client prend rendez-vous : page G. Il y arrive par le lien de l’atelier (site, fiche Google, annuaire, SMS), par le bouton « Prendre rendez-vous » de l’écran de connexion (A) ou de son espace de suivi (D). Le garage retrouve son lien dans Direction › Rendez-vous en ligne. Le client voit toujours chez quel atelier il réserve, et peut découvrir l’atelier sur sa page vitrine (K), que le garage remplit dans Direction › Ma page vitrine.",
+   "fill": "orange",
+   "page": "pro"
+  }
+ },
+ "designSystems": []
+}

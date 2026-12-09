@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Atelio – Créer mon compte</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&amp;family=Inter:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FAF8F4}
+a{color:#1E5B44}a:hover{color:#143F2F}
+button{font-family:inherit;cursor:pointer}
+@keyframes pgIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes driveIn{from{opacity:0;transform:translateX(-60px)}to{opacity:1;transform:none}}
+.pg{animation:pgIn .45s cubic-bezier(.2,.7,.2,1) both}
+.pg>section,.pg>main,.pg>div{animation:pgIn .6s cubic-bezier(.2,.7,.2,1) both}
+.pg>section:nth-of-type(2),.pg>main{animation-delay:.08s}.pg>section:nth-of-type(3){animation-delay:.16s}.pg>section:nth-of-type(4){animation-delay:.24s}
+.pg a,.pg button{transition:transform .2s ease,box-shadow .2s ease,background-color .2s,color .2s,border-color .2s}
+.pg a[style*="padding"]:hover,.pg button:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(15,59,44,.16)}
+.pg div[style*="border: 1px solid #ECE7DE"]{transition:transform .25s ease,box-shadow .25s ease}
+.pg div[style*="border: 1px solid #ECE7DE"]:hover{transform:translateY(-3px);box-shadow:0 14px 32px rgba(15,59,44,.10)}
+.pg svg[viewBox="0 0 320 120"]{animation:driveIn .9s cubic-bezier(.2,.7,.2,1) .15s both}
+.pg ::selection{background:#C9A45C;color:#0F3B2C}
+@keyframes rvIn{from{opacity:0;translate:0 48px}to{opacity:1;translate:0 0}}
+@keyframes plx{from{translate:0 0}to{translate:0 -90px}}
+@supports (animation-timeline: view()){.pg div[style*="border: 1px solid #ECE7DE"],.pg div[style*="border: 2px solid #ECE7DE"],.pg a.brand,.pg a.model,.rv{animation:rvIn linear both;animation-timeline:view();animation-range:entry 0% cover 28%}.plx{animation:plx linear both;animation-timeline:scroll()}}
+@keyframes mq{to{transform:translateX(-50%)}}
+.mq{display:flex;width:max-content;animation:mq 26s linear infinite}
+@media (prefers-reduced-motion: reduce){.pg,.pg *{animation:none!important;transition:none!important}}
+/* Atelio · thème léger */
+.pg{background:#FAF8F4!important}
+.pg h1{font-weight:640!important;font-stretch:100%!important;letter-spacing:-.015em}
+.pg [style*="font-weight: 800"]{font-weight:640!important}
+.pg [style*="font-stretch: 115%"],.pg [style*="font-stretch: 118%"]{font-stretch:100%!important}
+.pg div[style*="border: 1px solid #ECE7DE"],.pg section[style*="border: 1px solid #ECE7DE"],.pg aside[style*="border: 1px solid #ECE7DE"]{box-shadow:0 1px 2px rgba(24,36,30,.03),0 12px 32px -16px rgba(24,36,30,.10)}
+.pg header{background:rgba(250,248,244,.88)!important;color:#18241E!important;border-bottom:1px solid #ECE7DE;backdrop-filter:saturate(1.4) blur(14px)}
+.pg header :is(a,span,div,button,strong){color:#2A3631!important}
+.pg header button{border-color:#DDD7CC!important}
+.pg header span[style*="background: #C9A45C"]{color:#FFFFFF!important}
+.pg header span[style*="background: #24503F"]{background:#E6F0EA!important;color:#1E5B44!important}
+.pg header svg [stroke="#F5F0E4"]{stroke:#1E5B44}.pg header svg [fill="#F5F0E4"]{fill:#1E5B44}.pg header svg [stroke="#C9A45C"]{stroke:#B8934A}
+.pg :is(div,section,aside)[style*="background: #0F3B2C"]{background:#EEF4F0!important;color:#18241E!important;border-color:transparent!important}
+.pg :is(div,section,aside)[style*="background: #0F3B2C"] [style*="color: #F5F0E4"]:not([style*="background: #0F3B2C"]):not([style*="background: #18241E"]){color:#18241E!important}
+.pg :is(div,section,aside)[style*="background: #0F3B2C"] :is([style*="color: #C9C5BC"],[style*="color: #D9D6CF"],[style*="color: #B9B3A6"]){color:#5E5A52!important}
+.pg :is(div,section,aside)[style*="background: #0F3B2C"] [style*="color: #C9A45C"]:not([style*="background"]){color:#8A6A2A!important}
+.pg :is(div,section,aside)[style*="background: #0F3B2C"] [style*="#24503F"],.pg :is(div,section,aside)[style*="background: #0F3B2C"] [style*="#4F7565"]{border-color:#D5E4DB!important}
+.pg :is(div,section,aside)[style*="background: #0F3B2C"] [style*="background: #24503F"]{background:#DCEBE2!important}
+.pg :is(div,section,aside)[style*="background: #0F3B2C"] button[style*="background: none"],.pg :is(div,section,aside)[style*="background: #0F3B2C"] button[style*="background: transparent"]{color:#18241E!important}
+.pg button,.pg a,.pg input,.pg select,.pg textarea{transition:background-color .25s,box-shadow .25s,transform .25s,border-color .25s}
+.pg input:focus,.pg select:focus,.pg textarea:focus{outline:none;border-color:#1E5B44!important;box-shadow:0 0 0 4px rgba(30,91,68,.12)}
+.pg th{color:#8C877C!important;font-weight:500!important}
+
+/* Atelio v2 · animations onctueuses */
+html{scroll-behavior:smooth}
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:vtOut .45s cubic-bezier(.4,0,.2,1) both}
+::view-transition-new(root){animation:vtIn .65s cubic-bezier(.16,1,.3,1) both}
+@keyframes vtOut{to{opacity:0;transform:scale(.97);filter:blur(6px)}}
+@keyframes vtIn{from{opacity:0;transform:translateY(24px) scale(1.01);filter:blur(8px)}}
+@keyframes silk{from{opacity:0;translate:0 22px;scale:.985;filter:blur(10px)}to{opacity:1;translate:0 0;scale:1;filter:none}}
+@keyframes pgFade{from{opacity:0}to{opacity:1}}
+@keyframes floatA{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(60px,40px) scale(1.12)}}
+@keyframes floatB{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-70px,-30px) scale(1.08)}}
+@keyframes sheen{from{transform:translateX(-120%) skewX(-18deg)}to{transform:translateX(220%) skewX(-18deg)}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.pg{position:relative;isolation:isolate;overflow-x:clip;animation:pgFade .8s ease both!important}
+.pg::before,.pg::after{content:"";position:fixed;z-index:-1;width:46vw;height:46vw;max-width:640px;max-height:640px;border-radius:50%;pointer-events:none;filter:blur(70px);opacity:.55}
+.pg::before{top:-12vw;right:-8vw;background:radial-gradient(circle,#DCEBE2 0%,rgba(220,235,226,0) 70%);animation:floatA 18s ease-in-out infinite}
+.pg::after{bottom:-14vw;left:-10vw;background:radial-gradient(circle,#F1E6CC 0%,rgba(241,230,204,0) 70%);animation:floatB 22s ease-in-out infinite}
+.sec{animation:silk .7s cubic-bezier(.16,1,.3,1) both!important}
+.sec>*{animation:silk .75s cubic-bezier(.16,1,.3,1) both}
+.sec>*:nth-child(2){animation-delay:.06s}.sec>*:nth-child(3){animation-delay:.12s}.sec>*:nth-child(4){animation-delay:.18s}.sec>*:nth-child(5){animation-delay:.24s}.sec>*:nth-child(n+6){animation-delay:.3s}
+.pg button,.pg a{transition:transform .45s cubic-bezier(.34,1.56,.64,1),box-shadow .45s cubic-bezier(.16,1,.3,1),background-color .35s,color .35s,border-color .35s!important}
+.pg button:hover,.pg a[style*="padding"]:hover{transform:translateY(-2px) scale(1.02)}
+.pg button:active{transform:scale(.97);transition-duration:.12s!important}
+.pg button[style*="background: #0F3B2C"],.pg button[style*="background: #C9A45C"],.pg button[style*="background: #1E5B44"]{position:relative;overflow:hidden}
+.pg button[style*="background: #0F3B2C"]::after,.pg button[style*="background: #C9A45C"]::after,.pg button[style*="background: #1E5B44"]::after{content:"";position:absolute;inset:0 auto 0 0;width:40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transform:translateX(-120%) skewX(-18deg);pointer-events:none}
+.pg button[style*="background: #0F3B2C"]:hover::after,.pg button[style*="background: #C9A45C"]:hover::after,.pg button[style*="background: #1E5B44"]:hover::after{animation:sheen .8s cubic-bezier(.16,1,.3,1)}
+.pg svg{transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
+.pg a:hover svg,.pg button:hover svg,.pg div:hover>svg{transform:scale(1.15) rotate(-6deg)}
+.pg header a:hover svg{transform:rotate(-12deg) scale(1.08)}
+.pg div[style*="border: 1px solid #ECE7DE"],.pg div[style*="border: 2px solid"]{transition:transform .55s cubic-bezier(.16,1,.3,1),box-shadow .55s cubic-bezier(.16,1,.3,1),border-color .35s!important}
+.pg div[style*="border: 1px solid #ECE7DE"]:hover{transform:translateY(-4px)!important;box-shadow:0 2px 4px rgba(24,36,30,.04),0 26px 50px -22px rgba(24,36,30,.22)!important}
+.pg nav button{position:relative}
+.pg nav button:hover{background:#F1EDE6!important;transform:translateX(4px)!important;box-shadow:none!important}
+.pg nav button[aria-current="true"]::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:3px;background:#C9A45C;transform-origin:top;animation:grow .5s cubic-bezier(.16,1,.3,1) both}
+.pg tbody tr{transition:background-color .3s}
+.pg tbody tr:hover{background:#FBF9F4}
+.pg input,.pg select,.pg textarea{transition:border-color .3s,box-shadow .4s cubic-bezier(.16,1,.3,1)!important}
+.pg header{position:sticky;top:0;z-index:30}
+@supports (animation-timeline: scroll()){
+.pg header::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:linear-gradient(90deg,#1E5B44,#C9A45C);transform-origin:left;animation:grow linear both;animation-timeline:scroll(root)}
+.pg section,.pg div[style*="border: 1px solid #ECE7DE"],.pg div[style*="border-radius: 18px"]{animation:silk linear both;animation-timeline:view();animation-range:entry 0% cover 22%}
+}
+@media (prefers-reduced-motion: reduce){.pg,.pg *,.pg::before,.pg::after{animation:none!important;transition:none!important}}
+
+/* Atelio · landing */
+@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -10px}}
+@keyframes popIn{from{opacity:0;scale:.85;translate:0 16px}to{opacity:1;scale:1;translate:0 0}}
+.pg .notif{animation:popIn .8s cubic-bezier(.34,1.56,.64,1) both,bob 6s ease-in-out 1s infinite!important;animation-timeline:auto!important}
+.pg .notif:nth-of-type(2){animation-delay:.25s,1.6s!important}.pg .notif:nth-of-type(3){animation-delay:.5s,2.2s!important}.pg .notif:nth-of-type(4){animation-delay:.75s,2.8s!important}
+@keyframes marq{to{transform:translateX(-50%)}}
+.marq{display:flex;gap:10px;width:max-content;animation:marq 38s linear infinite}
+.marq:hover{animation-play-state:paused}
+
+/* Atelio · icônes animées */
+@keyframes ring{0%,100%{rotate:0deg}15%{rotate:16deg}30%{rotate:-14deg}45%{rotate:10deg}60%{rotate:-8deg}75%{rotate:4deg}}
+@keyframes flip{0%{transform:perspective(80px) rotateX(0)}45%{transform:perspective(80px) rotateX(-180deg)}100%{transform:perspective(80px) rotateX(-360deg)}}
+@keyframes bounce{0%,100%{translate:0 0}30%{translate:0 -7px}50%{translate:0 0}65%{translate:0 -3px}80%{translate:0 0}}
+@keyframes drive{0%{translate:0 0}35%{translate:7px 0}45%{translate:7px -1px}60%{translate:-3px 0}100%{translate:0 0}}
+@keyframes twist{0%,100%{rotate:0deg}40%{rotate:-50deg}70%{rotate:12deg}}
+@keyframes write{0%,100%{translate:0 0;rotate:0deg}25%{translate:2px -1px;rotate:-8deg}50%{translate:-1px 1px;rotate:6deg}75%{translate:2px 0;rotate:-4deg}}
+@keyframes flash{0%,100%{scale:1;filter:none}30%{scale:1.25;filter:drop-shadow(0 0 6px #C9A45C) brightness(1.6)}}
+@keyframes spin{to{rotate:360deg}}
+@keyframes starpop{0%{rotate:0deg;scale:1}50%{rotate:144deg;scale:1.35}100%{rotate:216deg;scale:1}}
+@keyframes buzz{0%,100%{translate:0 0}20%{translate:-2px 0}40%{translate:2px 0}60%{translate:-2px 0}80%{translate:2px 0}}
+@keyframes blink{0%,100%{scale:1 1}40%{scale:1 .1}60%{scale:1 1}}
+@keyframes swipe{0%,100%{translate:0 0;rotate:0deg}40%{translate:6px 0;rotate:-8deg}70%{translate:-2px 0;rotate:2deg}}
+@keyframes grow{0%{scale:1 .2}60%{scale:1 1.15}100%{scale:1 1}}
+@keyframes tick{0%,100%{scale:1}35%{scale:.8}65%{scale:1.2}}
+@keyframes hop{0%,100%{translate:0 0}30%{translate:0 -6px}55%{translate:0 0}70%{translate:0 -2px}}
+@keyframes shield{0%,100%{scale:1;filter:none}40%{scale:1.2;filter:drop-shadow(0 0 5px rgba(30,91,68,.6))}}
+@keyframes lift{0%,100%{translate:0 0;rotate:0deg}40%{translate:0 -5px;rotate:-6deg}70%{translate:0 -2px;rotate:3deg}}
+@keyframes drop{0%{translate:0 -8px;scale:1}50%{translate:0 0;scale:1.15 .85}75%{scale:.95 1.05}100%{translate:0 0;scale:1}}
+@keyframes pop{0%,100%{scale:1}40%{scale:1.3}70%{scale:.92}}
+@keyframes nudge{0%,100%{translate:0 0}40%{translate:6px 0}60%{translate:2px 0}80%{translate:5px 0}}
+@keyframes pulse{0%,100%{scale:1}25%{scale:1.2}50%{scale:1}75%{scale:1.12}}
+@keyframes logoRev{0%{rotate:0deg}30%{rotate:-25deg}60%{rotate:10deg}100%{rotate:0deg}}
+@keyframes tapRing{from{box-shadow:0 0 0 0 rgba(201,164,92,.55)}to{box-shadow:0 0 0 14px rgba(201,164,92,0)}}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M6 16V11"]),.pg :is(a,button):active svg:has(path[d^="M6 16V11"]){animation:ring .9s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:top center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M3 10h18"]),.pg :is(a,button):active svg:has(path[d^="M3 10h18"]){animation:flip .8s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M17 6.5"]),.pg :is(a,button):active svg:has(path[d^="M17 6.5"]){animation:bounce .8s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:bottom center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M5 16l1.5"]),.pg :is(a,button):active svg:has(path[d^="M5 16l1.5"]){animation:drive 1s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M14.7 6.3"]),.pg :is(a,button):active svg:has(path[d^="M14.7 6.3"]){animation:twist .9s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M4 20l4-1"]),.pg :is(a,button):active svg:has(path[d^="M4 20l4-1"]){animation:write .9s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:bottom left;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M4 8h3"]),.pg :is(a,button):active svg:has(path[d^="M4 8h3"]){animation:flash .7s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M12 7v5"]),.pg :is(a,button):active svg:has(path[d^="M12 7v5"]){animation:spin 1s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M12 3l2.7"]),.pg :is(a,button):active svg:has(path[d^="M12 3l2.7"]){animation:starpop .9s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M11 18h2"]),.pg :is(a,button):active svg:has(path[d^="M11 18h2"]){animation:buzz .6s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M2 12s4-7"]),.pg :is(a,button):active svg:has(path[d^="M2 12s4-7"]){animation:blink .7s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M2 10h20"]),.pg :is(a,button):active svg:has(path[d^="M2 10h20"]){animation:swipe .8s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M4 20V10"]),.pg :is(a,button):active svg:has(path[d^="M4 20V10"]){animation:grow .8s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:bottom center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M9 6h11"]),.pg :is(a,button):active svg:has(path[d^="M9 6h11"]){animation:tick .7s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M2 20c.8"]),.pg :is(a,button):active svg:has(path[d^="M2 20c.8"]){animation:hop .8s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:bottom center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M12 3l8 3"]),.pg :is(a,button):active svg:has(path[d^="M12 3l8 3"]){animation:shield .9s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M6 2h9"]),.pg :is(a,button):active svg:has(path[d^="M6 2h9"]){animation:lift .8s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:bottom center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M3 7l9-4"]),.pg :is(a,button):active svg:has(path[d^="M3 7l9-4"]){animation:drop .8s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:bottom center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M4 5h16"]),.pg :is(a,button):active svg:has(path[d^="M4 5h16"]){animation:pop .6s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:bottom left;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M5 12h14M13"]),.pg :is(a,button):active svg:has(path[d^="M5 12h14M13"]){animation:nudge .8s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M4 9v6h4"]),.pg :is(a,button):active svg:has(path[d^="M4 9v6h4"]){animation:pulse .8s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M5 12l5 5"]),.pg :is(a,button):active svg:has(path[d^="M5 12l5 5"]){animation:pop .6s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:center;transform-box:fill-box}
+.pg :is(a,button,label,div[style*="border: 1px solid #ECE7DE"],div[style*="border: 2px solid"],span[style*="border-radius: 50%"]):is(:hover,:focus-visible) svg:has(path[d^="M8 11V7"]),.pg :is(a,button):active svg:has(path[d^="M8 11V7"]){animation:buzz .6s cubic-bezier(.34,1.4,.64,1) both!important;transform-origin:center;transform-box:fill-box}
+.pg a:hover svg[aria-label="Atelio"],.pg a:active svg[aria-label="Atelio"]{animation:logoRev .9s cubic-bezier(.34,1.4,.64,1) both!important}
+.pg :is(a,button):active{animation:tapRing .5s ease-out}
+.pg :is(a,button):active svg{scale:.88}
+@media (prefers-reduced-motion: reduce){.pg svg{animation:none!important}}
+/* Atelio · lisibilité boutons foncés */
+.pg header :is(a,span,button,div)[style*="background: #0F3B2C"],.pg header :is(a,span,button,div)[style*="background: #1E5B44"],.pg header :is(a,span,button,div)[style*="background: #143F2F"],.pg header [style*="background: #0F3B2C"] *,.pg header [style*="background: #1E5B44"] *{color:#FFFFFF!important}
+.pg header :is(a,button)[style*="background: #0F3B2C"]:hover{background:#1E5B44!important}
+.pg header .on-dark,.pg header .on-dark *{color:#FFFFFF!important}.pg header a.on-dark:hover{background:#1E5B44!important}
+</style>
+</helmet>
+<div class="pg" style="font-family: Inter, system-ui, sans-serif; color: #18241E; background: #FAF8F4; min-height: 100vh; display: flex; flex-wrap: wrap">
+<div style="flex: 1 1 560px; min-width: 0; padding: 32px 56px 48px; box-sizing: border-box; display: flex; flex-direction: column">
+<a href="OffrePro.dc.html" style="display: flex; align-items: center; gap: 12px; color: #18241E; text-decoration: none; align-self: flex-start"><svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Atelio" style="flex: none; display: block"><circle cx="20" cy="20" r="18" fill="none" stroke="#C9A45C" stroke-width="2"></circle><path d="M12.5 29 L20 11.5 L27.5 29" fill="none" stroke="#C9A45C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path><path d="M15.6 23.4 Q20 20.6 24.4 23.4" fill="none" stroke="#1E5B44" stroke-width="2" stroke-linecap="round"></path><circle cx="20" cy="22" r="1.4" fill="#1E5B44"></circle></svg><span style="font-family: Archivo; font-weight: 700; font-size: 19px; letter-spacing: .04em; text-transform: uppercase">Atelio</span></a>
+<div style="max-width: 460px; width: 100%; margin: 48px auto 0">
+<sc-if value="{{form}}" hint-placeholder-val="{{ true }}">
+<div style="display: inline-flex; background: #F1EDE6; border-radius: 30px; padding: 5px; margin-bottom: 26px"><sc-for list="{{modes}}" as="m" hint-placeholder-count="2"><button type="button" onClick="{{m.go}}" aria-pressed="{{m.on}}" style="{{m.style}}">{{m.l}}</button></sc-for></div>
+<h1 style="margin: 0 0 8px; font-family: Archivo; font-weight: 800; font-size: 38px; line-height: 1.08">{{title}}</h1>
+<p style="margin: 0 0 24px; font-size: 16px; color: #3D3A35">{{sub}}</p>
+<sc-if value="{{signup}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500">Nom de l’atelier<input type="text" value="Atelier Rétro Mécanique" style="min-height: 50px; border: 1px solid #CFC8BB; border-radius: 14px; padding: 0 14px; font-size: 15px; box-sizing: border-box; background: #FFFFFF; width: 100%"></label>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px"><label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500">Prénom et nom<input type="text" value="Antoine R." style="min-height: 50px; border: 1px solid #CFC8BB; border-radius: 14px; padding: 0 14px; font-size: 15px; box-sizing: border-box; background: #FFFFFF; width: 100%"></label><label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500">Téléphone<input type="text" value="06 •• •• •• 54" style="min-height: 50px; border: 1px solid #CFC8BB; border-radius: 14px; padding: 0 14px; font-size: 15px; box-sizing: border-box; background: #FFFFFF; width: 100%"></label></div>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500">E-mail professionnel<input type="text" value="direction@atelier-retro.fr" style="min-height: 50px; border: 1px solid #CFC8BB; border-radius: 14px; padding: 0 14px; font-size: 15px; box-sizing: border-box; background: #FFFFFF; width: 100%"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500">Mot de passe<input type="password" value="••••••••••" style="min-height: 50px; border: 1px solid #CFC8BB; border-radius: 14px; padding: 0 14px; font-size: 15px; box-sizing: border-box; background: #FFFFFF; width: 100%"></label>
+<div><span style="display: block; font-size: 13px; font-weight: 500; margin-bottom: 8px">Votre métier (plusieurs choix)</span><div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{trades}}" as="t" hint-placeholder-count="6"><button type="button" onClick="{{t.go}}" aria-pressed="{{t.on}}" style="min-height: 40px; padding: 0 14px; border-radius: 20px; border: {{t.bd}}; background: {{t.bg}}; color: {{t.fg}}; font-size: 14px; font-weight: 600">{{t.l}}</button></sc-for></div></div>
+<label style="display: flex; gap: 10px; align-items: flex-start; font-size: 13px; line-height: 1.5; color: #3D3A35"><input type="checkbox" checked style="width: 18px; height: 18px; margin: 1px 0 0; accent-color: #1E5B44">J’accepte les conditions générales et la politique de confidentialité.</label>
+<button type="button" onClick="{{create}}" style="min-height: 54px; border-radius: 14px; border: 0; background: #0F3B2C; color: #F5F0E4; font-size: 16px; font-weight: 600">Démarrer mes 30 jours gratuits</button>
+<div style="display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; color: #3D3A35"><span style="display: inline-flex; align-items: center; gap: 6px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E5B44" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>Sans carte bancaire</span><span style="display: inline-flex; align-items: center; gap: 6px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E5B44" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>Sans engagement</span><span style="display: inline-flex; align-items: center; gap: 6px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E5B44" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>Import de vos données offert</span></div>
+</div>
+</sc-if>
+<sc-if value="{{login}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 14px"><label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500">E-mail<input type="text" value="direction@atelier-retro.fr" style="min-height: 50px; border: 1px solid #CFC8BB; border-radius: 14px; padding: 0 14px; font-size: 15px; box-sizing: border-box; background: #FFFFFF; width: 100%"></label><label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500">Mot de passe<input type="password" value="••••••••••" style="min-height: 50px; border: 1px solid #CFC8BB; border-radius: 14px; padding: 0 14px; font-size: 15px; box-sizing: border-box; background: #FFFFFF; width: 100%"></label><a href="Direction.dc.html" style="display: flex; align-items: center; justify-content: center; min-height: 54px; border-radius: 14px; background: #0F3B2C; color: #F5F0E4; font-size: 16px; font-weight: 600; text-decoration: none">Se connecter</a><a href="Connexion.dc.html" style="font-size: 14px; text-align: center">Collaborateur ou client ? Choisir mon espace</a></div>
+</sc-if>
+</sc-if>
+<sc-if value="{{done}}" hint-placeholder-val="{{ false }}">
+<div style="width: 64px; height: 64px; border-radius: 50%; background: #E2EDE6; display: flex; align-items: center; justify-content: center; margin-bottom: 18px"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#1E5B44" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></div>
+<h1 style="margin: 0 0 8px; font-family: Archivo; font-weight: 800; font-size: 36px">Bienvenue dans Atelio</h1>
+<p style="margin: 0 0 22px; font-size: 16px; color: #3D3A35">Votre essai de 30 jours commence. Trois minutes pour configurer votre atelier.</p>
+<div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 22px"><div style="display: flex; align-items: center; gap: 12px; background: #FFFFFF; border: 1px solid #ECE7DE; border-radius: 14px; padding: 12px 14px; font-size: 15px"><span style="width: 28px; height: 28px; border-radius: 50%; background: #E6F0EA; color: #1E5B44; font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center">1</span>Profil, équipements et tarifs de l’atelier</div><div style="display: flex; align-items: center; gap: 12px; background: #FFFFFF; border: 1px solid #ECE7DE; border-radius: 14px; padding: 12px 14px; font-size: 15px"><span style="width: 28px; height: 28px; border-radius: 50%; background: #E6F0EA; color: #1E5B44; font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center">2</span>Inviter vos collaborateurs</div><div style="display: flex; align-items: center; gap: 12px; background: #FFFFFF; border: 1px solid #ECE7DE; border-radius: 14px; padding: 12px 14px; font-size: 15px"><span style="width: 28px; height: 28px; border-radius: 50%; background: #E6F0EA; color: #1E5B44; font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center">3</span>Importer vos clients ou ajouter une voiture</div></div>
+<a href="CreerGarage.dc.html" style="display: flex; align-items: center; justify-content: center; min-height: 54px; border-radius: 14px; background: #0F3B2C; color: #F5F0E4; font-size: 16px; font-weight: 600; text-decoration: none">Configurer mon atelier</a>
+</sc-if>
+</div>
+</div>
+<aside style="flex: 1 1 520px; min-width: 0; margin: 16px; border-radius: 32px; background: linear-gradient(160deg,#DCEBE2 0%,#EEF4F0 45%,#F1E6CC 100%); position: relative; overflow: hidden; min-height: 860px; padding: 56px 48px; box-sizing: border-box">
+<p style="margin: 0 0 10px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #1E5B44">Ce qui vous attend</p>
+<h2 style="margin: 0; font-family: Archivo; font-weight: 800; font-size: 36px; line-height: 1.1; max-width: 460px">Moins de téléphone, plus de mécanique.</h2>
+<div style="position: absolute; left: 48px; right: 48px; top: 230px; background: #FFFFFF; border: 1px solid #ECE7DE; border-radius: 20px; box-shadow: 0 1px 2px rgba(24,36,30,.03), 0 18px 40px -22px rgba(24,36,30,.18); padding: 18px"><div style="display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 13px"><strong>Atelier · cette semaine</strong><span style="color: #5E5A52">7 voitures</span></div><div style="display: flex; gap: 8px"><div style="flex: 1 1 0; min-width: 0; background: #F6F3EE; border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 11px; font-weight: 600; color: #5E5A52">À faire</span><span style="background: #FFFFFF; border-radius: 8px; padding: 7px 8px; font-size: 11px; box-shadow: 0 1px 3px rgba(0,0,0,.06)">Golf GTI I · moteur</span><span style="background: #FFFFFF; border-radius: 8px; padding: 7px 8px; font-size: 11px; box-shadow: 0 1px 3px rgba(0,0,0,.06)">R5 Alpine · diagnostic</span></div><div style="flex: 1 1 0; min-width: 0; background: #F6F3EE; border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 11px; font-weight: 600; color: #5E5A52">En cours</span><span style="background: #FFFFFF; border-radius: 8px; padding: 7px 8px; font-size: 11px; box-shadow: 0 1px 3px rgba(0,0,0,.06)">Super 5 · bas de caisse</span><span style="background: #FFFFFF; border-radius: 8px; padding: 7px 8px; font-size: 11px; box-shadow: 0 1px 3px rgba(0,0,0,.06)">2CV · peinture</span></div><div style="flex: 1 1 0; min-width: 0; background: #F6F3EE; border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 11px; font-weight: 600; color: #5E5A52">Attente pièce</span><span style="background: #FFFFFF; border-radius: 8px; padding: 7px 8px; font-size: 11px; box-shadow: 0 1px 3px rgba(0,0,0,.06)">205 GTI · culasse</span></div><div style="flex: 1 1 0; min-width: 0; background: #F6F3EE; border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 11px; font-weight: 600; color: #5E5A52">Prête</span><span style="background: #FFFFFF; border-radius: 8px; padding: 7px 8px; font-size: 11px; box-shadow: 0 1px 3px rgba(0,0,0,.06)">4L GTL · livraison 16 h</span></div></div></div>
+<div style="position: absolute; left: 0; right: 0; top: 470px; height: 330px">
+<div class="notif" style="position: absolute; left: 48px; top: 0; display: flex; align-items: center; gap: 12px; background: #FFFFFF; border: 1px solid #ECE7DE; border-radius: 16px; padding: 12px 16px; box-shadow: 0 20px 40px -18px rgba(15,59,44,.28); min-width: 230px"><span style="width: 38px; height: 38px; border-radius: 12px; background: #FFFFFF; color: #0F3B2C; display: flex; align-items: center; justify-content: center; flex: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 6.5a6 6 0 1 0 0 11"></path><path d="M4 10h9M4 14h9"></path></svg></span><span><strong style="display: block; font-size: 14px; font-weight: 600">Facture payée</strong><span style="font-size: 12px; color: #5E5A52">2 500 € par carte · reçu envoyé</span></span></div>
+<div class="notif" style="position: absolute; right: 48px; top: 70px; display: flex; align-items: center; gap: 12px; background: #FFFFFF; border: 1px solid #ECE7DE; border-radius: 16px; padding: 12px 16px; box-shadow: 0 20px 40px -18px rgba(15,59,44,.28); min-width: 230px"><span style="width: 38px; height: 38px; border-radius: 12px; background: #FFFFFF; color: #0F3B2C; display: flex; align-items: center; justify-content: center; flex: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 16l1.5-5h11L19 16"></path><rect x="3" y="16" width="18" height="4" rx="1"></rect><circle cx="7" cy="20" r="1.4"></circle><circle cx="17" cy="20" r="1.4"></circle></svg></span><span><strong style="display: block; font-size: 14px; font-weight: 600">Voiture prête</strong><span style="font-size: 12px; color: #5E5A52">SMS envoyé au client</span></span></div>
+<div class="notif" style="position: absolute; left: 80px; top: 160px; display: flex; align-items: center; gap: 12px; background: #FFFFFF; border: 1px solid #ECE7DE; border-radius: 16px; padding: 12px 16px; box-shadow: 0 20px 40px -18px rgba(15,59,44,.28); min-width: 230px"><span style="width: 38px; height: 38px; border-radius: 12px; background: #FFFFFF; color: #0F3B2C; display: flex; align-items: center; justify-content: center; flex: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z"></path></svg></span><span><strong style="display: block; font-size: 14px; font-weight: 600">Devis signé</strong><span style="font-size: 12px; color: #5E5A52">acompte reçu en ligne</span></span></div>
+<div class="notif" style="position: absolute; right: 60px; top: 240px; display: flex; align-items: center; gap: 12px; background: #FFFFFF; border: 1px solid #ECE7DE; border-radius: 16px; padding: 12px 16px; box-shadow: 0 20px 40px -18px rgba(15,59,44,.28); min-width: 230px"><span style="width: 38px; height: 38px; border-radius: 12px; background: #FFFFFF; color: #0F3B2C; display: flex; align-items: center; justify-content: center; flex: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"></path></svg></span><span><strong style="display: block; font-size: 14px; font-weight: 600">Nouvel avis 5 étoiles</strong><span style="font-size: 12px; color: #5E5A52">« Suivi parfait, photos à chaque étape »</span></span></div>
+</div>
+</aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+constructor(p) { super(p); this.state = { mode: 'up', done: false, tr: { 0: true, 1: true } }; }
+renderVals() {
+const s = this.state;
+const pill = (on) => 'min-height: 42px; padding: 0 20px; border-radius: 24px; border: 0; font-size: 14px; font-weight: 600; background: ' + (on ? '#FFFFFF' : 'transparent') + '; color: ' + (on ? '#143F2F' : '#5E5A52') + '; box-shadow: ' + (on ? '0 2px 10px rgba(24,36,30,.12)' : 'none');
+const modes = [['up', 'Créer un compte'], ['in', 'Se connecter']].map(([id, l]) => ({ l, on: s.mode === id, style: pill(s.mode === id), go: () => this.setState({ mode: id }) }));
+const trades = ['Restauration', 'Carrosserie', 'Mécanique', 'Peinture', 'Sellerie', 'Gardiennage'].map((l, i) => { const on = !!s.tr[i]; return { l, on, bd: on ? '1.5px solid #1E5B44' : '1px solid #CFC8BB', bg: on ? '#E6F0EA' : '#FFFFFF', fg: on ? '#143F2F' : '#3D3A35', go: () => this.setState({ tr: Object.assign({}, s.tr, { [i]: !on }) }) }; });
+const up = s.mode === 'up';
+return { modes, trades, form: !s.done, done: s.done, signup: up, login: !up, title: up ? 'Créez votre atelier' : 'Bon retour', sub: up ? '30 jours pour tout essayer, avec vos vraies voitures.' : 'Connectez-vous à votre espace direction.', create: () => this.setState({ done: true }) };
+}
+}
+</script>
+</body>
+</html>
