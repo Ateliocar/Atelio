@@ -391,7 +391,7 @@ function Depot({ depot, jour, fermer }: { depot: { voiture: string; poste: Poste
     <section className={s.reponse} role="dialog" aria-label={`${v.nom} vers ${LIEUX[depot.poste]}`}>
       <header><b>{v.nom} vers {LIEUX[depot.poste].toLowerCase()}</b><button type="button" onClick={fermer} aria-label="Annuler le déplacement"><Icone taille={18} d={FERMER} /></button></header>
       <div className={s.texte}>
-        {pris.length ? <p>La {voiture(semaine[pris[0].id][jour].voiture)!.nom} y est déjà, avec {pris.map((t) => t.nom).join(", ")}. Libérez d’abord la place.</p> : libres.length ? <>
+        {pris.length ? <p>La {voiture(semaine[pris[0].id][jour].voiture)!.nom} y est déjà ({pris.map((t) => t.nom).join(", ")}). Libérez d’abord la place.</p> : libres.length ? <>
           <p>Qui s’en occupe ce jour-là ?</p>
           <div className={s.choix}>{libres.map((t) => {
             const a = semaine[t.id][jour];
