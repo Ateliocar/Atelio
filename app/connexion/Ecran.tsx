@@ -9,9 +9,9 @@ import { css } from "./styles";
 class Component extends DCLogic {
 renderVals() {
 return { spaces: [
-{ tag: 'Direction · chef d’atelier', price: 'Dès 29 € HT / mois', t: 'Piloter l’atelier', d: 'Planning, ordres de réparation, pointage, stock, sous-traitants, rentabilité, devis et factures. Crée les comptes des collaborateurs.', label: 'E-mail', val: 'direction@atelier-retro.fr', font: 'inherit', two: true, label2: 'Mot de passe', val2: '••••••••••', href: 'Direction.dc.html', cta: 'Se connecter', bg: '#0F3B2C', fg: '#F5F0E4', note: 'Mot de passe + validation en deux étapes' },
-{ tag: 'Collaborateur', price: 'Inclus', t: 'Travailler', d: 'Ses tâches du jour, les ordres de réparation à cocher, les photos et le pointage. Sans prix ni données client sensibles.', two: false, label: 'Code d’accès', val: 'AT-4827-KQ', font: '\'IBM Plex Mono\', monospace', href: 'Collaborateur.dc.html', cta: 'Entrer avec mon code', bg: '#C9A45C', fg: '#0F3B2C', note: 'Pensé pour le téléphone, à l’atelier' },
-{ tag: 'Client', price: 'Gratuit', t: 'Suivre ma voiture', d: 'Avancement, photos, budget, accord sur les devis et les dépenses imprévues, messages avec l’atelier.', label: 'E-mail donné à l’atelier', val: 'marin@exemple.fr', font: 'inherit', two: true, label2: 'Code de suivi', val2: '7Q4K-29', href: 'SuiviClient.dc.html', cta: 'Voir ma voiture', bg: '#FFFFFF', fg: '#0F3B2C', note: 'L’atelier saisit votre e-mail et vous envoie votre code' }
+{ tag: 'Direction · chef d’atelier', price: 'Dès 29 € HT / mois', t: 'Piloter l’atelier', d: 'Planning, ordres de réparation, pointage, stock, sous-traitants, rentabilité, devis et factures. Crée les comptes des collaborateurs.', label: 'E-mail', val: 'direction@atelier-retro.fr', font: 'inherit', two: true, label2: 'Mot de passe', val2: '••••••••••', href: '/atelier', cta: 'Se connecter', bg: '#0F3B2C', fg: '#F5F0E4', note: 'Mot de passe + validation en deux étapes' },
+{ tag: 'Collaborateur', price: 'Inclus', t: 'Travailler', d: 'Ses tâches du jour, les ordres de réparation à cocher, les photos et le pointage. Sans prix ni données client sensibles.', two: false, label: 'Code d’accès', val: 'AT-4827-KQ', font: '\'IBM Plex Mono\', monospace', href: '/collaborateur', cta: 'Entrer avec mon code', bg: '#C9A45C', fg: '#0F3B2C', note: 'Pensé pour le téléphone, à l’atelier' },
+{ tag: 'Client', price: 'Gratuit', t: 'Suivre ma voiture', d: 'Avancement, photos, budget, accord sur les devis et les dépenses imprévues, messages avec l’atelier.', label: 'E-mail donné à l’atelier', val: 'marin@exemple.fr', font: 'inherit', two: true, label2: 'Code de suivi', val2: '7Q4K-29', href: '/suivi', cta: 'Voir ma voiture', bg: '#FFFFFF', fg: '#0F3B2C', note: 'L’atelier saisit votre e-mail et vous envoie votre code' }
 ] };
 }
 }
@@ -67,9 +67,11 @@ export default class Ecran extends Component {
           {" "}
         </header>
         {" "}
-        <section style={{ "background": "#EEF4F0", "color": "#18241E" }}>
+        <section className="heros-connexion">
           {" "}
-          <div style={{ "maxWidth": "1240px", "margin": "0 auto", "padding": "48px 32px 64px" }}>
+          <div style={{ "maxWidth": "1240px", "margin": "0 auto", "padding": "56px 32px 72px", "position": "relative" }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="image-atelier" src="/atelier/ensemble.webp" alt="" style={{ "right": "-60px", "top": "-34px", "width": "min(660px, 56vw)" }} />
             {" "}
             <p style={{ "margin": "0 0 12px", "fontFamily": "'IBM Plex Mono', monospace", "fontSize": "13px", "letterSpacing": ".14em", "textTransform": "uppercase", "color": "#9A7635" }}>
               {"Logiciel de gestion d'atelier · voitures de collection"}

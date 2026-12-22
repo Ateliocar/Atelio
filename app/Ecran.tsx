@@ -4,6 +4,7 @@
 // On peut maintenant le modifier à la main : c'est du React normal.
 import { Fragment } from "react";
 import { DCLogic, sx, list } from "@/lib/dc";
+import SceneVitrine from "@/components/SceneVitrine";
 import { css } from "./styles";
 
 class Component extends DCLogic {
@@ -88,7 +89,7 @@ export default class Ecran extends Component {
         {" "}
         <main style={{ "maxWidth": "1180px", "margin": "0 auto", "padding": "0 32px" }}>
           {" "}
-          <section style={{ "padding": "56px 0 10px", "textAlign": "center" }}>
+          <section style={{ "padding": "30px 0 10px", "textAlign": "center" }}>
             {" "}
             <p style={{ "margin": "0 0 14px", "fontFamily": "'IBM Plex Mono', monospace", "fontSize": "13px", "letterSpacing": ".14em", "textTransform": "uppercase", "color": "#1E5B44" }}>
               {"Atelio, c’est quoi ?"}
@@ -101,6 +102,8 @@ export default class Ecran extends Component {
             <p style={{ "margin": "18px auto 0", "fontSize": "21px", "lineHeight": "1.55", "color": "#3D3A35", "maxWidth": "760px" }}>
               {"Chacun y trouve ce dont il a besoin, et rien de plus : le responsable pilote, les collaborateurs travaillent, les clients suivent leur voiture."}
             </p>
+            {" "}
+            <SceneVitrine className="scene-accueil" vue={v.is_col ? "technicien" : v.is_cli ? "clients" : "ensemble"} />
             {" "}
             <div style={{ "display": "flex", "flexWrap": "wrap", "justifyContent": "center", "alignItems": "center", "gap": "14px", "margin": "40px 0 0" }}>
               {" "}

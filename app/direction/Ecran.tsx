@@ -4,17 +4,27 @@
 // On peut maintenant le modifier à la main : c'est du React normal.
 import { Fragment } from "react";
 import { DCLogic, sx, list } from "@/lib/dc";
+import BandeauSalle from "@/components/BandeauSalle";
+import Planning, { TauxPostes } from "@/components/Planning";
+import SceneVitrine from "@/components/SceneVitrine";
+import { ARTICLES } from "@/lib/atelier/donnees";
+import { salleDeRubrique } from "@/lib/atelier/salles";
 import { css } from "./styles";
 
 class Component extends DCLogic {
+componentDidMount() {
+const sec = new URLSearchParams(location.search).get('sec');
+if (sec && salleDeRubrique(sec).rubriques.some(([r]) => r === sec)) this.setState({ sec });
+}
 goSec(id) {
 this.setState({ sec: id });
+history.replaceState(null, '', id === 'dash' ? location.pathname : '?sec=' + id);
 const up = () => { try { window.scrollTo({ top: 0, behavior: 'smooth' }); document.querySelectorAll('*').forEach(el => { if (!el.closest('nav') && el.scrollTop > 0 && el.scrollHeight > el.clientHeight + 4) el.scrollTo({ top: 0, behavior: 'smooth' }); }); } catch (e) {} };
 up(); setTimeout(up, 60);
 }
 constructor(p) {
 super(p);
-this.state = { sec: 'dash', plan: 'team', or: 0, adding: false, newCode: null, newFor: '', avis: false, stars: 4, dnps: 8, dcs: 4,
+this.state = { sec: 'dash', or: 0, adding: false, newCode: null, newFor: '', avis: false, stars: 4, dnps: 8, dcs: 4,
 price: { 'Antoine R.': true, 'Karim B.': true }, codes: {},
 rec: 'in', inSigned: false, outSigned: false, cli: 0, rel: {}, autoRel: true, part: 0, exported: false, eqDone: {}, stab: 'items', addArt: false, artAdded: false, ordered: {}, invDone: false, invite: {}, allAlerts: false, rdvOn: true, msgOff: {}, lmode: 'api', apiOn: false, fileOn: false, manOn: false, partAdded: false, fecDone: false, paieDone: false, fraisOk: false, rgpdDone: false, site: 0, imp: 1 };
 }
@@ -39,7 +49,7 @@ const go = (id) => () => this.goSec(id);
 const kpis = [
 { l: 'Voitures en atelier', v: '7', s: '2 livraisons cette semaine', c: '#5E5A52' },
 { l: 'CA du mois', v: '38 420 €', s: '+12 % sur novembre', c: '#1F4A36' },
-{ l: 'Occupation des ponts', v: '82 %', s: 'Pont 3 libre jeudi', c: '#5E5A52' },
+{ l: 'Occupation des postes', v: <TauxPostes />, s: 'ponts et cabine, cette semaine', c: '#5E5A52' },
 { l: 'Temps pointé / prévu', v: '104 %', s: '2 OR en dépassement', c: '#9B2C2C' }
 ];
 const ALERTS = [
@@ -62,21 +72,6 @@ const teamToday = [
 { ini: 'AR', n: 'Antoine R.', on: 'Direction · essais 4L à 16 h', st: 'Présent', bg: '#E2EDE6', fg: '#1F4A36' }
 ];
 const pill = (on) => 'min-height: 40px; padding: 0 16px; border-radius: 20px; border: 0; font-size: 14px; font-weight: 600; background: ' + (on ? '#FFFFFF' : 'transparent') + '; color: ' + (on ? '#143F2F' : '#6B675F') + '; box-shadow: ' + (on ? '0 2px 8px rgba(24,36,30,.10)' : 'none');
-const planTabs = [['team', 'Équipe'], ['ponts', 'Ponts et cabine']].map(([id, l]) => ({ l, on: s.plan === id, style: pill(s.plan === id), go: () => this.setState({ plan: id }) }));
-const B = (span, t, sub, kind) => { const k = { car: ['#E6EDF2', '#23465C', '0'], mine: ['#0F3B2C', '#F5F0E4', '0'], wait: ['#F1EBDB', '#143F2F', '1.5px dashed #1E5B44'], off: ['repeating-linear-gradient(135deg,#ECE8E0 0 6px,#F0ECE4 6px 12px)', '#3D3A35', '0'], ok: ['#E2EDE6', '#1F4A36', '0'] }[kind];
-return { span, t, s: sub, bg: k[0], fg: k[1], bd: k[2] }; };
-const planRows = s.plan === 'team' ? [
-{ n: 'Karim B.', sub: 'Carrossier · T3', blocks: [B(3, 'Super 5 Baccara', 'Soudure bas de caisse', 'mine'), B(2, 'Super 5 Baccara', 'Plancher AR si signé', 'wait')] },
-{ n: 'Léa M.', sub: 'Peintre', blocks: [B(3, '2CV 6 Spécial', 'Apprêt puis peinture', 'car'), B(2, 'Congés posés', 'demande du 21-22 déc. à valider', 'off')] },
-{ n: 'Samir T.', sub: 'Mécanicien · M2', blocks: [B(2, '205 GTI', 'Remontage moteur', 'car'), B(3, 'Golf GTI I', 'Moteur : réfection', 'car')] },
-{ n: 'Hugo P.', sub: 'Apprenti · M1', blocks: [B(2, 'Au CFA', '', 'off'), B(3, '4L GTL', 'Préparation livraison', 'ok')] },
-{ n: 'Antoine R.', sub: 'Direction', blocks: [B(4, 'Rendez-vous clients et devis', '', 'car'), B(1, '4L GTL', 'Livraison 16 h', 'ok')] }
-] : [
-{ n: 'Pont 1', sub: 'Deux colonnes', blocks: [B(3, 'Super 5 Baccara', 'Karim', 'mine'), B(2, 'Plancher AR', 'si devis signé', 'wait')] },
-{ n: 'Pont 2', sub: 'Deux colonnes', blocks: [B(2, '205 GTI', 'Samir', 'car'), B(3, 'Golf GTI I', 'Samir', 'car')] },
-{ n: 'Pont 3', sub: 'Quatre colonnes', blocks: [B(3, '4L GTL', 'Hugo', 'ok'), B(2, 'Libre', 'à attribuer', 'off')] },
-{ n: 'Cabine', sub: 'Four de cuisson', blocks: [B(4, '2CV 6 Spécial', 'Léa', 'car'), B(1, 'Nettoyage', '', 'off')] }
-];
 const ST = { run: ['En cours', '#E6EDF2', '#23465C'], wait: ['Attente pièce', '#F1EBDB', '#143F2F'], over: ['Dépassement', '#F6E3E3', '#9B2C2C'], done: ['Terminé', '#E2EDE6', '#1F4A36'] };
 const O = [
 { id: 'OR-118', car: 'Super 5 Baccara', cl: 'Marin B.', who: 'Karim B.', time: '6 h / 3 h 10', st: 'run', steps: [['Découpe zone perforée bas de caisse AVG', 'Karim B.', '2 h / 1 h 40', 1], ['Soudure tôle de réparation', 'Karim B.', '3 h / 1 h 30', 0], ['Traitement et cire corps creux', 'Hugo P.', '1 h / –', 0], ['Photos après travaux pour le client', 'Karim B.', '–', 0]] },
@@ -116,7 +111,7 @@ const kpiCards = [
 ];
 const kpiRows = [['Taux d’occupation', '82 %', '79 %', '85 %', 'En hausse', 'ok'], ['Délai moyen par voiture', '23 j', '21 j', '20 j', 'À surveiller', 'bad'], ['Panier moyen HT', '4 870 €', '4 460 €', '4 500 €', 'Atteint', 'ok'], ['NPS clients', '+61', '+57', '+50', 'Atteint', 'ok'], ['CSAT', '93 %', '91 %', '90 %', 'Atteint', 'ok'], ['Heures facturées / pointées', '94 %', '97 %', '95 %', 'Stable', 'warn'], ['Devis acceptés', '68 %', '61 %', '65 %', 'En hausse', 'ok']].map(r => ({ n: r[0], a: r[1], b: r[2], o: r[3], t: r[4], bg: pal[r[5]][0], fg: pal[r[5]][1] }));
 const MODE = { devis: 'Réservée au devis signé', or: 'Sortie à la fin de l’OR', direct: 'Consommable : sortie directe' };
-const ART = [['Liquide de frein DOT 4 (1 L)', 'Consommable', '9,80 €', 2, 0, 6, 'direct'], ['Plaquettes AV 4L', 'Pièce', '24,00 €', 3, 2, 4, 'devis'], ['Huile 20W50 (5 L)', 'Consommable', '31,00 €', 9, 0, 4, 'direct'], ['Bougies (lot de 4)', 'Pièce', '12,00 €', 14, 4, 6, 'devis'], ['Cire corps creux (aérosol)', 'Consommable', '14,00 €', 5, 0, 3, 'direct'], ['Joints spi assortis', 'Pièce', '2,50 €', 22, 3, 10, 'or'], ['Apprêt garnissant (1 L)', 'Peinture', '38,00 €', 3, 0, 2, 'or'], ['Disques abrasifs P180 (× 50)', 'Consommable', '19,00 €', 1, 0, 2, 'direct']].concat(s.artAdded ? [['Filtre à huile 205 GTI', 'Pièce', '7,40 €', 6, 0, 2, 'devis']] : []);
+const ART = ARTICLES.concat(s.artAdded ? [['Filtre à huile 205 GTI', 'Pièce', '7,40 €', 6, 0, 2, 'devis']] : []);
 const arts = ART.map(a => { const dispo = a[3] - a[4], k = dispo < a[5] ? 'bad' : dispo === a[5] ? 'warn' : 'ok';
 return { n: a[0], cat: a[1], px: a[2], q: a[3], res: a[4] ? a[4] + ' (devis signés)' : '–', dispo, min: a[5], mode: MODE[a[6]], st: k === 'bad' ? 'À commander' : k === 'warn' ? 'Au seuil' : 'OK', bg: pal[k][0], fg: pal[k][1] }; });
 const low = ART.filter(a => a[3] - a[4] < a[5]);
@@ -182,7 +177,7 @@ const npsL = (cur, set) => Array.from({ length: 11 }, (_, v) => { const on = cur
 const csL = (cur, set) => [['1', 'Très déçu'], ['2', 'Déçu'], ['3', 'Moyen'], ['4', 'Satisfait'], ['5', 'Ravi']].map(([v, l]) => { const n = Number(v), on = cur === n; return { v, l, on, bd: on ? '#1E5B44' : '#ECE7DE', bg: on ? '#1E5B44' : '#FFFFFF', fg: on ? '#FFFFFF' : '#3D3A35', pick: () => set(n) }; });
 const dNps = npsL(s.dnps, (v) => this.setState({ dnps: v })), dCsat = csL(s.dcs, (v) => this.setState({ dcs: v }));
 const stars = [1, 2, 3, 4, 5].map(n => ({ l: n + ' étoiles', bg: n <= s.stars ? '#C9A45C' : '#FFFFFF', fg: n <= s.stars ? '#0F3B2C' : '#B8B2A6', pick: () => this.setState({ stars: n }) }));
-return { nav, is, kpis, alerts, teamToday, planTabs, days: ['Lun. 7', 'Mar. 8', 'Mer. 9', 'Jeu. 10', 'Ven. 11'], planRows, ors, orSel, times, subs, margins, team,
+return { sec: s.sec, nav, is, kpis, alerts, teamToday, ors, orSel, times, subs, margins, team,
 adding: s.adding, toggleAdd: () => this.setState({ adding: !s.adding }),
 createCode: () => { const c = mk(); this.setState({ added: c, adding: false, newCode: c, newFor: 'Nadia K.' }); },
 newCode: s.newCode, newFor: s.newFor,
@@ -269,6 +264,7 @@ export default class Ecran extends Component {
         <div style={{ "display": "flex", "flexWrap": "wrap", "alignItems": "flex-start" }}>
           {" "}
           <nav aria-label="Sections" style={{ "flex": "1 1 230px", "maxWidth": "100%", "background": "transparent", "borderRight": "1px solid #ECE7DE", "padding": "16px 12px", "boxSizing": "border-box", "alignSelf": "stretch" }}>
+            <a className="vers-atelier" href="/atelier">Mon atelier en 3D</a>
             {" "}
             {list(v.nav).map((n: any, __i: number) => (
               <Fragment key={__i}>
@@ -310,6 +306,7 @@ export default class Ecran extends Component {
           {" "}
           <main style={{ "flex": "999 1 760px", "minWidth": "0", "padding": "28px 28px 80px", "boxSizing": "border-box" }}>
             {" "}
+            {v.sec !== "dash" ? <BandeauSalle rubrique={v.sec} /> : null}
             {v.is?.dash ? (
               <>
               {" "}
@@ -318,6 +315,10 @@ export default class Ecran extends Component {
                 <h1 style={{ "margin": "0 0 18px", "fontFamily": "Archivo", "fontStretch": "115%", "fontWeight": "800", "fontSize": "34px" }}>
                   {"Bonjour Antoine"}
                 </h1>
+                <div className="vue-atelier">
+                  <SceneVitrine />
+                  <a href="/atelier">Entrer dans l’atelier</a>
+                </div>
                 {" "}
                 <div style={{ "display": "grid", "gridTemplateColumns": "repeat(auto-fit, minmax(190px, 1fr))", "gap": "12px", "marginBottom": "20px" }}>
                   {" "}
@@ -413,87 +414,12 @@ export default class Ecran extends Component {
             ) : null}
             {" "}
             {v.is?.plan ? (
-              <>
-              {" "}
               <div className="sec">
-                {" "}
-                <div style={{ "display": "flex", "flexWrap": "wrap", "justifyContent": "space-between", "alignItems": "center", "gap": "12px", "marginBottom": "16px" }}>
-                  {" "}
-                  <h1 style={{ "margin": "0", "fontFamily": "Archivo", "fontStretch": "115%", "fontWeight": "800", "fontSize": "34px" }}>
-                    {"Planning · 7 au 11 déc."}
-                  </h1>
-                  {" "}
-                  <div style={{ "display": "inline-flex", "background": "#F1EDE6", "borderRadius": "22px", "padding": "4px" }}>
-                    {list(v.planTabs).map((t: any, __i: number) => (
-                      <Fragment key={__i}>
-                      <button type="button" onClick={t?.go} aria-pressed={t?.on} style={sx(t?.style)}>
-                        {t?.l}
-                      </button>
-                      </Fragment>
-                    ))}
-                  </div>
-                  {" "}
-                </div>
-                {" "}
-                <div style={{ "overflowX": "auto", "background": "#FFFFFF", "border": "1px solid #ECE7DE", "borderRadius": "18px", "boxShadow": "0 14px 34px -20px rgba(24,36,30,.14)" }}>
-                  {" "}
-                  <div style={{ "minWidth": "820px", "display": "grid", "gridTemplateColumns": "150px repeat(5, minmax(0, 1fr))", "fontSize": "13px" }}>
-                    {" "}
-                    <div style={{ "padding": "12px", "borderBottom": "1px solid #F0ECE4" }}></div>
-                    {" "}
-                    {list(v.days).map((d: any, __i: number) => (
-                      <Fragment key={__i}>
-                      <div style={{ "padding": "12px", "fontWeight": "600", "borderBottom": "1px solid #F0ECE4" }}>
-                        {d}
-                      </div>
-                      </Fragment>
-                    ))}
-                    {" "}
-                    {list(v.planRows).map((r: any, __i: number) => (
-                      <Fragment key={__i}>
-                      {" "}
-                      <div style={{ "padding": "14px 12px", "fontWeight": "600", "borderTop": "1px solid #F3EFE8" }}>
-                        {r?.n}
-                        <span style={{ "display": "block", "fontSize": "11px", "color": "#5E5A52", "fontWeight": "400" }}>
-                          {r?.sub}
-                        </span>
-                      </div>
-                      {" "}
-                      {list(r?.blocks).map((b: any, __i: number) => (
-                        <Fragment key={__i}>
-                        <div style={sx(`grid-column: span ${b?.span ?? ""}; margin: 6px; padding: 9px 10px; border-radius: 12px; background: ${b?.bg ?? ""}; color: ${b?.fg ?? ""}; border: ${b?.bd ?? ""}`)}>
-                          <strong>
-                            {b?.t}
-                          </strong>
-                          <span style={{ "display": "block", "fontSize": "12px", "opacity": ".85" }}>
-                            {b?.s}
-                          </span>
-                        </div>
-                        </Fragment>
-                      ))}
-                      {" "}
-                      </Fragment>
-                    ))}
-                    {" "}
-                  </div>
-                  {" "}
-                </div>
-                {" "}
-                <div style={{ "display": "flex", "flexWrap": "wrap", "gap": "16px", "marginTop": "12px", "fontSize": "13px", "color": "#3D3A35" }}>
-                  <span>
-                    {"Hachuré : congés validés"}
-                  </span>
-                  <span>
-                    {"Pointillés : en attente d'accord client"}
-                  </span>
-                  <span>
-                    {"Glisser un bloc pour le déplacer (maquette)"}
-                  </span>
-                </div>
-                {" "}
+                <h1 style={{ "margin": "0 0 16px", "fontFamily": "Archivo", "fontWeight": "800", "fontSize": "34px" }}>
+                  {"Planning · 7 au 11 déc."}
+                </h1>
+                <Planning />
               </div>
-              {" "}
-              </>
             ) : null}
             {" "}
             {v.is?.or ? (

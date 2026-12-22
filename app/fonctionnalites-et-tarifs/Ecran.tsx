@@ -4,6 +4,7 @@
 // On peut maintenant le modifier à la main : c'est du React normal.
 import { Fragment } from "react";
 import { DCLogic, sx, list } from "@/lib/dc";
+import SceneVitrine from "@/components/SceneVitrine";
 import { css } from "./styles";
 
 class Component extends DCLogic {
@@ -150,60 +151,9 @@ export default class Ecran extends Component {
             {" "}
           </div>
           {" "}
-          <div style={{ "flex": "1 1 460px", "minWidth": "0", "position": "relative", "height": "470px" }}>
+          <div style={{ "flex": "1.25 1 460px", "minWidth": "0", "position": "relative", "height": "520px" }}>
             {" "}
-            <div style={{ "position": "absolute", "inset": "30px 30px 30px 50px", "background": "linear-gradient(160deg,#DCEBE2,#F1E6CC)", "borderRadius": "32px" }}></div>
-            {" "}
-            <div style={{ "position": "absolute", "left": "80px", "right": "60px", "top": "70px", "background": "#FFFFFF", "border": "1px solid #ECE7DE", "borderRadius": "20px", "boxShadow": "0 1px 2px rgba(24,36,30,.03), 0 18px 40px -22px rgba(24,36,30,.18)", "padding": "18px" }}>
-              <div style={{ "display": "flex", "justifyContent": "space-between", "marginBottom": "12px", "fontSize": "13px" }}>
-                <strong>
-                  {"Atelier · cette semaine"}
-                </strong>
-                <span style={{ "color": "#5E5A52" }}>
-                  {"7 voitures"}
-                </span>
-              </div>
-              <div style={{ "display": "flex", "gap": "8px" }}>
-                <div style={{ "flex": "1 1 0", "minWidth": "0", "background": "#F6F3EE", "borderRadius": "12px", "padding": "8px", "display": "flex", "flexDirection": "column", "gap": "6px" }}>
-                  <span style={{ "fontSize": "11px", "fontWeight": "600", "color": "#5E5A52" }}>
-                    {"À faire"}
-                  </span>
-                  <span style={{ "background": "#FFFFFF", "borderRadius": "8px", "padding": "7px 8px", "fontSize": "11px", "boxShadow": "0 1px 3px rgba(0,0,0,.06)" }}>
-                    {"Golf GTI I · moteur"}
-                  </span>
-                  <span style={{ "background": "#FFFFFF", "borderRadius": "8px", "padding": "7px 8px", "fontSize": "11px", "boxShadow": "0 1px 3px rgba(0,0,0,.06)" }}>
-                    {"R5 Alpine · diagnostic"}
-                  </span>
-                </div>
-                <div style={{ "flex": "1 1 0", "minWidth": "0", "background": "#F6F3EE", "borderRadius": "12px", "padding": "8px", "display": "flex", "flexDirection": "column", "gap": "6px" }}>
-                  <span style={{ "fontSize": "11px", "fontWeight": "600", "color": "#5E5A52" }}>
-                    {"En cours"}
-                  </span>
-                  <span style={{ "background": "#FFFFFF", "borderRadius": "8px", "padding": "7px 8px", "fontSize": "11px", "boxShadow": "0 1px 3px rgba(0,0,0,.06)" }}>
-                    {"Super 5 · bas de caisse"}
-                  </span>
-                  <span style={{ "background": "#FFFFFF", "borderRadius": "8px", "padding": "7px 8px", "fontSize": "11px", "boxShadow": "0 1px 3px rgba(0,0,0,.06)" }}>
-                    {"2CV · peinture"}
-                  </span>
-                </div>
-                <div style={{ "flex": "1 1 0", "minWidth": "0", "background": "#F6F3EE", "borderRadius": "12px", "padding": "8px", "display": "flex", "flexDirection": "column", "gap": "6px" }}>
-                  <span style={{ "fontSize": "11px", "fontWeight": "600", "color": "#5E5A52" }}>
-                    {"Attente pièce"}
-                  </span>
-                  <span style={{ "background": "#FFFFFF", "borderRadius": "8px", "padding": "7px 8px", "fontSize": "11px", "boxShadow": "0 1px 3px rgba(0,0,0,.06)" }}>
-                    {"205 GTI · culasse"}
-                  </span>
-                </div>
-                <div style={{ "flex": "1 1 0", "minWidth": "0", "background": "#F6F3EE", "borderRadius": "12px", "padding": "8px", "display": "flex", "flexDirection": "column", "gap": "6px" }}>
-                  <span style={{ "fontSize": "11px", "fontWeight": "600", "color": "#5E5A52" }}>
-                    {"Prête"}
-                  </span>
-                  <span style={{ "background": "#FFFFFF", "borderRadius": "8px", "padding": "7px 8px", "fontSize": "11px", "boxShadow": "0 1px 3px rgba(0,0,0,.06)" }}>
-                    {"4L GTL · livraison 16 h"}
-                  </span>
-                </div>
-              </div>
-            </div>
+            <SceneVitrine className="scene-heros" />
             {" "}
             <div className="notif" style={{ "position": "absolute", "left": "0", "top": "14px", "display": "flex", "alignItems": "center", "gap": "12px", "background": "#FFFFFF", "border": "1px solid #ECE7DE", "borderRadius": "16px", "padding": "12px 16px", "boxShadow": "0 20px 40px -18px rgba(15,59,44,.28)", "minWidth": "230px" }}>
               <span style={{ "width": "38px", "height": "38px", "borderRadius": "12px", "background": "#E6F0EA", "color": "#0F3B2C", "display": "flex", "alignItems": "center", "justifyContent": "center", "flex": "none" }}>
@@ -222,7 +172,7 @@ export default class Ecran extends Component {
               </span>
             </div>
             {" "}
-            <div className="notif" style={{ "position": "absolute", "right": "0", "top": "200px", "display": "flex", "alignItems": "center", "gap": "12px", "background": "#FFFFFF", "border": "1px solid #ECE7DE", "borderRadius": "16px", "padding": "12px 16px", "boxShadow": "0 20px 40px -18px rgba(15,59,44,.28)", "minWidth": "230px" }}>
+            <div className="notif" style={{ "position": "absolute", "right": "0", "top": "60px", "display": "flex", "alignItems": "center", "gap": "12px", "background": "#FFFFFF", "border": "1px solid #ECE7DE", "borderRadius": "16px", "padding": "12px 16px", "boxShadow": "0 20px 40px -18px rgba(15,59,44,.28)", "minWidth": "230px" }}>
               <span style={{ "width": "38px", "height": "38px", "borderRadius": "12px", "background": "#F1EBDB", "color": "#0F3B2C", "display": "flex", "alignItems": "center", "justifyContent": "center", "flex": "none" }}>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M5 16l1.5-5h11L19 16"></path>

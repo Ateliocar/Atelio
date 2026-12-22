@@ -117,7 +117,9 @@ export default class Ecran extends Component {
           {" "}
         </header>
         {" "}
-        <section style={{ "maxWidth": "1240px", "margin": "0 auto", "padding": "32px 32px 0" }}>
+        <section className="entete-atelier" style={{ "maxWidth": "1240px", "margin": "0 auto", "padding": "32px 32px 0" }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="fond-entete" src="/atelier/salle-atelier.webp" alt="" />
           {" "}
           <p style={{ "margin": "0 0 8px", "fontFamily": "'IBM Plex Mono', monospace", "fontSize": "13px", "letterSpacing": ".14em", "textTransform": "uppercase", "color": "#1E5B44" }}>
             {"Créer mon garage · étape "}{v.stepNo}{" sur 6"}

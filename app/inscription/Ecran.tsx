@@ -229,56 +229,8 @@ export default class Ecran extends Component {
             {"Moins de téléphone, plus de mécanique."}
           </h2>
           {" "}
-          <div style={{ "position": "absolute", "left": "48px", "right": "48px", "top": "230px", "background": "#FFFFFF", "border": "1px solid #ECE7DE", "borderRadius": "20px", "boxShadow": "0 1px 2px rgba(24,36,30,.03), 0 18px 40px -22px rgba(24,36,30,.18)", "padding": "18px" }}>
-            <div style={{ "display": "flex", "justifyContent": "space-between", "marginBottom": "12px", "fontSize": "13px" }}>
-              <strong>
-                {"Atelier · cette semaine"}
-              </strong>
-              <span style={{ "color": "#5E5A52" }}>
-                {"7 voitures"}
-              </span>
-            </div>
-            <div style={{ "display": "flex", "gap": "8px" }}>
-              <div style={{ "flex": "1 1 0", "minWidth": "0", "background": "#F6F3EE", "borderRadius": "12px", "padding": "8px", "display": "flex", "flexDirection": "column", "gap": "6px" }}>
-                <span style={{ "fontSize": "11px", "fontWeight": "600", "color": "#5E5A52" }}>
-                  {"À faire"}
-                </span>
-                <span style={{ "background": "#FFFFFF", "borderRadius": "8px", "padding": "7px 8px", "fontSize": "11px", "boxShadow": "0 1px 3px rgba(0,0,0,.06)" }}>
-                  {"Golf GTI I · moteur"}
-                </span>
-                <span style={{ "background": "#FFFFFF", "borderRadius": "8px", "padding": "7px 8px", "fontSize": "11px", "boxShadow": "0 1px 3px rgba(0,0,0,.06)" }}>
-                  {"R5 Alpine · diagnostic"}
-                </span>
-              </div>
-              <div style={{ "flex": "1 1 0", "minWidth": "0", "background": "#F6F3EE", "borderRadius": "12px", "padding": "8px", "display": "flex", "flexDirection": "column", "gap": "6px" }}>
-                <span style={{ "fontSize": "11px", "fontWeight": "600", "color": "#5E5A52" }}>
-                  {"En cours"}
-                </span>
-                <span style={{ "background": "#FFFFFF", "borderRadius": "8px", "padding": "7px 8px", "fontSize": "11px", "boxShadow": "0 1px 3px rgba(0,0,0,.06)" }}>
-                  {"Super 5 · bas de caisse"}
-                </span>
-                <span style={{ "background": "#FFFFFF", "borderRadius": "8px", "padding": "7px 8px", "fontSize": "11px", "boxShadow": "0 1px 3px rgba(0,0,0,.06)" }}>
-                  {"2CV · peinture"}
-                </span>
-              </div>
-              <div style={{ "flex": "1 1 0", "minWidth": "0", "background": "#F6F3EE", "borderRadius": "12px", "padding": "8px", "display": "flex", "flexDirection": "column", "gap": "6px" }}>
-                <span style={{ "fontSize": "11px", "fontWeight": "600", "color": "#5E5A52" }}>
-                  {"Attente pièce"}
-                </span>
-                <span style={{ "background": "#FFFFFF", "borderRadius": "8px", "padding": "7px 8px", "fontSize": "11px", "boxShadow": "0 1px 3px rgba(0,0,0,.06)" }}>
-                  {"205 GTI · culasse"}
-                </span>
-              </div>
-              <div style={{ "flex": "1 1 0", "minWidth": "0", "background": "#F6F3EE", "borderRadius": "12px", "padding": "8px", "display": "flex", "flexDirection": "column", "gap": "6px" }}>
-                <span style={{ "fontSize": "11px", "fontWeight": "600", "color": "#5E5A52" }}>
-                  {"Prête"}
-                </span>
-                <span style={{ "background": "#FFFFFF", "borderRadius": "8px", "padding": "7px 8px", "fontSize": "11px", "boxShadow": "0 1px 3px rgba(0,0,0,.06)" }}>
-                  {"4L GTL · livraison 16 h"}
-                </span>
-              </div>
-            </div>
-          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="image-atelier" src="/atelier/ensemble.webp" alt="" style={{ "left": "-6%", "top": "190px", "width": "118%" }} />
           {" "}
           <div style={{ "position": "absolute", "left": "0", "right": "0", "top": "470px", "height": "330px" }}>
             {" "}

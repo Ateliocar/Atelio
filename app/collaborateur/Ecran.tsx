@@ -43,7 +43,7 @@ export default class Ecran extends Component {
     return (
       <>
       <style dangerouslySetInnerHTML={{ __html: css }} />
-      <div className="pg" style={{ "width": "100%", "maxWidth": "430px", "height": "100dvh", "margin": "0 auto", "boxShadow": "0 0 60px rgba(15,59,44,.12)", "boxSizing": "border-box", "overflow": "hidden", "fontFamily": "Inter, system-ui, sans-serif", "color": "#18241E", "background": "#F5F0E4", "display": "flex", "flexDirection": "column", "position": "relative" }}>
+      <div className="pg nu" style={{ "width": "100%", "maxWidth": "430px", "height": "100dvh", "margin": "0 auto", "boxShadow": "0 0 60px rgba(15,59,44,.12)", "boxSizing": "border-box", "overflow": "hidden", "fontFamily": "Inter, system-ui, sans-serif", "color": "#18241E", "background": "#F5F0E4", "display": "flex", "flexDirection": "column", "position": "relative" }}>
         {" "}
         {v.isCode ? (
           <>
@@ -74,6 +74,9 @@ export default class Ecran extends Component {
             <button type="button" onClick={v.login} style={{ "minHeight": "56px", "borderRadius": "10px", "border": "0", "background": "#C9A45C", "color": "#0F3B2C", "fontSize": "17px", "fontWeight": "700" }}>
               {"Entrer"}
             </button>
+            {" "}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/atelier/technicien.webp" alt="" style={{ "width": "100%", "borderRadius": "22px", "display": "block" }} />
             {" "}
             <div style={{ "marginTop": "auto", "fontSize": "13px", "color": "#B9B3A6", "lineHeight": "1.5" }}>
               {"Code perdu ? Demandez-en un nouveau à la direction. L'ancien est désactivé aussitôt."}

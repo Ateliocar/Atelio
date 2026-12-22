@@ -1,0 +1,103 @@
+/*
+ * Le style commun du site, accordé à l'atelier 3D : lumière du jour, panneaux clairs
+ * posés sur la scène, vert anglais et laiton. Il complète les styles de chaque écran
+ * (styles.ts), d'où les sélecteurs « html body .pg », plus forts.
+ * React écrit les styles en ligne « border:1px solid #ECE7DE » au premier affichage,
+ * puis « border: 1px solid rgb(236, 231, 222) » : on cible les deux formes.
+ */
+:root {
+  --ciel: radial-gradient(120% 760px at 50% 0, #dceae3 0%, #edf3ec 46%, #faf8f4 100%);
+  --ombre: 0 1px 2px rgba(15, 59, 44, 0.05), 0 18px 40px -24px rgba(15, 59, 44, 0.38);
+  --ombre-haute: 0 2px 4px rgba(15, 59, 44, 0.05), 0 30px 56px -28px rgba(15, 59, 44, 0.5);
+  --souple: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+body { background: #faf8f4; }
+html body .pg:not(.nu) { background: var(--ciel) no-repeat #faf8f4 !important; }
+html body .pg::before, html body .pg::after { display: none; }
+
+/* L'en-tête flotte, comme dans l'atelier. */
+html body .pg:not(.nu) > header {
+  position: sticky; top: 12px; margin: 12px 16px 0; z-index: 30;
+  background: rgba(255, 255, 255, 0.94) !important; border: 0; border-radius: 20px;
+  box-shadow: 0 12px 34px -18px rgba(15, 59, 44, 0.5); backdrop-filter: none;
+}
+html body .pg:not(.nu) > header > div { max-width: none !important; padding: 10px 18px !important; }
+html body .pg > header::after { left: 22px; right: 22px; bottom: 0; }
+html { scroll-padding-top: 96px; }
+
+/* Les cartes deviennent des panneaux posés sur le décor. */
+html body .pg :is(div, section, aside):is([style*="1px solid #ECE7DE"], [style*="1px solid rgb(236, 231, 222)"]) {
+  border-color: transparent !important;
+  box-shadow: var(--ombre);
+}
+html body .pg :is(div, section, aside, article):is([style*="border:1px solid #ECE7DE"], [style*="border: 1px solid rgb(236, 231, 222)"]) { border-radius: 22px !important; }
+html body .pg div:is([style*="border:1px solid #ECE7DE"], [style*="border: 1px solid rgb(236, 231, 222)"]):hover { box-shadow: var(--ombre-haute) !important; }
+html body .pg :is(p, div, span)[style*="IBM Plex Mono"][style*="uppercase"] { font-family: Inter, system-ui, sans-serif !important; letter-spacing: 0.01em !important; text-transform: none !important; font-size: 14px !important; font-weight: 600; }
+
+/* À l'écran, les blocs se posent sans flou : le texte reste lisible pendant qu'il arrive. */
+@keyframes pose { from { opacity: 0.2; translate: 0 34px; } to { opacity: 1; translate: 0 0; } }
+@supports (animation-timeline: view()) {
+  html body .pg :is(section, div[style*="border:1px solid #ECE7DE"], div[style*="border-radius:18px"]) { animation-name: pose; animation-range: entry 0% entry 55%; }
+  html body .pg section:first-of-type { animation: none; }
+}
+
+/* La scène en décor. */
+.scene-vitrine { position: relative; }
+.scene-accueil { width: 100vw; margin: 0 calc(50% - 50vw) 0; height: clamp(360px, 62vh, 660px); }
+.scene-accueil + div { position: relative; z-index: 2; margin-top: -34px !important; }
+.scene-heros { position: absolute; inset: -10px -40px -10px -60px; }
+.image-atelier { position: absolute; pointer-events: none; user-select: none; max-width: none; }
+
+.bandeau-salle { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 104px; margin: 0 0 24px; padding: 18px 22px; overflow: hidden; border-radius: 24px; background: #fff; color: #18241e; text-decoration: none; box-shadow: var(--ombre); isolation: isolate; }
+.bandeau-salle img { position: absolute; z-index: -2; right: 0; top: 0; width: 76%; height: 100%; object-fit: cover; object-position: 50% 42%; transition: scale 0.9s var(--souple); animation: entre 0.9s var(--souple) both; }
+.bandeau-salle::before { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg, #fff 24%, rgba(255, 255, 255, 0.86) 40%, rgba(255, 255, 255, 0) 68%); }
+.bandeau-salle::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--salle); }
+.bandeau-salle:hover img { scale: 1.05; }
+.bandeau-texte strong { display: block; font-family: Archivo, sans-serif; font-size: 19px; font-weight: 680; color: var(--salle); }
+.bandeau-texte span { font-size: 14px; color: #46524b; }
+.bandeau-bouton { flex: none; min-height: 44px; display: flex; align-items: center; padding: 0 18px; border-radius: 14px; background: #0f3b2c; color: #fff; font-size: 14px; font-weight: 600; }
+html body .pg .bandeau-salle:hover { color: #18241e; transform: none; }
+@keyframes entre { from { opacity: 0; scale: 1.12; } }
+
+.vue-atelier { position: relative; height: clamp(280px, 40vh, 420px); margin: 0 0 22px; border-radius: 26px; overflow: hidden; background: linear-gradient(#d6e6dd, #f3f3ea); box-shadow: var(--ombre); }
+.vue-atelier .scene-vitrine { height: 100%; }
+.vue-atelier a { position: absolute; left: 18px; bottom: 18px; min-height: 48px; display: inline-flex; align-items: center; padding: 0 22px; border-radius: 15px; background: #0f3b2c; color: #fff !important; font-weight: 600; text-decoration: none; box-shadow: 0 14px 30px -12px rgba(15, 59, 44, 0.7); }
+
+@media (max-width: 760px) {
+  html body .pg:not(.nu) > header { margin: 8px 8px 0; top: 8px; border-radius: 16px; }
+  .bandeau-salle { flex-wrap: wrap; } .bandeau-salle img { width: 100%; opacity: 0.35; } .bandeau-bouton { min-height: 40px; }
+  .scene-accueil { height: 400px; }
+  html body .pg h1 { font-size: clamp(30px, 9vw, 44px) !important; }
+  html body .pg h2[style*="Archivo"] { font-size: clamp(25px, 7.4vw, 36px) !important; }
+}
+@media (prefers-reduced-motion: reduce) { .bandeau-salle img { animation: none; transition: none; } }
+
+.heros-connexion { overflow: hidden; margin-top: -84px; padding-top: 84px; }
+.heros-connexion > div > :is(h1, p) { position: relative; z-index: 1; max-width: 560px !important; }
+.entete-atelier { position: relative; }
+.entete-atelier > * { position: relative; }
+.entete-atelier .fond-entete { position: absolute; z-index: -1; right: 32px; top: 24px; width: 40%; height: 124px; object-fit: cover; object-position: 50% 40%; border-radius: 24px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 42%); mask-image: linear-gradient(90deg, transparent, #000 42%); }
+.vers-atelier { display: flex; align-items: center; min-height: 92px; margin: 0 0 10px; padding: 0 14px 10px; align-items: flex-end; border-radius: 18px; background: linear-gradient(180deg, rgba(15, 59, 44, 0) 30%, rgba(15, 59, 44, 0.86)), url(/atelier/salle-atelier.webp) 42% 40% / auto 150%; font-size: 14px; font-weight: 600; text-decoration: none; }
+html body .pg .vers-atelier, html body .pg .vers-atelier:hover { color: #fff; }
+html body .pg nav button[aria-current="true"] { background: #0f3b2c !important; color: #fff !important; }
+@media (max-width: 760px) {
+  .heros-connexion .image-atelier { opacity: 0.28; }
+  .entete-atelier .fond-entete { width: 100%; right: 0; top: 0; opacity: 0.3; }
+}
+
+/* Les titres affichés après un clic gardaient une graisse et une largeur différentes. */
+html body .pg :is([style*="font-stretch: 11"], [style*="font-stretch:11"]) { font-stretch: 100% !important; }
+html body .pg [style*="font-weight: 800"] { font-weight: 640 !important; }
+
+/* Téléphone : en-tête compact, menus qui défilent de côté. */
+@media (max-width: 760px) {
+  html body .pg:not(.nu) > header { position: relative; top: 0; }
+  html body .pg:not(.nu) > header > div { gap: 8px 10px !important; padding: 10px 12px !important; }
+  html body .pg > header nav { order: 3; width: 100%; flex-wrap: nowrap !important; overflow-x: auto; white-space: nowrap; scrollbar-width: none; gap: 20px !important; min-height: 40px; }
+  html body .pg > header > div > div { flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; white-space: nowrap; }
+  html body .pg nav[aria-label="Sections"] { display: flex; align-items: center; gap: 6px; overflow-x: auto; flex: 1 1 100% !important; border: 0 !important; padding: 10px 12px !important; scrollbar-width: none; }
+  html body .pg nav[aria-label="Sections"] > div { display: none; }
+  html body .pg nav[aria-label="Sections"] > button { width: auto !important; flex: none; margin: 0 !important; min-height: 44px !important; background: #fff; white-space: nowrap; }
+  html body .pg nav[aria-label="Sections"] > .vers-atelier { flex: none; min-height: 60px; margin: 0; width: 150px; }
+  html body .pg main { padding-left: 16px !important; padding-right: 16px !important; }
+}
