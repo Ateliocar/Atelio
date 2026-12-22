@@ -23,8 +23,9 @@ export class Personne {
   geste: Geste = "attend";
   private phase = Math.random() * 6;
 
-  constructor(t: Technicien) {
-    const [haut, bas] = TENUES[t.metier];
+  constructor(t: Technicien, veste?: string) {
+    const [tenue, bas] = TENUES[t.metier];
+    const haut = veste ?? tenue;
     const membre = (x: number, y: number, z: number, fn: (l: Lot) => void) => {
       const g = new THREE.Group();
       g.position.set(x, y, z);

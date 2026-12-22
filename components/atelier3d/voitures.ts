@@ -210,3 +210,26 @@ export function creerVoiture(s: Silhouette, couleur: string) {
   if (p.vitres) ajoute(p.vitres, matiere.vitre, false);
   return g;
 }
+
+/** La camionnette du livreur de pièces, nez vers +x. */
+export function creerCamionnette() {
+  const p = new Lot();
+  p.boite("#F7F2E7", -0.75, 0.42, 0, 3.6, 2, 1.95, { r: 0.12 });
+  p.boite("#C9A45C", 1.65, 0.42, 0, 1.3, 0.95, 1.9, { r: 0.14 });
+  p.boite("#C9A45C", 1.35, 1.2, 0, 0.8, 0.75, 1.84, { r: 0.16 });
+  p.boite("#23323A", 1.72, 1.32, 0, 0.12, 0.5, 1.6, { r: 0.04 });
+  for (const z of [-1, 1]) {
+    p.boite("#1E5B44", -0.75, 1.1, z * 0.985, 3, 0.36, 0.02, { r: 0 });
+    p.boite("#FFF6DC", 2.29, 0.68, z * 0.66, 0.06, 0.16, 0.3, { r: 0.02 });
+    p.boite("#23323A", 1.4, 1.34, z * 0.925, 0.52, 0.42, 0.02, { r: 0 });
+    for (const x of [-1.6, 1.5]) {
+      p.forme(new THREE.CylinderGeometry(0.36, 0.36, 0.24, 20), "#262A2B", x, 0.36, z * 0.88, { rx: Math.PI / 2 });
+      p.forme(new THREE.CylinderGeometry(0.2, 0.2, 0.26, 16), "#D5D3CB", x, 0.36, z * 0.88, { rx: Math.PI / 2 });
+    }
+  }
+  p.boite("#5A625E", 0, 0.32, 0, 4.4, 0.16, 1.8, { r: 0.04 });
+  const m = p.maille(matiere.satin);
+  const g = new THREE.Group();
+  g.add(m);
+  return g;
+}

@@ -1,12 +1,13 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { EQUIPE, GARDIENNAGE, situation, VOITURES, type LieuId, type PlaceVoiture, type Semaine } from "@/lib/atelier/donnees";
+import { EQUIPE, GARDIENNAGE, situation, VOITURES, type LieuId, type PlaceVoiture, type PosteId, type Semaine, type Technicien } from "@/lib/atelier/donnees";
+import { moment, type EtatArticle, type Moment } from "@/lib/atelier/suivi";
 import { SALLES, type SalleId } from "@/lib/atelier/salles";
-import { brasDePont, circuit, construireDecor, longueurCircuit, placeAttente, PLACES, POINTS, tableauPlanning, ZONES } from "./decor";
+import { BAC, brasDePont, circuit, construireDecor, longueurCircuit, placeAttente, PLACES, POINTS, tableauPlanning, ZONES } from "./decor";
 import { adouci } from "./outils";
 import { Compagnon, GESTES, Personne, type Geste } from "./personnes";
-import { creerVoiture } from "./voitures";
+import { creerCamionnette, creerVoiture } from "./voitures";
 
 export type Vue = "ensemble" | "technicien" | "voiture" | SalleId;
 export type Cible = { type: "salle" | "tech" | "voiture"; id: string };
@@ -15,6 +16,8 @@ export type Options = {
   mode: "complet" | "decor";
   vue?: Vue;
   auClic?: (c: Cible | null) => void;
+  /** Une voiture a été déposée à la main sur un poste. */
+  auDepot?: (voiture: string, poste: PosteId) => void;
   /** Part de l'écran cachée par un panneau : la scène se recentre à côté. */
   marge?: { droite?: number; bas?: number };
 };
@@ -29,6 +32,9 @@ class Trajet {
   private d = 0;
   private longueurs: number[] = [];
   readonly total: number;
+  get fini() {
+    return this.d >= this.total;
+  }
   constructor(private pts: Pt[], private vitesse: number) {
     for (let i = 1; i < pts.length; i++) this.longueurs.push(Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
     this.total = this.longueurs.reduce((a, b) => a + b, 0);
@@ -53,6 +59,7 @@ class Trajet {
 const tourne = (de: number, vers: number, k: number) => de + Math.atan2(Math.sin(vers - de), Math.cos(vers - de)) * Math.min(1, k);
 
 type VoitureVive = { obj: THREE.Group; place: PlaceVoiture | null; cle: string; trajet: Trajet | null; capFinal: number; pont: PontId | null };
+type Lieu = LieuId | "pause";
 type TechVif = { p: Personne; lieu: string; trajet: Trajet | null; cap: number; geste: Geste; visible: boolean };
 type AgentVif = { c: Compagnon; trajet: Trajet | null; cap: number; repos: Pt };
 
@@ -89,6 +96,18 @@ export class MoteurAtelier {
   private observateurs: { disconnect(): void }[] = [];
   private nettoyage: (() => void)[] = [];
   private promenade = false;
+  private soleil!: THREE.DirectionalLight;
+  private ciel!: THREE.HemisphereLight;
+  private lampes: THREE.PointLight[] = [];
+  private bacs: THREE.Mesh[] = [];
+  private nuit: THREE.Material[] = [];
+  private pietons: { p: Personne; s: number; v: number; dec: number }[] = [];
+  private oiseaux = new THREE.Group();
+  private camion = creerCamionnette();
+  private tournee: { t: Trajet; attente: number; retour: boolean } | null = null;
+  private moment: Moment = "travail";
+  private donnees: { semaine: Semaine; jour: number } | null = null;
+  private reperes = new Map<PosteId, THREE.Mesh>();
   readonly calme: boolean;
   private leger: boolean;
 
@@ -112,7 +131,8 @@ export class MoteurAtelier {
     this.scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
     this.scene.environmentIntensity = 0.36;
     pm.dispose();
-    this.scene.add(new THREE.HemisphereLight("#FFFDF5", "#A9B79A", 0.62));
+    this.ciel = new THREE.HemisphereLight("#FFFDF5", "#A9B79A", 0.62);
+    this.scene.add(this.ciel);
     const soleil = new THREE.DirectionalLight("#FFEFD0", 3.3);
     soleil.position.set(38, 44, 22);
     soleil.castShadow = true;
@@ -122,8 +142,22 @@ export class MoteurAtelier {
     soleil.shadow.normalBias = 0.05;
     soleil.shadow.radius = 4;
     this.scene.add(soleil);
+    this.soleil = soleil;
+    // Lumières intérieures : éteintes le jour, elles prennent le relais le soir.
+    for (const [x, z] of [[-9, 5], [3, 4], [-7, -8], [13, 5]]) {
+      const l = new THREE.PointLight("#FFDDA6", 0, 26, 1.25);
+      l.position.set(x, 5.4, z);
+      this.lampes.push(l);
+      this.scene.add(l);
+    }
 
-    this.scene.add(construireDecor(this.leger), this.tableau.m);
+    const decor = construireDecor(this.leger);
+    this.bacs = decor.bacs;
+    this.nuit = decor.nuit;
+    this.scene.add(decor.g, this.tableau.m);
+    this.camion.visible = false;
+    this.scene.add(this.camion);
+    this.peuplerQuartier();
     for (const id of ["pont1", "pont2", "pont3"] as const) {
       const m = brasDePont(id);
       this.bras[id] = { m, h: 0, vers: 0 };
@@ -224,11 +258,18 @@ export class MoteurAtelier {
     this.vue = o.vue ?? "ensemble";
     this.retaille();
     this.promenade = o.mode === "decor" && !this.calme;
+    if (o.mode === "complet" && !this.calme) {
+      // Arrivée : on descend du ciel vers l'atelier.
+      this.camera.position.sub(this.ctrl.target).multiplyScalar(1.9).add(this.ctrl.target).add(new THREE.Vector3(0, 60, 0));
+      this.viser(this.vue);
+      if (this.vol) this.vol.duree = 2.8;
+    }
   }
 
   /* ---------- Données ---------- */
 
   majPlanning(semaine: Semaine, jour: number) {
+    this.donnees = { semaine, jour };
     const sit = situation(semaine, jour);
     this.tableau.maj(semaine, jour);
     const saut = this.premiere || this.calme;
@@ -242,15 +283,18 @@ export class MoteurAtelier {
     for (const [id, v] of this.voitures) if (!presentes.has(id)) { v.obj.visible = false; v.cle = ""; v.place = null; v.pont = null; v.trajet = null; }
     for (const id of ["pont1", "pont2", "pont3"] as const) {
       const occupe = sit.voitures.find((v) => v.place === id);
-      const travail = sit.techniciens.some((t) => t.aff.lieu === id);
+      const travail = this.moment === "travail" && sit.techniciens.some((t) => t.aff.lieu === id);
       this.bras[id].vers = occupe ? (travail ? HAUT[id] : 0.35) : 0;
       if (saut) this.bras[id].h = this.bras[id].vers;
     }
-    const compte: Partial<Record<LieuId, number>> = {};
+    const compte: Partial<Record<Lieu, number>> = {};
     for (const { tech, aff } of sit.techniciens) {
-      const n = (compte[aff.lieu] = (compte[aff.lieu] ?? 0) + 1) - 1;
-      this.placerTech(tech.id, aff.lieu, n, saut);
+      const lieu: Lieu = aff.lieu === "absent" || this.moment === "avant" || this.moment === "apres" ? "absent" : this.moment === "pause" ? "pause" : aff.lieu;
+      const n = (compte[lieu] = (compte[lieu] ?? 0) + 1) - 1;
+      this.placerTech(tech.id, lieu, n, saut);
     }
+    // Un client est reçu quand quelqu'un tient l'accueil.
+    this.placerTech("client", this.moment === "travail" && compte.accueil ? "accueil" : "absent", 1, saut);
     this.premiere = false;
     this.demande();
   }
@@ -291,18 +335,19 @@ export class MoteurAtelier {
     v.trajet = new Trajet([...sortie(depuis, p.x, p.z), ...sortie(place, but.x, but.z).reverse()], 7);
   }
 
-  private placerTech(id: string, lieu: LieuId, n: number, saut: boolean) {
+  private placerTech(id: string, lieu: Lieu, n: number, saut: boolean) {
     const t = this.techs.get(id)!;
     const cle = lieu + n;
     if (t.lieu === cle) return;
-    const VEST: Pt = [6.8, -5.4];
-    const poste: Record<Exclude<LieuId, "absent">, { p: Pt; cap: number }> = {
+    const VEST: Pt = id === "client" ? [13.4, 18.8] : [6.8, -5.4];
+    const poste: Record<Exclude<Lieu, "absent">, { p: Pt; cap: number }> = {
       pont1: { p: [-12.3, 9 - n * 3], cap: Math.PI },
       pont2: { p: [-5.3, 9 - n * 3], cap: Math.PI },
       pont3: { p: [2.1, 7.4 + n * 1.3], cap: Math.PI },
       cabine: { p: [-13.6 + n * 1.4, 1.85], cap: Math.PI / 2 },
       etabli: { p: [-4.6 + n * 1.5, 1.25], cap: Math.PI / 2 },
       accueil: { p: [13.4 + n * 0.9, 8.5], cap: -1.2 },
+      pause: { p: [8 + Math.cos(n * 1.26 + 0.5) * 1.5, -8.2 - Math.sin(n * 1.26 + 0.5) * 1.5], cap: n * 1.26 + 0.5 + Math.PI },
       cour: { p: [12.4 + n, 13.7], cap: -Math.PI / 2 },
     };
     const depuis = t.p.corps.visible ? ([t.p.corps.position.x, t.p.corps.position.z] as Pt) : VEST;
@@ -315,13 +360,118 @@ export class MoteurAtelier {
       t.p.corps.position.set(but.p[0], 0.03, but.p[1]);
       t.p.corps.rotation.y = but.cap;
       t.trajet = null;
-      t.p.geste = t.geste;
+      t.p.geste = lieu === "pause" ? "attend" : t.geste;
       return;
     }
     if (!t.visible && !t.p.corps.visible) return;
     t.p.corps.visible = true;
     t.p.geste = "marche";
     t.trajet = new Trajet(chemin(depuis, but.p), 3.2);
+  }
+
+  /* ---------- Heure du jour ---------- */
+
+  /** Règle la lumière et la présence de l'équipe sur l'heure donnée (7,5 à 20). */
+  majHeure(h: number) {
+    const lerp = THREE.MathUtils.lerp, borne = THREE.MathUtils.clamp;
+    // 0 = plein jour, 1 = nuit tombée (coucher du soleil vers 17 h en décembre).
+    const soir = borne((h - 16) / 2.6, 0, 1), aube = borne((9 - h) / 1.8, 0, 1);
+    const n = Math.max(soir, aube * 0.55);
+    const course = borne((h - 8) / 9, 0, 1);
+    this.soleil.position.set(lerp(52, -10, course), lerp(24, 46, Math.sin(course * Math.PI)), lerp(16, 34, course));
+    this.soleil.color.set("#FFEFD0").lerp(new THREE.Color("#FF9F5A"), borne(n * 1.7, 0, 1) * 0.75);
+    if (n > 0.8) this.soleil.color.lerp(new THREE.Color("#8FA8D8"), (n - 0.8) * 5);
+    this.soleil.intensity = lerp(3.3, 0.55, n);
+    this.ciel.color.set("#FFFDF5").lerp(new THREE.Color("#7F94C4"), n);
+    this.ciel.intensity = lerp(0.62, 0.5, n);
+    this.scene.environmentIntensity = lerp(0.36, 0.1, n);
+    this.lampes.forEach((l) => (l.intensity = borne(n * 1.4 - 0.3, 0, 1) * 34));
+    for (const m of this.nuit) {
+      const k = borne(n * 1.6 - 0.35, 0, 1);
+      if (m instanceof THREE.MeshStandardMaterial) m.emissiveIntensity = k * 1.8;
+      else m.opacity = k * 0.55;
+    }
+    const nouveau = moment(h);
+    if (nouveau !== this.moment) {
+      this.moment = nouveau;
+      if (this.donnees) this.majPlanning(this.donnees.semaine, this.donnees.jour);
+    }
+    this.demande();
+    return n;
+  }
+
+  /** Couleur des bacs de la réserve selon le stock du jour. */
+  majStock(l: EtatArticle[]) {
+    const e = new Map(l.map((a) => [a.nom, a.etat]));
+    for (const b of this.bacs) (b.material as THREE.MeshStandardMaterial).color.set(BAC[e.get(b.userData.article) ?? "ok"]);
+    this.demande();
+  }
+
+  /** La camionnette entre dans la cour, livre, puis repart. */
+  livraison() {
+    if (this.tournee || this.calme) return;
+    this.camion.position.set(-2, 0.04, 25.3);
+    this.camion.rotation.y = 0;
+    this.camion.visible = true;
+    this.tournee = { t: new Trajet([[-2, 25.3], [5.6, 25.3], [6.4, 22], [6.6, 17.4], [9, 16.8], [18, 16.8]], 6), attente: 4.5, retour: false };
+  }
+
+  private peuplerQuartier() {
+    const tenue = (id: string, cheveux: string, peau: string): Technicien => ({ id, nom: "", sub: "", metier: "direction", cheveux, peau });
+    [tenue("p1", "#3A2C24", "#C68F6B"), tenue("lea", "#B98A4E", "#F0C9AC"), tenue("p3", "#8C8781", "#EBC3A3"), tenue("p4", "#1F1A18", "#A46E4C")].slice(0, this.leger ? 2 : 4).forEach((t, i) => {
+      const p = new Personne(t, ["#3F6C87", "#9B2C2C", "#5C6F2E", "#C9A45C"][i]);
+      p.geste = "marche";
+      this.scene.add(p.corps);
+      this.pietons.push({ p, s: 30 + i * 47, v: i % 2 ? -1.25 : 1.15, dec: i % 2 ? 3 : -3 });
+    });
+    const client = new Personne(tenue("client", "#5A3B28", "#EBC3A3"), "#3F6C87");
+    client.corps.visible = false;
+    this.scene.add(client.corps);
+    this.techs.set("client", { p: client, lieu: "absent0", trajet: null, cap: 0, geste: "attend", visible: false });
+    const aile = new THREE.BufferGeometry();
+    aile.setAttribute("position", new THREE.BufferAttribute(new Float32Array([0, 0, 0, -0.35, 0.06, 0.95, 0.25, 0, 0.12]), 3));
+    aile.computeVertexNormals();
+    const plume = new THREE.MeshBasicMaterial({ color: "#46524B", side: THREE.DoubleSide });
+    for (let i = 0; i < 5; i++) {
+      const o = new THREE.Group();
+      const a = new THREE.Mesh(aile, plume), b = new THREE.Mesh(aile, plume);
+      b.scale.z = -1;
+      o.add(a, b);
+      this.oiseaux.add(o);
+    }
+    this.scene.add(this.oiseaux);
+  }
+
+  private vieDuQuartier(dt: number, t: number) {
+    for (const q of this.pietons) {
+      q.s += q.v * dt;
+      const c = circuit(q.s, q.dec);
+      q.p.corps.position.set(c.x, 0.05, c.z);
+      q.p.corps.rotation.y = c.cap + (q.v < 0 ? Math.PI : 0);
+      q.p.anime(t * 0.62);
+      q.p.corps.position.y += 0.02;
+    }
+    this.oiseaux.children.forEach((o, i) => {
+      const a = t * 0.16 + i * 0.09;
+      o.position.set(Math.cos(a) * (24 + i) - 4, 15 + Math.sin(t * 0.4 + i) * 0.8 + (i % 3), Math.sin(a) * 17 - 6 + i);
+      o.rotation.y = -a - Math.PI / 2;
+      const b = Math.sin(t * 9 + i * 1.7) * 0.6;
+      o.children[0].rotation.x = -b;
+      o.children[1].rotation.x = b;
+    });
+    const k = this.tournee;
+    if (!k) return;
+    if (k.t.fini) {
+      k.attente -= dt;
+      if (k.attente > 0) return;
+      if (k.retour) { this.camion.visible = false; this.tournee = null; return; }
+      k.retour = true;
+      k.attente = 0;
+      k.t = new Trajet([[18, 16.8], [18, 18], [9, 18], [6, 19.5], [5.4, 22.7], [1, 22.7], [-24, 22.7]], 6);
+    }
+    const q = k.t.avance(dt);
+    this.camion.position.set(q.x, 0.04, q.z);
+    if (q.cap !== null) this.camion.rotation.y = tourne(this.camion.rotation.y, q.cap, dt * 4);
   }
 
   /* ---------- Agents ---------- */
@@ -375,7 +525,7 @@ export class MoteurAtelier {
   }
 
   private cadrage(vue: Vue) {
-    let c = new THREE.Vector3(1.5, 0, 3.4), larg = 78, prof = 50, az = 0.5, el = 0.74;
+    let c = new THREE.Vector3(1.5, 0, 1.6), larg = 78, prof = 50, az = 0.5, el = 0.74;
     if (vue === "technicien") { c.set(-11.6, 0.9, 7.2); larg = 10.5; prof = 6; az = 1.02; el = 0.6; }
     else if (vue === "voiture") { c.set(12.6, 0.8, 11.6); larg = 15; prof = 9; az = 0.35; el = 0.5; }
     else if (vue !== "ensemble") {
@@ -384,7 +534,7 @@ export class MoteurAtelier {
       larg = z.w * 1.2 + 2; prof = z.d * 1.1 + 2; az = 0.42; el = 0.82;
     }
     if (vue === "ensemble" && this.o.mode === "complet" && this.taille.w < 560) c.set(-0.5, 0, 0.5); // téléphone : on cadre le bâtiment
-    if (vue === "ensemble" && this.o.mode === "decor") c.set(1.5, -1, 5.6); // plateau entier, socle compris
+    if (vue === "ensemble" && this.o.mode === "decor") c.set(1.5, -1, 2.2); // plateau entier, socle compris
     const w = this.taille.w * (1 - this.marge.droite), h = this.taille.h * (1 - this.marge.bas);
     const tan = Math.tan((this.camera.fov * Math.PI) / 360);
     // Encombrement vu de biais, ramené à la hauteur d'image disponible.
@@ -393,7 +543,7 @@ export class MoteurAtelier {
     const dh = (horiz / 2 / tan) * (this.taille.h / w);
     const dv = (vert / 2 / tan) * (this.taille.h / h);
     // Sur un écran très étroit on accepte de couper les bords du plateau, pas le bâtiment.
-    const d = Math.max(this.o.mode === "decor" && vue === "ensemble" ? dv * 1.24 : dv, vue === "ensemble" ? dh * (this.o.mode === "decor" ? (w < 560 ? 0.86 : 1.12) : w < 560 ? 0.47 : 0.97) : dh);
+    const d = Math.max(this.o.mode === "decor" && vue === "ensemble" ? dv * 1.48 : dv, vue === "ensemble" ? dh * (this.o.mode === "decor" ? (w < 560 ? 0.86 : 1.12) : w < 560 ? 0.47 : 0.97) : dh);
     const p = new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)).multiplyScalar(d).add(c);
     this.ctrl.maxDistance = Math.max(60, d * (vue === "ensemble" ? 1.15 : 4));
     return { c, p };
@@ -445,7 +595,51 @@ export class MoteurAtelier {
       return h ? (h.object.userData as Cible) : null;
     };
     let bas: Pt | null = null;
-    cv.addEventListener("pointerdown", (e) => (bas = [e.clientX, e.clientY]));
+    // Une voiture se prend à la souris ou au doigt et se dépose sur un poste.
+    const sol = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.8);
+    let prise: { id: string; obj: THREE.Object3D; depart: THREE.Vector3; cap: number; bouge: boolean } | null = null;
+    const viseePoste = (x: number, z: number) => (["pont1", "pont2", "pont3", "cabine"] as const).find((p) => Math.abs(PLACES[p].x - x) < 3.1 && Math.abs(PLACES[p].z - z) < 3.6) ?? null;
+    cv.addEventListener("pointerdown", (e) => {
+      bas = [e.clientX, e.clientY];
+      const c = vise(e);
+      const v = c?.type === "voiture" ? this.voitures.get(c.id) : null;
+      if (!v || v.trajet || !e.isPrimary) return;
+      this.ctrl.enabled = false;
+      this.vol = null;
+      prise = { id: c!.id, obj: v.obj, depart: v.obj.position.clone(), cap: v.obj.rotation.y, bouge: false };
+      cv.setPointerCapture(e.pointerId);
+    }, { capture: true });
+    cv.addEventListener("pointermove", (e) => {
+      if (!prise || !bas) return;
+      if (!prise.bouge && Math.hypot(e.clientX - bas[0], e.clientY - bas[1]) < 7) return;
+      prise.bouge = true;
+      this.enMain = prise.id;
+      cv.style.cursor = "grabbing";
+      const r = cv.getBoundingClientRect();
+      ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), this.camera);
+      const q = ray.ray.intersectPlane(sol, new THREE.Vector3());
+      if (!q) return;
+      prise.obj.position.set(q.x, 1.1, q.z);
+      this.montrerPostes(viseePoste(q.x, q.z));
+      this.demande();
+    });
+    const lacher = (e: PointerEvent) => {
+      if (!prise) return;
+      const p = prise;
+      prise = null;
+      this.enMain = null;
+      this.ctrl.enabled = true;
+      cv.style.cursor = "grab";
+      if (!p.bouge) return;
+      const poste = e.type === "pointerup" ? viseePoste(p.obj.position.x, p.obj.position.z) : null;
+      p.obj.position.copy(p.depart);
+      p.obj.rotation.y = p.cap;
+      this.montrerPostes(undefined);
+      this.demande();
+      if (poste && this.voitures.get(p.id)?.place !== poste) this.o.auDepot?.(p.id, poste);
+    };
+    cv.addEventListener("pointerup", lacher);
+    cv.addEventListener("pointercancel", lacher);
     cv.addEventListener("pointerup", (e) => {
       if (bas && Math.hypot(e.clientX - bas[0], e.clientY - bas[1]) < 6) this.o.auClic?.(vise(e));
       bas = null;
@@ -457,6 +651,26 @@ export class MoteurAtelier {
       this.survoler(c?.type === "salle" ? (c.id as SalleId) : null);
     });
     cv.addEventListener("pointerleave", () => this.survoler(null));
+  }
+
+  private enMain: string | null = null;
+
+  /** Pendant un déplacement, montre où la voiture peut être posée. */
+  private montrerPostes(vise: PosteId | null | undefined) {
+    if (!this.reperes.size)
+      for (const p of ["pont1", "pont2", "pont3", "cabine"] as const) {
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(p === "cabine" ? 6 : 4.4, p === "cabine" ? 3.8 : 6.4), new THREE.MeshBasicMaterial({ color: "#C9A45C", transparent: true, opacity: 0.3, depthWrite: false }));
+        m.rotation.x = -Math.PI / 2;
+        m.position.set(PLACES[p].x, 0.16, PLACES[p].z);
+        this.scene.add(m);
+        this.reperes.set(p, m);
+      }
+    for (const [p, m] of this.reperes) {
+      m.visible = vise !== undefined;
+      const mat = m.material as THREE.MeshBasicMaterial;
+      mat.color.set(p === vise ? "#2FA36B" : "#C9A45C");
+      mat.opacity = p === vise ? 0.6 : 0.3;
+    }
   }
 
   private ancre(id: string, v: THREE.Vector3): boolean {
@@ -547,7 +761,8 @@ export class MoteurAtelier {
       b.h += Math.sign(but - b.h) * Math.min(Math.abs(but - b.h), dt * 0.8);
       b.m.position.y = 0.08 + b.h;
     }
-    for (const v of this.voitures.values()) {
+    for (const [id, v] of this.voitures) {
+      if (id === this.enMain) continue;
       if (v.trajet) {
         const q = v.trajet.avance(dt);
         v.obj.position.set(q.x, Math.max(0.04, v.obj.position.y - dt * 1.4), q.z);
@@ -573,7 +788,7 @@ export class MoteurAtelier {
         c.position.x = q.x;
         c.position.z = q.z;
         if (q.cap !== null) c.rotation.y = tourne(c.rotation.y, q.cap, dt * 9);
-        if (q.fini) { v.trajet = null; v.p.geste = v.geste; if (!v.visible) c.visible = false; }
+        if (q.fini) { v.trajet = null; v.p.geste = v.lieu.startsWith("pause") ? "attend" : v.geste; if (!v.visible) c.visible = false; }
       } else c.rotation.y = tourne(c.rotation.y, v.cap, dt * 6);
       v.p.anime(t);
     }
@@ -589,6 +804,7 @@ export class MoteurAtelier {
       a.c.anime(t);
     }
     this.effets(t);
+    this.vieDuQuartier(dt, t);
     if (this.vol) {
       this.vol.t = Math.min(1, this.vol.t + dt / this.vol.duree);
       const k = adouci(this.vol.t);

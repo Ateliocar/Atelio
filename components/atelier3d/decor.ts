@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { aCommander, ARTICLES, EQUIPE, JOURS, voiture, type Semaine } from "@/lib/atelier/donnees";
+import { ARTICLES, EQUIPE, JOURS, voiture, type Semaine } from "@/lib/atelier/donnees";
 import type { SalleId } from "@/lib/atelier/salles";
 import { hasard, Lot, matiere, plan, texture } from "./outils";
 
@@ -46,6 +46,9 @@ const C = {
 const RUE = { x: 37.2, z0: -20.5, z1: 24, r: 9 };
 const ZC = (RUE.z0 + RUE.z1) / 2;
 const DZ = (RUE.z1 - RUE.z0) / 2;
+
+/** Profondeur ajoutée au nord du plateau. */
+const NORD = 11;
 
 function rectRond(w: number, h: number, r: number) {
   const s = new THREE.Shape();
@@ -101,8 +104,9 @@ function socle(g: THREE.Group) {
     g.add(m);
     return m;
   };
-  extr(rectRond(43, DZ + 5.5, 13), -2.2, 1.6, "#94B286");
-  extr(rectRond(42.6, DZ + 5.1, 12.6), -3.6, 1.4, "#C9A97C");
+  // Le plateau déborde au nord pour accueillir les maisons du quartier.
+  extr(rectRond(43, DZ + 5.5 + NORD / 2, 13), -2.2, 1.6, "#94B286").position.z -= NORD / 2;
+  extr(rectRond(42.6, DZ + 5.1 + NORD / 2, 12.6), -3.6, 1.4, "#C9A97C").position.z -= NORD / 2;
   // Trottoir puis chaussée.
   extr(rectRond(RUE.x + 3.4, DZ + 3.4, RUE.r + 3.4), -0.1, 0.12, "#E9E3D5", rectRond(RUE.x - 3.4, DZ - 3.4, RUE.r - 3.4));
   extr(rectRond(RUE.x + 2.6, DZ + 2.6, RUE.r + 2.6), -0.05, 0.1, "#6F7A76", rectRond(RUE.x - 2.6, DZ - 2.6, RUE.r - 2.6));
@@ -222,7 +226,10 @@ function chaise(l: Lot, x: number, z: number, ry: number, couleur = C.vert) {
   l.tube(C.gris, x, 0.03, z, 0.24, 0.05, { n: 12 });
 }
 
-function salles(g: THREE.Group) {
+/** Couleur d'un bac selon l'état de l'article : normal, sous le seuil, commandé, tout juste livré. */
+export const BAC = { ok: "#E0BE86", bas: "#C4403A", commande: "#E9B44C", recu: "#5E9C7F" };
+
+function salles(g: THREE.Group, bacs: THREE.Mesh[]) {
   const l = new Lot();
   // Planning : table de réunion devant le tableau.
   l.boite(C.boisClair, -14.4, 0.72, -9.1, 3, 0.1, 1.2, { r: 0.05 });
@@ -253,7 +260,6 @@ function salles(g: THREE.Group) {
   l.boite(C.creme, 9.4, 0.03, -10.6, 0.8, 0.92, 2, { r: 0.03 }); l.boite(C.fonce, 9.45, 0.95, -10.9, 0.4, 0.45, 0.4, { r: 0.05 });
   plante(l, 2.7, -4.8);
   // Pièces : rayonnages ; un bac rouge signale un article sous le seuil.
-  const bas = new Set(aCommander().map((a) => a[0]));
   const r = hasard(21);
   let n = 0;
   for (const z of [-3.4, -1.9]) {
@@ -263,9 +269,17 @@ function salles(g: THREE.Group) {
         l.boite(C.grisClair, x, y, z, 1.96, 0.05, 0.64, { r: 0 });
         for (let i = 0; i < 4; i++) {
           const art = ARTICLES[n++ % ARTICLES.length];
-          const rouge = bas.has(art[0]) && y > 1;
           const h = 0.24 + r() * 0.2;
-          l.boite(rouge ? "#C4403A" : ["#D8B27A", "#E7CFA2", C.vertPale, "#C79B66"][Math.floor(r() * 4)], x - 0.69 + i * 0.46, y + 0.05, z, 0.38, h, 0.46, { r: 0.03 });
+          if (y > 1) {
+            const b = new THREE.Mesh(new THREE.BoxGeometry(0.38, h, 0.46), new THREE.MeshStandardMaterial({ color: BAC.ok, roughness: 0.8 }));
+            b.position.set(x - 0.69 + i * 0.46, y + 0.05 + h / 2, z);
+            b.castShadow = true;
+            b.userData.article = art[0];
+            bacs.push(b);
+            g.add(b);
+            continue;
+          }
+          l.boite(["#D8B27A", "#E7CFA2", C.vertPale, "#C79B66"][Math.floor(r() * 4)], x - 0.69 + i * 0.46, y + 0.05, z, 0.38, h, 0.46, { r: 0.03 });
         }
       }
     }
@@ -352,7 +366,7 @@ export function brasDePont(id: "pont1" | "pont2" | "pont3") {
   return m;
 }
 
-function dehors(g: THREE.Group, leger: boolean) {
+function dehors(g: THREE.Group, leger: boolean, nuit: THREE.Material[]) {
   const l = new Lot();
   const r = hasard(5);
   const arbre = (x: number, z: number, s: number, type: number) => {
@@ -380,18 +394,30 @@ function dehors(g: THREE.Group, leger: boolean) {
   // Alignement d'arbres sur le bord du plateau, derrière la route.
   for (let i = 0; i < 40; i++) {
     const p = circuit((i / 40) * longueurCircuit(4.4), 4.4);
-    if (p.z > 18 || (p.x > 34 && p.z > 4)) continue; // on laisse la vue dégagée côté caméra
+    if (p.z > 18 || (p.x > 34 && p.z > 4) || (p.z < RUE.z0 && Math.abs(p.x) < 34)) continue; // on laisse la vue dégagée côté caméra
     arbre(p.x, p.z, 0.75 + r() * 0.3, r());
   }
   // Haies, massifs, lampadaires.
+  const globes: [number, number][] = [];
   for (const [x, z, w, d] of [[-28.6, 1, 0.8, 21], [34.6, 1.6, 0.7, 20], [-12, 20.1, 28, 0.8], [22.5, 20.1, 22, 0.8]]) l.boite("#7FAE77", x, -0.2, z, w, 1, d, { r: 0.25 });
   for (let i = 0; i < 26; i++) l.boule(["#E4BC6B", "#C4675B", "#F3EEDF"][i % 3], -24 + i * 0.95, 0.86, 20.1 + (r() - 0.5) * 0.5, 0.11);
   for (let i = 0; i < 14; i++) {
     const p = circuit((i / 14) * longueurCircuit(-3) + 6, -3);
     if (p.z > 18 && Math.abs(p.x - 6.2) < 5) continue; // sortie de la cour
     l.tube(C.vert, p.x, 0, p.z, 0.07, 3.6, { n: 8 });
-    l.boule("#FFF3CF", p.x, 3.72, p.z, 0.22);
+    globes.push([p.x, p.z]);
     l.tube(C.laiton, p.x, 3.86, p.z, 0.16, 0.1, { r2: 0.05, n: 10 });
+  }
+  // Globes et halos au sol : ils s'allument le soir.
+  const globe = new THREE.MeshStandardMaterial({ color: "#FFF3CF", emissive: "#FFD98A", emissiveIntensity: 0 });
+  const halo = new THREE.MeshBasicMaterial({ map: texture(64, 64, (c) => { const d = c.createRadialGradient(32, 32, 0, 32, 32, 32); d.addColorStop(0, "rgba(255,214,130,.85)"); d.addColorStop(1, "rgba(255,214,130,0)"); c.fillStyle = d; c.fillRect(0, 0, 64, 64); }), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
+  nuit.push(globe, halo);
+  for (const [x, z] of globes) {
+    const b = new THREE.Mesh(new THREE.SphereGeometry(0.22, 14, 10), globe);
+    b.position.set(x, 3.72, z);
+    const h = plan(9, 9, halo, x, 0.09, z);
+    h.receiveShadow = false;
+    g.add(b, h);
   }
   // Patio de l'équipe : table, parasol.
   l.boite("#D9C39A", 14, -0.03, -8.3, 7.6, 0.1, 7.6, { r: 0.04 });
@@ -419,6 +445,42 @@ function dehors(g: THREE.Group, leger: boolean) {
   const ens = new THREE.Mesh(new THREE.PlaneGeometry(3.7, 0.93), new THREE.MeshStandardMaterial({ map: t, roughness: 0.6 }));
   ens.position.set(21, 1.78, 18.72);
   g.add(ens);
+}
+
+/** Les maisons d'en face, avec jardins et fenêtres qui s'éclairent le soir. */
+function quartier(g: THREE.Group, leger: boolean, nuit: THREE.Material[]) {
+  const l = new Lot();
+  const fen = new THREE.MeshStandardMaterial({ color: "#BFD6D8", emissive: "#FFC766", emissiveIntensity: 0, roughness: 0.3 });
+  nuit.push(fen);
+  const Z = RUE.z0 - 9;
+  const toits = ["#B7673E", "#8C4B3A", "#5B6F72", "#A5572F", "#6F5A4A"];
+  const murs = ["#F7F2E7", "#F1DDBB", "#E3E9DF", "#F4E6D6", "#EFE8D9"];
+  [-28, -14.5, 0, 14.5, 28].forEach((x, i) => {
+    const w = 7 + (i % 2) * 1.6, h = 3.4 + (i % 3) * 0.7, d = 5.6;
+    l.boite(murs[i], x, -0.6, Z, w, h + 0.6, d, { r: 0.05 });
+    const s = new THREE.Shape();
+    s.moveTo(-d / 2 - 0.5, 0); s.lineTo(0, 2.5); s.lineTo(d / 2 + 0.5, 0); s.closePath();
+    const t = new THREE.ExtrudeGeometry(s, { depth: w + 0.8, bevelEnabled: false });
+    t.rotateY(Math.PI / 2);
+    l.forme(t, toits[i], x - w / 2 - 0.4, h, Z);
+    l.boite("#C9A08A", x + w * 0.28, h + 1.2, Z - 0.9, 0.7, 1.9, 0.7, { r: 0.03 });
+    l.boite(i % 2 ? C.vert : C.brique, x + w * 0.2, -0.5, Z + d / 2, 1.1, 2.4, 0.12, { r: 0.03 });
+    for (const fx of [-0.3, 0]) {
+      l.boite("#FFFFFF", x + fx * w - 0.2, 0.95, Z + d / 2, 1.36, 1.36, 0.1, { r: 0.02 });
+      const v = new THREE.Mesh(new THREE.PlaneGeometry(1.12, 1.12), fen);
+      v.position.set(x + fx * w - 0.2, 1.63, Z + d / 2 + 0.07);
+      g.add(v);
+    }
+    l.boite("#D8D0BE", x + w * 0.2, -0.58, Z + d / 2 + 1.6, 1.3, 0.12, 3.2, { r: 0 });
+    l.boite("#7FAE77", x - w * 0.22, -0.6, Z + d / 2 + 2.4, w * 0.5, 0.95, 0.5, { r: 0.18 });
+    for (const [dx, dz, k] of [[w / 2 + 2.6, 0.6, 1], [w / 2 + 3.6, -2, 0.8]]) {
+      if (i === 4 && dx > w / 2 + 3) continue;
+      l.tube("#8A6544", x + dx, -0.6, Z + dz, 0.16 * k, 2 * k, { n: 8 });
+      l.forme(new THREE.IcosahedronGeometry(1.25 * k, leger ? 1 : 2), i % 2 ? "#D9A94E" : "#6FA06B", x + dx, 2.1 * k, Z + dz);
+      l.forme(new THREE.IcosahedronGeometry(0.8 * k, leger ? 1 : 2), i % 2 ? "#E4BC6B" : "#83B27A", x + dx + 0.5 * k, 2.7 * k, Z + dz + 0.3);
+    }
+  });
+  g.add(l.maille(matiere.mat));
 }
 
 /** Le tableau mural de la salle Planning, redessiné à partir du vrai planning. */
@@ -469,12 +531,15 @@ function ecranDirection(g: THREE.Group) {
 
 export function construireDecor(leger: boolean) {
   const g = new THREE.Group();
+  const bacs: THREE.Mesh[] = [];
+  const nuit: THREE.Material[] = [];
   socle(g);
   batiment(g);
-  salles(g);
+  salles(g, bacs);
   atelier(g);
-  dehors(g, leger);
+  dehors(g, leger, nuit);
+  quartier(g, leger, nuit);
   ecranDirection(g);
   g.traverse((o) => { o.matrixAutoUpdate = false; o.updateMatrix(); });
-  return g;
+  return { g, bacs, nuit };
 }

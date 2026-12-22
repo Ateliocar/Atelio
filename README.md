@@ -13,7 +13,7 @@ Cette première version reprend fidèlement la **Maquette Atelio v2** (11 écran
 | `/connexion` | Connexion (direction, collaborateur, client) |
 | `/inscription` | Créer mon compte (essai gratuit) |
 | `/creer-mon-garage` | Profil du garage et tarifs |
-| `/atelier` | L’atelier du responsable en 3D : 8 salles, un agent par salle, planning modifiable |
+| `/atelier` | L’atelier du responsable en 3D : 8 salles, un agent par salle, planning modifiable, journée heure par heure |
 | `/direction` | Espace direction / chef d’atelier (33 rubriques) |
 | `/collaborateur` | Appli mobile collaborateur |
 | `/suivi` | Espace client : suivi et accords |
@@ -33,6 +33,8 @@ Cette première version reprend fidèlement la **Maquette Atelio v2** (11 écran
 - `components/atelier3d/` : la scène ([three.js](https://threejs.org)), entièrement dessinée par le code (aucun modèle 3D à télécharger).
 - `lib/atelier/donnees.ts` : l’équipe, les voitures et la semaine d’exemple. **Le planning est la source** : la scène, les agents et la rubrique Planning en sont déduits.
 - `lib/atelier/planning.ts` : le planning modifié est gardé dans le navigateur, en attendant la base de données.
+- `lib/atelier/suivi.ts` : les actions du responsable (pièces commandées, relances, contrôles, rappels, congé), le stock qui en découle et les horaires de la journée. Partagé avec `/direction`, gardé dans le navigateur.
+- `app/atelier/Contenu.tsx` : les listes et boutons de chaque salle. Dans la scène, on peut aussi faire glisser une voiture vers un pont, régler l’heure et suivre la visite guidée.
 - `lib/atelier/agents.ts` : les réponses des agents. Ce sont des règles calculées sur les données d’exemple, **pas encore une vraie IA**.
 - `app/theme.css` : le style commun à toutes les pages, accordé à la scène.
 - `public/atelier/` : images de la scène, utilisées en décor et pendant le chargement. À refaire si la scène change.

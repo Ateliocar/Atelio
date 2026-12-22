@@ -1,18 +1,31 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Atelier3D from "@/components/atelier3d/Atelier3D";
 import type { Cible, MoteurAtelier } from "@/components/atelier3d/moteur";
 import Marque from "@/components/Marque";
 import Planning from "@/components/Planning";
+import Contenu from "./Contenu";
 import { demander, visitesDuJour, type Echange } from "@/lib/atelier/agents";
-import { EQUIPE, JOURS, LIEUX, situation, VOITURES } from "@/lib/atelier/donnees";
-import { usePlanning } from "@/lib/atelier/planning";
+import { EQUIPE, JOURS, LIEUX, situation, VOITURES, voiture, type PosteId } from "@/lib/atelier/donnees";
+import { affecter, usePlanning } from "@/lib/atelier/planning";
+import { FERMETURE, heureLisible, livraisonsDuJour, moment, OUVERTURE, stock, suiviModifie, toutEffacer, useSuivi } from "@/lib/atelier/suivi";
 import { salle as trouverSalle, SALLES, type SalleId } from "@/lib/atelier/salles";
 import s from "./atelier.module.css";
 
 type Message = { de: SalleId | "moi"; texte: string };
 const pause = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
+/** Vue commentée des salles, dans l'ordre où passe une voiture. */
+const VISITE: [SalleId, string][] = [
+  ["clients", "Le client arrive ici. On prend sa voiture en charge et on le prévient à chaque étape."],
+  ["planning", "Vous répartissez la semaine. Le reste de l’atelier suit ce planning."],
+  ["pieces", "Les bacs rouges sont sous leur seuil. Une commande les passe en jaune, puis en vert à la livraison."],
+  ["atelier", "Les techniciens présents ce jour-là travaillent sur les voitures prévues."],
+  ["equipe", "Présences, congés et habilitations de l’équipe."],
+  ["conformite", "Les contrôles des ponts et de la cabine, les déchets, le gardiennage."],
+  ["facturation", "Les devis à faire signer et les factures à encaisser."],
+  ["direction", "Tout ce qui demande votre attention, réuni au même endroit."],
+];
 const lecture = (t: string) => Math.min(6500, 1700 + t.length * 38);
 
 export default function Ecran() {
@@ -25,10 +38,16 @@ export default function Ecran() {
   const [bulle, setBulle] = useState<{ salle: SalleId; texte: string } | null>(null);
   const [etroit, setEtroit] = useState(false);
   const [moteur, setMoteur] = useState<MoteurAtelier | null>(null);
+  const suivi = useSuivi();
+  const [heure, setHeure] = useState(10);
+  const [lecture24, setLecture24] = useState(false);
+  const [depot, setDepot] = useState<{ voiture: string; poste: PosteId } | null>(null);
+  const [etape, setEtape] = useState<number | null>(null);
+  const reserve = useMemo(() => stock(suivi, jour), [suivi, jour]);
   const occupe = useRef(false);
   const panneau = useRef<HTMLElement>(null);
-  const contexte = useRef({ semaine, jour });
-  contexte.current = { semaine, jour };
+  const contexte = useRef({ semaine, jour, suivi });
+  contexte.current = { semaine, jour, suivi };
 
   useEffect(() => {
     const demandee = new URLSearchParams(location.search).get("salle");
@@ -41,6 +60,8 @@ export default function Ecran() {
   }, []);
 
   const ouvrir = useCallback((id: SalleId | null) => {
+    setEtape(null);
+    setDepot(null);
     setOuverte(id);
     setFiche(null);
     history.replaceState(null, "", id ? `?salle=${id}` : location.pathname);
@@ -52,6 +73,27 @@ export default function Ecran() {
     window.addEventListener("keydown", f);
     return () => window.removeEventListener("keydown", f);
   }, [ouverte, ouvrir]);
+
+  // La journée défile : une heure toutes les trois secondes.
+  useEffect(() => {
+    if (!lecture24) return;
+    const t = setInterval(() => setHeure((h) => (h >= FERMETURE ? OUVERTURE : Math.min(FERMETURE, h + 0.05))), 150);
+    return () => clearInterval(t);
+  }, [lecture24]);
+
+  // Une commande arrive : la camionnette passe dans la matinée.
+  const livre = livraisonsDuJour(suivi, jour);
+  const matin = heure >= 9 && heure < 12;
+  const cleLivraison = livre.length && matin ? jour + livre.join() : "";
+  useEffect(() => {
+    if (cleLivraison && moteur) moteur.livraison();
+  }, [cleLivraison, moteur]);
+
+  useEffect(() => {
+    if (etape === null) return;
+    const t = setTimeout(() => setEtape((e) => (e === null ? null : e + 1 < VISITE.length ? e + 1 : null)), 6500);
+    return () => clearTimeout(t);
+  }, [etape]);
 
   const dire = useCallback(async (e: Echange) => {
     for (const r of e.repliques) {
@@ -83,7 +125,7 @@ export default function Ecran() {
   }, [moteur, dire]);
 
   const poser = async (id: SalleId, question: string) => {
-    const e = demander(id, question, { semaine, jour });
+    const e = demander(id, question, { semaine, jour, suivi });
     const ajoute = (...m: Message[]) => setFils((f) => ({ ...f, [id]: [...(f[id] ?? []), ...m] }));
     ajoute({ de: "moi", texte: question });
     const reponse = () => ajoute(...e.repliques.map((r) => ({ de: r.de, texte: r.texte })));
@@ -107,21 +149,27 @@ export default function Ecran() {
   };
 
   const sit = situation(semaine, jour);
-  const presents = sit.techniciens.filter((t) => t.aff.lieu !== "absent").length;
+  const m = moment(heure);
+  const presents = m === "avant" || m === "apres" ? 0 : sit.techniciens.filter((t) => t.aff.lieu !== "absent").length;
+  const nuit = heure > 17.4 || heure < 8;
   const salle = ouverte ? trouverSalle(ouverte) : null;
   const proche = ouverte === "atelier" || ouverte === "clients" || !!fiche;
   const suivre = (id: string) => (el: HTMLElement | null) => { moteur?.suivre(id, el); };
 
   return (
-    <div className={s.page} data-ouvert={!!salle}>
+    <div className={s.page} data-ouvert={!!salle} data-nuit={nuit}>
       <Atelier3D
         className={s.scene}
         semaine={semaine}
         jour={jour}
-        vue={ouverte ?? "ensemble"}
-        marge={salle ? (etroit ? { bas: 0.56 } : { droite: ouverte === "planning" ? 0.5 : 0.34 }) : etroit ? { bas: 0.02 } : { bas: 0.1 }}
+        vue={etape !== null ? VISITE[etape][0] : ouverte ?? "ensemble"}
+        heure={heure}
+        stock={reserve}
+        auDepot={(v, poste) => { setFiche(null); setDepot({ voiture: v, poste }); }}
+        marge={salle && etape === null ? (etroit ? { bas: 0.56 } : { droite: ouverte === "planning" ? 0.5 : 0.34 }) : etroit ? { bas: 0.12 } : { bas: 0.2 }}
         auPret={setMoteur}
         auClic={(c) => {
+          setEtape(null);
           if (!c) return setFiche(null);
           if (c.type === "salle") ouvrir(c.id as SalleId);
           else setFiche(c);
@@ -133,7 +181,7 @@ export default function Ecran() {
               <button type="button" tabIndex={-1} className={s.pancarte} style={{ "--salle": x.couleur } as React.CSSProperties} onClick={() => ouvrir(x.id)} onPointerEnter={() => moteur?.survoler(x.id)} onPointerLeave={() => moteur?.survoler(null)}>{x.nom}</button>
             </div>
           ))}
-          {proche ? sit.techniciens.filter((t) => t.aff.lieu !== "absent").map((t) => (
+          {proche && presents ? sit.techniciens.filter((t) => t.aff.lieu !== "absent").map((t) => (
             <div key={t.tech.id} ref={suivre(`tech:${t.tech.id}`)} className={s.ancre} style={{ zIndex: 2 }}><span className={s.nom}>{t.tech.nom}</span></div>
           )) : null}
           {proche ? sit.voitures.map((v) => (
@@ -155,6 +203,27 @@ export default function Ecran() {
         <a className={s.rubriques} href="/direction">Toutes les rubriques</a>
       </header>
 
+      {depot ? <Depot depot={depot} semaine={semaine} jour={jour} fermer={() => setDepot(null)} /> : null}
+      {!salle && etape === null ? (
+        <div className={s.outils}>
+          <div className={s.horloge}>
+            <button type="button" onClick={() => setLecture24(!lecture24)} aria-pressed={lecture24}>{lecture24 ? "Pause" : "Voir la journée"}</button>
+            <label><span>{heureLisible(heure)}</span><input type="range" min={OUVERTURE} max={FERMETURE} step={0.25} value={heure} onChange={(e) => { setLecture24(false); setHeure(+e.target.value); }} aria-label="Heure de la journée" aria-valuetext={heureLisible(heure)} /></label>
+          </div>
+          <button type="button" className={s.visite} onClick={() => { setFiche(null); setEtape(0); }}>Visite guidée</button>
+          {suiviModifie(suivi) ? <button type="button" className={s.visite} onClick={toutEffacer}>Annuler mes actions</button> : null}
+        </div>
+      ) : null}
+      {etape !== null ? (
+        <div className={s.commentaire} role="status" style={{ "--salle": trouverSalle(VISITE[etape][0]).couleur } as React.CSSProperties}>
+          <b>{trouverSalle(VISITE[etape][0]).nom}</b><p>{VISITE[etape][1]}</p>
+          <div>
+            <button type="button" onClick={() => setEtape(null)}>Arrêter la visite</button>
+            <button type="button" onClick={() => { const id = VISITE[etape][0]; setEtape(null); ouvrir(id); }}>Entrer dans la salle</button>
+            <button type="button" className={s.fort} onClick={() => setEtape(etape + 1 < VISITE.length ? etape + 1 : null)}>{etape + 1 < VISITE.length ? "Suivante" : "Terminer"}</button>
+          </div>
+        </div>
+      ) : null}
       {fiche ? <Fiche cible={fiche} sit={sit} fermer={() => setFiche(null)} /> : null}
 
       <nav className={s.quai} aria-label="Salles de l’atelier">
@@ -174,13 +243,13 @@ export default function Ecran() {
             <button type="button" className={s.fermer} onClick={() => ouvrir(null)} aria-label="Fermer et revoir tout l’atelier">✕</button>
           </div>
           {salle.id === "planning" ? <Planning jour={jour} auJour={setJour} /> : null}
-          {salle.id === "atelier" ? <Postes sit={sit} choisir={(id) => setFiche({ type: "voiture", id })} /> : null}
+          <Contenu salle={salle.id} semaine={semaine} jour={jour} heure={heure} choisir={(id) => setFiche({ type: "voiture", id })} ouvrir={ouvrir} />
           <Discussion salle={salle.id} fil={fils[salle.id] ?? []} enRoute={enRoute} poser={(q) => poser(salle.id, q)} />
           <section>
             <h2>Rubriques de cette salle</h2>
             <div className={s.liens}>{salle.rubriques.map(([id, nom]) => <a key={id} href={`/direction?sec=${id}`}>{nom}<span aria-hidden="true">→</span></a>)}</div>
           </section>
-          <Echanges salle={salle.id} contexte={{ semaine, jour }} />
+          <Echanges salle={salle.id} contexte={{ semaine, jour, suivi }} />
         </aside>
       ) : null}
     </div>
@@ -215,23 +284,6 @@ function Discussion({ salle, fil, enRoute, poser }: { salle: SalleId; fil: Messa
   );
 }
 
-function Postes({ sit, choisir }: { sit: ReturnType<typeof situation>; choisir: (id: string) => void }) {
-  return (
-    <section>
-      <h2>Voitures ce jour-là</h2>
-      <div className={s.postes}>
-        {sit.voitures.map((v) => (
-          <button key={v.voiture.id} type="button" onClick={() => choisir(v.voiture.id)}>
-            <i style={{ background: v.voiture.couleur }} />
-            <span><b>{v.voiture.nom}</b><small>{v.techs.length ? `${v.techs.map((t) => t.nom).join(", ")} · ${v.tache}` : "Personne dessus"}</small></span>
-            <em>{v.place === "attente" ? "Parking" : v.place === "cour" ? "Cour" : LIEUX[v.place].replace(" de peinture", "")}</em>
-          </button>
-        ))}
-      </div>
-    </section>
-  );
-}
-
 function Echanges({ salle, contexte }: { salle: SalleId; contexte: Parameters<typeof visitesDuJour>[0] }) {
   const l = visitesDuJour(contexte).filter((e) => e.de === salle || e.vers === salle);
   if (!l.length) return null;
@@ -262,6 +314,39 @@ function Fiche({ cible, sit, fermer }: { cible: Cible; sit: ReturnType<typeof si
         <p>{sit.techniciens.find((t) => t.tech.id === tech.id)!.aff.tache}</p>
         <a href="/atelier?salle=planning">Voir dans le planning →</a>
       </> : null}
+    </div>
+  );
+}
+
+/** Après avoir posé une voiture sur un poste : qui s'en occupe ? */
+function Depot({ depot, semaine, jour, fermer }: { depot: { voiture: string; poste: PosteId }; semaine: ReturnType<typeof usePlanning>; jour: number; fermer: () => void }) {
+  const v = voiture(depot.voiture)!;
+  const pris = EQUIPE.filter((t) => { const a = semaine[t.id][jour]; return a.lieu === depot.poste && a.voiture && a.voiture !== v.id; });
+  const libres = EQUIPE.filter((t) => t.metier !== "direction" && semaine[t.id][jour].lieu !== "absent");
+  return (
+    <div className={s.fiche} role="dialog" aria-label={`${v.nom} vers ${LIEUX[depot.poste]}`}>
+      <button type="button" className={s.fermer} onClick={fermer} aria-label="Annuler le déplacement">✕</button>
+      <b>{v.nom}</b><small>vers {LIEUX[depot.poste]}, {JOURS[jour]}</small>
+      {pris.length ? (
+        <p>{LIEUX[depot.poste]} est déjà pris par la {voiture(semaine[pris[0].id][jour].voiture)!.nom} ({pris.map((t) => t.nom).join(", ")}). Libérez-le d’abord.</p>
+      ) : libres.length ? (
+        <>
+          <p>Qui s’en occupe ce jour-là ?</p>
+          <div className={s.choix}>
+            {libres.map((t) => {
+              const a = semaine[t.id][jour];
+              return (
+                <button key={t.id} type="button" onClick={() => { affecter(t.id, jour, jour, { voiture: v.id, tache: a.voiture === v.id ? a.tache : "Travaux", lieu: depot.poste, attente: a.voiture === v.id ? a.attente : undefined });
+                  // Les collègues déjà sur cette voiture la suivent.
+                  for (const o of EQUIPE) { const b = semaine[o.id][jour]; if (o.id !== t.id && b.voiture === v.id) affecter(o.id, jour, jour, { ...b, lieu: depot.poste }); }
+                  fermer(); }}>
+                  <b>{t.nom}</b><small>{a.voiture === v.id ? "déjà dessus" : `quitte : ${voiture(a.voiture)?.nom ?? a.tache}`}</small>
+                </button>
+              );
+            })}
+          </div>
+        </>
+      ) : <p>Aucun technicien n’est présent ce jour-là.</p>}
     </div>
   );
 }

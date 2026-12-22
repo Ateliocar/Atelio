@@ -106,3 +106,58 @@
 }
 @keyframes leve { from { opacity: 0; transform: translateY(40px); } }
 @media (prefers-reduced-motion: reduce) { .page *, .page { animation: none !important; transition: none !important; } }
+
+/* Version 2 : heure, visite guidée, listes des salles */
+.page { transition: background-color 1s; }
+.page::before { content: ""; position: absolute; inset: 0; background: radial-gradient(120% 90% at 50% 0%, #2B4063 0%, #5F6F8E 45%, #C99A78 100%); opacity: 0; transition: opacity 1.4s ease; }
+.page[data-nuit="true"]::before { opacity: 1; }
+.outils { position: absolute; z-index: 5; left: 50%; bottom: 104px; transform: translateX(-50%); display: flex; gap: 8px; align-items: stretch; }
+.outils > * { background: rgba(255, 255, 255, 0.94); border-radius: 18px; box-shadow: 0 12px 30px -16px rgba(15, 59, 44, 0.5); }
+.horloge { display: flex; align-items: center; gap: 12px; padding: 5px 16px 5px 5px; }
+.horloge button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 14px; background: #0F3B2C; color: #fff; font-weight: 600; font-size: 14px; white-space: nowrap; min-width: 132px; }
+.horloge label { display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.horloge span { width: 58px; white-space: nowrap; }
+.horloge input { width: 190px; height: 30px; accent-color: #1E5B44; }
+.visite { border: 0; padding: 0 18px; min-height: 54px; font-weight: 600; font-size: 14px; color: #143F2F; white-space: nowrap; }
+.visite:hover { background: #fff; text-decoration: underline; }
+.commentaire { position: absolute; z-index: 6; left: 50%; bottom: 108px; transform: translateX(-50%); width: min(560px, calc(100vw - 24px)); padding: 18px 22px; background: rgba(255, 255, 255, 0.97); border-radius: 22px; box-shadow: 0 26px 60px -26px rgba(15, 59, 44, 0.6); }
+.commentaire b { font-family: Archivo, sans-serif; font-size: 21px; color: var(--salle); }
+.commentaire p { margin: 4px 0 14px; font-size: 16px; line-height: 1.45; }
+.commentaire div { display: flex; flex-wrap: wrap; gap: 8px; }
+.commentaire button { min-height: 44px; padding: 0 16px; border: 1px solid #CFD8CF; border-radius: 13px; background: #fff; color: #18241E; font-weight: 600; font-size: 14px; }
+.commentaire .fort { margin-left: auto; background: #0F3B2C; border-color: #0F3B2C; color: #fff; }
+
+.astuce { margin: -4px 0 10px; font-size: 14px; color: #56625B; line-height: 1.45; }
+.lignes { display: grid; gap: 6px; }
+.ligne { display: flex; align-items: center; gap: 10px; padding: 10px 14px; min-height: 56px; border-radius: 14px; background: #fff; box-shadow: 0 1px 3px rgba(24, 36, 30, 0.12); }
+.ligne > span { flex: 1; min-width: 0; }
+.ligne b, .ligne small { display: block; font-size: 14.5px; font-weight: 600; }
+.ligne small { font-size: 13px; font-weight: 400; color: #56625B; }
+.ligne[data-etat="bas"] { background: #FCF1EF; }
+.ligne[data-etat="commande"] { background: #FCF6E6; }
+.ligne[data-etat="recu"] { background: #EAF3ED; }
+.ligne button { flex: none; min-height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: #0F3B2C; color: #fff; font-size: 13.5px; font-weight: 600; }
+.ligne button:hover { background: #1E5B44; }
+.ligne button[data-doux="true"] { background: #ECEFE8; color: #18241E; }
+.ligne em { font-style: normal; font-size: 13px; font-weight: 600; color: #1E5B44; flex: none; }
+.ligne em[data-gris="true"] { color: #56625B; }
+.jauge { position: relative; display: block; height: 6px; margin-top: 7px; border-radius: 3px; background: #E4E7DD; overflow: hidden; }
+.jauge span { display: block; height: 100%; border-radius: 3px; background: #1E5B44; transition: width 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.ligne[data-etat="bas"] .jauge span { background: #B5352E; }
+.jauge i { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: #18241E; opacity: 0.45; }
+.chiffres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.chiffres div { padding: 12px; border-radius: 14px; background: #fff; box-shadow: 0 1px 3px rgba(24, 36, 30, 0.12); }
+.chiffres b { display: block; font-family: Archivo, sans-serif; font-size: 20px; white-space: nowrap; }
+.chiffres small { font-size: 13px; color: #56625B; }
+.choix { display: grid; gap: 6px; }
+.choix button { text-align: left; min-height: 50px; padding: 7px 14px; border: 1px solid #CFD8CF; border-radius: 13px; background: #fff; color: #18241E; }
+.choix button:hover { background: #E6F0EA; }
+.choix b { font-family: inherit; font-size: 14.5px; }
+
+@media (max-width: 860px) {
+  .outils { left: 8px; right: 8px; bottom: calc(76px + env(safe-area-inset-bottom)); transform: none; flex-wrap: wrap; }
+  .horloge { flex: 1 1 100%; } .horloge label { flex: 1; min-width: 0; } .horloge input { flex: 1; min-width: 0; width: 0; }
+  .visite { flex: 1; min-height: 46px; }
+  .commentaire { bottom: calc(76px + env(safe-area-inset-bottom)); padding: 16px; }
+  .chiffres b { font-size: 17px; }
+}

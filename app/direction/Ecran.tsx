@@ -9,13 +9,18 @@ import Planning, { TauxPostes } from "@/components/Planning";
 import SceneVitrine from "@/components/SceneVitrine";
 import { ARTICLES } from "@/lib/atelier/donnees";
 import { salleDeRubrique } from "@/lib/atelier/salles";
+import { abonnerSuivi, commander, lireSuivi, noter } from "@/lib/atelier/suivi";
 import { css } from "./styles";
 
 class Component extends DCLogic {
 componentDidMount() {
+const relire = () => { const x = lireSuivi(); this.setState({ ordered: Object.fromEntries(Object.keys(x.commandes).map(k => [k, true])), rel: x.relances, eqDone: x.controles }); };
+relire();
+this.finSuivi = abonnerSuivi(relire);
 const sec = new URLSearchParams(location.search).get('sec');
 if (sec && salleDeRubrique(sec).rubriques.some(([r]) => r === sec)) this.setState({ sec });
 }
+componentWillUnmount() { this.finSuivi?.(); }
 goSec(id) {
 this.setState({ sec: id });
 history.replaceState(null, '', id === 'dash' ? location.pathname : '?sec=' + id);
@@ -117,7 +122,7 @@ return { n: a[0], cat: a[1], px: a[2], q: a[3], res: a[4] ? a[4] + ' (devis sign
 const low = ART.filter(a => a[3] - a[4] < a[5]);
 const SUP = { 'Liquide de frein DOT 4 (1 L)': ['Site de pièces', 'livré en 2 j', 6], 'Plaquettes AV 4L': ['Spécialiste Renault', 'livré en 3 j', 4], 'Disques abrasifs P180 (× 50)': ['Fournisseur peinture', 'livré en 1 j', 3] };
 const toOrder = low.map(a => { const sp = SUP[a[0]] || ['Site de pièces', 'livré en 2 j', a[5]]; const done = !!s.ordered[a[0]];
-return { n: a[0], sup: sp[0], del: sp[1], qty: sp[2], btn: done ? 'Commandé ✓' : 'Commander', bd: done ? '1px solid #ECE7DE' : '0', bbg: done ? '#FFFFFF' : '#0F3B2C', bfg: done ? '#1F4A36' : '#F5F0E4', go: () => this.setState({ ordered: Object.assign({}, s.ordered, { [a[0]]: true }) }) }; });
+return { n: a[0], sup: sp[0], del: sp[1], qty: sp[2], btn: done ? 'Commandé ✓' : 'Commander', bd: done ? '1px solid #ECE7DE' : '0', bbg: done ? '#FFFFFF' : '#0F3B2C', bfg: done ? '#1F4A36' : '#F5F0E4', go: () => commander(a[0]) }; });
 const nOrder = toOrder.filter(o => o.btn === 'Commander').length;
 const stockKpis = [{ l: 'Valeur du stock', v: '2 340 €', c: '#18241E' }, { l: 'Fournitures suivies', v: String(ART.length), c: '#18241E' }, { l: 'À commander', v: String(nOrder), c: nOrder ? '#9B2C2C' : '#1F4A36' }, { l: 'Dernier inventaire', v: '28 nov.', c: '#18241E' }];
 const stockTabs = [['items', 'Fournitures'], ['order', 'À commander (' + nOrder + ')'], ['inv', 'Inventaire du mois'], ['moves', 'Mouvements']].map(([id, l]) => ({ l, on: s.stab === id, style: pill(s.stab === id), go: () => this.setState({ stab: id }) }));
@@ -142,7 +147,7 @@ const invCode = s.invite[s.cli] || CODE[s.cli];
 const cliSel = { ...c0, hist: c0.hist.map(h => ({ d: h[0], t: h[1], e: h[2] })), mail: MAIL[s.cli], code: invCode, invited: !!invCode, notInvited: !invCode,
 invSt: s.invite[s.cli] ? 'Envoyé à l’instant' : 'Compte activé', invite: () => this.setState({ invite: Object.assign({}, s.invite, { [s.cli]: 'S4VX-' + (10 + Math.floor(Math.random() * 89)) }) }) };
 const R = (id, doc, cl, eur, st, k, last, money) => { const done = !!s.rel[id];
-return { doc, cl, eur, st, bg: pal[k][0], fg: pal[k][1], last: done ? 'Aujourd’hui · e-mail et SMS' : last, btn: done ? 'Relancé ✓' : (money ? 'Relancer + lien de paiement' : 'Relancer'), bd: done ? '1px solid #ECE7DE' : '0', bbg: done ? '#FFFFFF' : '#0F3B2C', bfg: done ? '#1F4A36' : '#F5F0E4', go: () => this.setState({ rel: Object.assign({}, s.rel, { [id]: true }) }) }; };
+return { doc, cl, eur, st, bg: pal[k][0], fg: pal[k][1], last: done ? 'Aujourd’hui · e-mail et SMS' : last, btn: done ? 'Relancé ✓' : (money ? 'Relancer + lien de paiement' : 'Relancer'), bd: done ? '1px solid #ECE7DE' : '0', bbg: done ? '#FFFFFF' : '#0F3B2C', bfg: done ? '#1F4A36' : '#F5F0E4', go: () => noter('relances', id) }; };
 const relGroups = [
 { t: 'Devis sans réponse', rows: [R('d118', 'D-118 · plancher AR', 'Marin B.', '577 €', 'Envoyé il y a 2 j', 'info', 'Aucune'), R('d115', 'D-115 · sellerie', 'Claire M.', '1 380 €', 'Sans réponse 14 j', 'warn', '30 nov. · auto J+7'), R('d110', 'D-110 · Méhari', 'Patrick L.', '3 900 €', 'Sans réponse 21 j', 'bad', '1er déc. · auto J+14')] },
 { t: 'Factures à encaisser', rows: [R('f090', 'F-090 · pièces train AR', 'Marin B.', '312 €', 'Échéance 15 déc.', 'info', 'Aucune', 1), R('f079', 'F-079 · moteur, situation 1', 'Hélène D.', '1 240 €', 'En retard de 9 j', 'bad', '5 déc. · auto J+7', 1), R('f083', 'F-083 · rectification', 'Julien R.', '1 288 €', 'Échéance 10 déc.', 'warn', 'Aucune', 1)] }
@@ -157,7 +162,7 @@ const habs = [['Samir T.', 'Attestation fluides frigorigènes (clim)', 'janv. 20
 const prod = [['Karim B.', 88, 104, 128], ['Léa M.', 91, 112, 141], ['Samir T.', 85, 73, 96], ['Hugo P.', 62, 90, 49]].map(p => ({ n: p[0], a: p[1], b: p[2], bw: Math.min(100, p[2] * 100 / 120), h: p[3], col: p[2] < 85 ? '#9B2C2C' : '#1E5B44' }));
 const EQ = [['e1', 'Pont 1 · deux colonnes', 'Vérification générale périodique', '12 juin', '12 déc.', 'soon'], ['e2', 'Pont 2 · deux colonnes', 'Vérification générale périodique', '12 juin', '12 déc.', 'soon'], ['e3', 'Pont 3 · quatre colonnes', 'Vérification générale périodique', '3 sept.', '3 mars', 'ok'], ['e4', 'Cabine de peinture', 'Filtres de toit et de sol', '2 nov.', 'en retard (1er déc.)', 'late'], ['e5', 'Compresseur 500 L', 'Contrôle du réservoir', 'janv. 2026', 'janv. 2027', 'ok'], ['e6', 'Extincteurs (6)', 'Vérification annuelle', 'févr. 2026', 'févr. 2027', 'ok'], ['e7', 'Station de climatisation', 'Étalonnage et contrôle d’étanchéité', 'mai 2026', 'mai 2027', 'ok']];
 const equip = EQ.map(e => { const d = !!s.eqDone[e[0]], k = d ? 'ok' : (e[5] === 'late' ? 'bad' : e[5] === 'soon' ? 'warn' : 'ok');
-return { n: e[1], c: e[2], l: d ? 'aujourd’hui' : e[3], x: d ? 'dans 6 mois' : e[4], st: d ? 'Fait' : (e[5] === 'late' ? 'En retard' : e[5] === 'soon' ? 'Dans 5 jours' : 'À jour'), bg: pal[k][0], fg: pal[k][1], todo: !d && e[5] !== 'ok', done: () => this.setState({ eqDone: Object.assign({}, s.eqDone, { [e[0]]: true }) }) }; });
+return { n: e[1], c: e[2], l: d ? 'aujourd’hui' : e[3], x: d ? 'dans 6 mois' : e[4], st: d ? 'Fait' : (e[5] === 'late' ? 'En retard' : e[5] === 'soon' ? 'Dans 5 jours' : 'À jour'), bg: pal[k][0], fg: pal[k][1], todo: !d && e[5] !== 'ok', done: () => noter('controles', e[0]) }; });
 const wastes = [['Huiles usagées', 72, 'Cuve 600 L · enlèvement demandé le 14 déc.'], ['Solvants et diluants', 45, 'Fût 200 L · collecte trimestrielle'], ['Filtres et chiffons souillés', 30, 'Conteneur dédié'], ['Liquide de frein et refroidissement', 55, 'Bidons 60 L'], ['Pneus usagés', 85, '17 pneus · reprise par le fournisseur']].map(w => ({ n: w[0], p: w[1], s: w[2], c: w[1] >= 80 ? '#9B2C2C' : w[1] >= 60 ? '#C9A45C' : '#1E5B44' }));
 const safety = [['Document unique d’évaluation des risques mis à jour', 'sept. 2026', '#1E5B44'], ['Vérification des installations électriques', 'mars 2026', '#1E5B44'], ['Fiches de données de sécurité des produits : 3 à ajouter', 'à faire', '#9B2C2C'], ['Exercice d’évacuation incendie', 'oct. 2026', '#1E5B44'], ['Contrôle des EPI : masques cabine et gants', 'janv. 2027', '#C9A45C']].map(r => ({ t: r[0], d: r[1], c: r[2] }));
 const G = [['G1', 'Méhari', 'Patrick L.', 'avr. 2025', '140 € / mois', 'Batterie maintenue, bâche', '1er janv.'], ['G2', 'Alpine A310', 'Bernard F.', 'oct. 2024', '160 € / mois', 'Batterie, démarrage mensuel', '1er janv.'], ['G3', 'DS 21', 'Marc V.', 'nov. 2025', '160 € / mois', 'Batterie, pression pneus', '1er janv.'], ['G4', 'Coccinelle 1303', 'Aline G.', 'juin 2026', '140 € / mois', 'Bâche', '1er janv.'], ['G5', 'R5 Alpine', 'Thomas K.', 'sept. 2026', '140 € / mois', 'Batterie maintenue', '1er janv.'], ['G6', 'Mini 1000', 'Julie P.', 'nov. 2026', '140 € / mois', 'Bâche', '1er janv.'], ['G7', 'Porsche 912', 'Henri D.', 'janv. 2026', '180 € / mois', 'Batterie, démarrage, lavage', '1er janv.'], ['G8', 'Fiat 500 F', 'Lucie R.', 'déc. 2026', '100 € / mois', 'Aucun', '1er janv.']];

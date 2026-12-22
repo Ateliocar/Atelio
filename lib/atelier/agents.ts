@@ -5,10 +5,11 @@
  * données d'exemple : aucun modèle d'IA n'est appelé. Pour brancher une vraie IA, remplacer
  * `demander` par un appel serveur qui garde la même forme de réponse (étapes entre salles).
  */
-import { aCommander, EQUIPE, estPoste, GARDIENNAGE, JOURS_LONGS, LIEUX, occupation, POSTES, situation, VOITURES, voiture, type Semaine } from "./donnees";
+import { EQUIPE, estPoste, GARDIENNAGE, JOURS_LONGS, LIEUX, occupation, POSTES, situation, VOITURES, voiture, type Semaine } from "./donnees";
 import { salle, SALLES, type SalleId } from "./salles";
+import { CONTROLES, FACTURES, quandLivre, RAPPELS, stock, type Suivi } from "./suivi";
 
-export type Contexte = { semaine: Semaine; jour: number };
+export type Contexte = { semaine: Semaine; jour: number; suivi: Suivi };
 export type Replique = { de: SalleId; texte: string };
 /** Un échange : qui se déplace, vers quelle salle, et ce qui s'y dit. */
 export type Echange = { de: SalleId; vers: SalleId; repliques: Replique[] };
@@ -83,28 +84,40 @@ const etatVoiture = ({ semaine, jour }: Contexte, v?: string) => {
   return `La ${d.nom} est ${ou}.${qui}` + (o ? ` ${o[0]} : ${heures(o[2])} pointées sur ${heures(o[1])} prévues, ${o[3]}.` : " Pas encore d’ordre de réparation, le devis est en brouillon.");
 };
 
+const stockDit = ({ suivi, jour }: Contexte) => {
+  const l = stock(suivi, jour);
+  const bas = l.filter((a) => a.etat === "bas"), route = l.filter((a) => a.etat === "commande");
+  const p = [bas.length ? `À commander : ${et(bas.map((a) => a.nom))}.` : "Rien à commander, tous les articles bas sont traités."];
+  if (route.length) p.push(`En route : ${et(route.map((a) => `${a.nom} (${quandLivre(a.livraison!)})`))}.`);
+  return p.join(" ");
+};
+const facturesDites = ({ suivi }: Contexte) => {
+  const f = FACTURES[0];
+  return `${f.client} doit ${f.montant} (${f.ref}), en retard de 9 jours${suivi.relances[f.id] ? ", déjà relancée" : ""}. À venir : ${et(FACTURES.slice(1).map((x) => `${x.client}, ${x.montant} (${x.etat.charAt(0).toLowerCase() + x.etat.slice(1)})`))}.`;
+};
+
 const REGLES: Regle[] = [
   { salle: "planning", mots: /conflit|double|chevauch/, rep: conflits },
   { salle: "planning", mots: /libre|dispo|creneau|place/, rep: libres },
   { salle: "planning", mots: /qui (travaille|est la|bosse)|present|planning|technicien/, rep: quiTravaille },
   { salle: "equipe", mots: /absent|cfa/, rep: absents },
-  { salle: "equipe", mots: /conge|vacance/, rep: () => "Une demande est à valider : Léa M. souhaite les 21 et 22 décembre." },
+  { salle: "equipe", mots: /conge|vacance/, rep: ({ suivi }) => suivi.conge === "attente" ? "Une demande est à valider : Léa M. souhaite les 21 et 22 décembre." : `Plus rien à valider : le congé de Léa M. des 21 et 22 décembre est ${suivi.conge === "accepte" ? "accepté" : "refusé"}.` },
   { salle: "equipe", mots: /habilitation|attestation|expire|formation/, rep: () => "L’attestation clim de Samir T. expire le 14 janvier. Hugo P. a sa formation électrique le 12 janvier, et le recyclage d’Antoine R. est à prévoir pour février." },
   { salle: "equipe", mots: /paie|salaire|prime|acces|code/, rep: () => "Les codes d’accès et les variables de paie se gèrent dans les rubriques ci-dessous. Je peux vous dire qui est absent et quelle habilitation expire." },
-  { salle: "conformite", mots: /verif|controle|revision du pont|en retard.*equip|ponts? .*(verifi|control)|filtre|extincteur|compresseur/, rep: () => "En retard : les filtres de la cabine de peinture (1er décembre). Avant le 12 décembre : la vérification des ponts 1 et 2. Le reste est à jour." },
+  { salle: "conformite", mots: /verif|controle|revision du pont|en retard.*equip|ponts? .*(verifi|control)|filtre|extincteur|compresseur/, rep: ({ suivi }) => { const l = CONTROLES.filter((c) => !suivi.controles[c.id]); return l.length ? `À faire : ${et(l.map((c) => `${c.nom} (${c.quoi.toLowerCase()}, ${c.quand.charAt(0).toLowerCase() + c.quand.slice(1)})`))}. Le reste est à jour.` : "Tous les contrôles sont à jour."; } },
   { salle: "conformite", mots: /gardien|stock(e|ees) dehors|parking/, rep: () => `${GARDIENNAGE.length} voitures sont en gardiennage sur 12 places : ${et(GARDIENNAGE.map((g) => g.nom))}.` },
   { salle: "conformite", mots: /dechet|huile usag|pneu|solvant|securite|duerp|rgpd/, rep: () => "Les pneus usagés sont à 85 % de la place, à faire reprendre. L’enlèvement des huiles est demandé pour le 14 décembre. Il manque 3 fiches de données de sécurité." },
   { salle: "pieces", mots: /attend.*piece|quelle voiture.*piece/, rep: () => "Deux voitures : la Golf GTI I (pièces moteur, OR-119) et la 205 GTI (culasse pas encore revenue de rectification)." },
-  { salle: "pieces", mots: /command|stock|seuil|manque|rupture|reapprov/, rep: () => `${aCommander().length} articles sont sous leur seuil : ${et(aCommander().map((a) => a[0]))}. La commande se lance dans Stock et commandes.` },
+  { salle: "pieces", mots: /command|stock|seuil|manque|rupture|reapprov/, rep: stockDit },
   { salle: "pieces", mots: /piece|culasse|sous ?-?traitant|chrome|sell(erie|ier)|fournisseur|livraison de/, rep: (_, v) => (v ? PIECES[v] : "Dehors en ce moment : la culasse de la 205 GTI (en retard), les chromes de la 2CV (11 décembre) et les sièges de la Super 5 (17 décembre).") },
   { salle: "facturation", mots: /marge|rentab/, rep: (_, v) => (v && MARGES[v] ? `La ${voiture(v)!.nom} est à ${MARGES[v]} % de marge.` + (v === "205" ? " C’est la plus basse : 11 h pointées pour 8 h prévues." : "") : "De la meilleure à la plus basse : 2CV 46 %, Golf 42 %, Super 5 40 %, 4L 36 %, 205 GTI 23 %.") },
   { salle: "facturation", mots: /devis|signature|signer/, rep: () => "Trois devis attendent une réponse : D-118 de Marin B. (577 €, 2 jours), D-115 de Claire M. (1 380 €, 14 jours) et D-110 de Patrick L. (3 900 €, 21 jours)." },
-  { salle: "facturation", mots: /pay|impaye|facture|retard|encaiss|relance|argent|tresor|doit/, rep: () => "Une facture est en retard : F-079 d’Hélène D., 1 240 €, depuis 9 jours. À venir : F-083 de Julien R. (1 288 €, 10 décembre) et F-090 de Marin B. (312 €, 15 décembre)." },
-  { salle: "clients", mots: /rappel|appeler|mecontent|contact/, rep: () => "Bernard F. d’abord : il a noté 5 sur 10. Ensuite Hélène D., pour sa facture et les pièces de sa Golf." },
+  { salle: "facturation", mots: /pay|impaye|facture|retard|encaiss|relance|argent|tresor|doit/, rep: facturesDites },
+  { salle: "clients", mots: /rappel|appeler|mecontent|contact/, rep: ({ suivi }) => { const l = RAPPELS.filter((x) => !suivi.rappels[x.id]); return l.length ? `${et(l.map((x) => `${x.nom} (${x.pourquoi.charAt(0).toLowerCase() + x.pourquoi.slice(1)})`))}.` : "Personne, les rappels du jour sont faits."; } },
   { salle: "clients", mots: /avis|satisf|content|nps|note/, rep: () => "Oui, dans l’ensemble : NPS de +61 et 93 % de clients satisfaits sur 22 réponses ce mois-ci. Un seul avis demande une action, celui de Bernard F." },
   { salle: "clients", mots: /rendez|rdv|arrive|reception|depos/, rep: ({ semaine }, v) => { const d = v ? voiture(v)! : voiture("gtturbo")!; if (!d.arrivee) return `La ${d.nom} est déjà à l’atelier.`; const a = semaine.antoine[d.arrivee]; return `La ${d.nom} de ${d.client} arrive ${JOURS_LONGS[d.arrivee]}. ` + (a.lieu === "accueil" ? "Antoine R. est à l’accueil ce jour-là." : "Attention, Antoine R. n’est pas prévu à l’accueil ce jour-là."); } },
   { salle: "direction", mots: /occupation|taux/, rep: ({ semaine }) => `Les ponts et la cabine sont occupés à ${occupation(semaine).taux} % cette semaine, pour un objectif de 85 %.` },
-  { salle: "direction", mots: /urgent|important|priorit|traiter/, rep: () => "Dans l’ordre : la 205 GTI dépasse de 3 h, sa culasse est en retard chez le sous-traitant, et la facture F-079 est impayée depuis 9 jours." },
+  { salle: "direction", mots: /urgent|important|priorit|traiter/, rep: ({ suivi, jour }) => { const l = ["la 205 GTI dépasse de 3 h et sa culasse est en retard"]; if (!suivi.relances.f079) l.push("la facture F-079 est impayée depuis 9 jours"); if (!suivi.controles.e4) l.push("les filtres de la cabine sont en retard"); const n = stock(suivi, jour).filter((a) => a.etat === "bas").length; if (n) l.push(`${n} article${n > 1 ? "s sont" : " est"} à commander`); return `Dans l’ordre : ${et(l)}.`; } },
   { salle: "direction", mots: /resum|journee|bilan|chiffre|\bca\b|bonjour|salut/, rep: (c) => `${quiTravaille(c)} Chiffre d’affaires du mois : 38 420 €, soit 12 % de plus qu’en novembre.` },
   { salle: "atelier", mots: /depass|trop long|heures/, rep: () => "La 205 GTI (OR-121) : 11 h pointées pour 8 h prévues. Les autres ordres sont dans les temps." },
   { salle: "atelier", mots: /ou en est|avance|etat|voiture|travaux|pont/, rep: etatVoiture },
@@ -141,8 +154,8 @@ export function visitesDuJour(c: Contexte): Echange[] {
   const arrive = VOITURES.find((v) => v.arrivee && v.arrivee >= jour);
   if (arrive) dit("clients", "planning", `${arrive.client} dépose sa ${arrive.nom} ${arrive.arrivee === jour ? "aujourd’hui" : JOURS_LONGS[arrive.arrivee]}. Qui la reçoit ?`, semaine.antoine[arrive.arrivee].lieu === "accueil" ? "Antoine R. est à l’accueil ce jour-là." : "Personne n’est prévu à l’accueil. Il faut ajuster le planning.");
   const pontsLibres = occupation(semaine).libres.filter((x) => (x.poste === "pont1" || x.poste === "pont2") && x.jours.length);
-  dit("conformite", "planning", "Les ponts 1 et 2 sont à vérifier avant le 12 décembre. Quand est-ce possible ?", pontsLibres.length ? `${et(pontsLibres.map((x) => `${LIEUX[x.poste]} : ${et(x.jours.map((j) => JOURS_LONGS[j]))}`))}.` : "Aucun créneau cette semaine, ils sont pris tous les jours.");
-  dit("facturation", "clients", "La facture F-079 d’Hélène D. a 9 jours de retard.", "Elle attend aussi des nouvelles de sa Golf. Mieux vaut l’appeler pour les deux.");
+  if (!c.suivi.controles.e1 || !c.suivi.controles.e2) dit("conformite", "planning", "Les ponts 1 et 2 sont à vérifier avant le 12 décembre. Quand est-ce possible ?", pontsLibres.length ? `${et(pontsLibres.map((x) => `${LIEUX[x.poste]} : ${et(x.jours.map((j) => JOURS_LONGS[j]))}`))}.` : "Aucun créneau cette semaine, ils sont pris tous les jours.");
+  if (!c.suivi.relances.f079) dit("facturation", "clients", "La facture F-079 d’Hélène D. a 9 jours de retard.", "Elle attend aussi des nouvelles de sa Golf. Mieux vaut l’appeler pour les deux.");
   const abs = s.techniciens.filter((t) => t.aff.lieu === "absent");
   dit("equipe", "direction", abs.length ? `Absent${abs.length > 1 ? "s" : ""} ce jour : ${et(abs.map((t) => t.tech.nom))}.` : "Toute l’équipe est là.", `Bien. L’occupation des postes est de ${occupation(semaine).taux} % sur la semaine.`);
   return l;
