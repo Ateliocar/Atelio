@@ -4,7 +4,9 @@
 // On peut maintenant le modifier à la main : c'est du React normal.
 import { Fragment } from "react";
 import { DCLogic, sx, list } from "@/lib/dc";
-import { css } from "./styles";
+import { Mots, Pastille } from "@/components/anime";
+
+import PlanVitrine from "@/components/PlanVitrine";
 
 class Component extends DCLogic {
 constructor(p) { super(p); this.state = { period: 'm', cookies: true, muted: true }; this.setVid = (el) => {
@@ -22,7 +24,7 @@ else if (v.paused) back(); else this.setState({ muted: false });
 }
 componentWillUnmount() { if (this.io) this.io.disconnect(); }
 renderVals() {
-const pill = (on) => 'min-height: 44px; padding: 0 22px; border-radius: 26px; border: 0; font-size: 15px; font-weight: 600; background: ' + (on ? '#FFFFFF' : 'transparent') + '; color: ' + (on ? '#143F2F' : '#5E5A52') + '; box-shadow: ' + (on ? '0 2px 10px rgba(24,36,30,.12)' : 'none');
+const pill = (on) => 'min-height: 44px; padding: 0 22px; border-radius: 26px; border: 0; font-size: 15px; font-weight: 600; background: ' + (on ? 'var(--carte)' : 'transparent') + '; color: ' + (on ? 'var(--vert)' : 'var(--texte-3)') + '; box-shadow: ' + (on ? '0 2px 10px rgba(0,0,0,.12)' : 'none');
 const periods = [{ id: 'm', label: 'Mensuel' }, { id: 'a', label: 'Annuel' }].map(p => ({ ...p, on: this.state.period === p.id, style: pill(this.state.period === p.id), pick: () => this.setState({ period: p.id }) }));
 return { vidRef: this.setVid, muted: this.state.muted,
 hoverVid: () => this.trySound(),
@@ -37,19 +39,18 @@ export default class Ecran extends Component {
     const v: any = this.renderVals() || {};
     return (
       <>
-      <style dangerouslySetInnerHTML={{ __html: css }} />
-      <div className="pg" onPointerDown={v.anyClick} style={{ "fontFamily": "Inter, system-ui, sans-serif", "color": "#18241E", "background": "#FAF8F4", "minHeight": "100vh" }}>
+      <div className="pg" onPointerDown={v.anyClick} style={{ "fontFamily": "Inter, system-ui, sans-serif", "color": "var(--texte)", "background": "var(--creux)", "minHeight": "100vh" }}>
         {" "}
-        <header style={{ "background": "rgba(250,248,244,.88)" }}>
+        <header style={{ "background": "var(--verre)" }}>
           {" "}
           <div style={{ "maxWidth": "1240px", "margin": "0 auto", "padding": "14px 32px", "display": "flex", "flexWrap": "wrap", "alignItems": "center", "justifyContent": "space-between", "gap": "16px" }}>
             {" "}
-            <a href="/" style={{ "display": "flex", "alignItems": "center", "gap": "12px", "color": "#18241E", "textDecoration": "none" }}>
+            <a href="/" style={{ "display": "flex", "alignItems": "center", "gap": "12px", "color": "var(--texte)", "textDecoration": "none" }}>
               <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Atelio" style={{ "flex": "none", "display": "block" }}>
-                <circle cx="20" cy="20" r="18" fill="none" stroke="#C9A45C" strokeWidth="2"></circle>
-                <path d="M12.5 29 L20 11.5 L27.5 29" fill="none" stroke="#C9A45C" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"></path>
-                <path d="M15.6 23.4 Q20 20.6 24.4 23.4" fill="none" stroke="#1E5B44" strokeWidth="2" strokeLinecap="round"></path>
-                <circle cx="20" cy="22" r="1.4" fill="#1E5B44"></circle>
+                <circle cx="20" cy="20" r="18" fill="none" stroke="var(--laiton)" strokeWidth="2"></circle>
+                <path d="M12.5 29 L20 11.5 L27.5 29" fill="none" stroke="var(--laiton)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"></path>
+                <path d="M15.6 23.4 Q20 20.6 24.4 23.4" fill="none" stroke="var(--vert)" strokeWidth="2" strokeLinecap="round"></path>
+                <circle cx="20" cy="22" r="1.4" fill="var(--vert)"></circle>
               </svg>
               <span style={{ "fontFamily": "Archivo", "fontStretch": "112%", "fontWeight": "700", "fontSize": "19px", "letterSpacing": ".04em", "textTransform": "uppercase" }}>
                 {"Atelio"}
@@ -58,19 +59,19 @@ export default class Ecran extends Component {
             {" "}
             <nav aria-label="Principale" style={{ "display": "flex", "flexWrap": "wrap", "gap": "26px", "alignItems": "center", "fontSize": "15px" }}>
               {" "}
-              <a href="/" style={{ "color": "#3D3A35", "textDecoration": "none" }}>
+              <a href="/" style={{ "color": "var(--texte-2)", "textDecoration": "none" }}>
                 {"Présentation"}
               </a>
-              <a href="#produit" style={{ "color": "#3D3A35", "textDecoration": "none" }}>
+              <a href="#produit" style={{ "color": "var(--texte-2)", "textDecoration": "none" }}>
                 {"Produit"}
               </a>
-              <a href="#efacture" style={{ "color": "#3D3A35", "textDecoration": "none" }}>
+              <a href="#efacture" style={{ "color": "var(--texte-2)", "textDecoration": "none" }}>
                 {"Facture électronique"}
               </a>
-              <a href="#ateliers" style={{ "color": "#3D3A35", "textDecoration": "none" }}>
+              <a href="#ateliers" style={{ "color": "var(--texte-2)", "textDecoration": "none" }}>
                 {"Multi-ateliers"}
               </a>
-              <a href="#prix" style={{ "color": "#3D3A35", "textDecoration": "none" }}>
+              <a href="#prix" style={{ "color": "var(--texte-2)", "textDecoration": "none" }}>
                 {"Tarifs"}
               </a>
               {" "}
@@ -78,15 +79,15 @@ export default class Ecran extends Component {
             {" "}
             <div style={{ "display": "flex", "flexWrap": "wrap", "gap": "10px", "alignItems": "center", "fontSize": "15px" }}>
               {" "}
-              <a href="/suivi" style={{ "color": "#3D3A35", "textDecoration": "none", "padding": "0 6px" }}>
+              <a href="/suivi" style={{ "color": "var(--texte-2)", "textDecoration": "none", "padding": "0 6px" }}>
                 {"Espace client"}
               </a>
               {" "}
-              <a href="/connexion" style={{ "color": "#18241E", "textDecoration": "none", "padding": "10px 16px", "border": "1px solid #DDD7CC", "borderRadius": "12px", "fontWeight": "600" }}>
+              <a href="/connexion" style={{ "color": "var(--texte)", "textDecoration": "none", "padding": "10px 16px", "border": "1px solid var(--trait-fort)", "borderRadius": "12px", "fontWeight": "600" }}>
                 {"Connexion"}
               </a>
               {" "}
-              <a className="on-dark" href="/inscription" style={{ "color": "#F5F0E4", "background": "#0F3B2C", "textDecoration": "none", "padding": "11px 18px", "borderRadius": "12px", "fontWeight": "600" }}>
+              <a className="on-dark" href="/inscription" style={{ "color": "var(--sur-plein)", "background": "var(--plein)", "textDecoration": "none", "padding": "11px 18px", "borderRadius": "12px", "fontWeight": "600" }}>
                 {"Essai gratuit"}
               </a>
               {" "}
@@ -100,48 +101,48 @@ export default class Ecran extends Component {
           {" "}
           <div style={{ "flex": "1 1 520px", "minWidth": "0" }}>
             {" "}
-            <span style={{ "display": "inline-flex", "alignItems": "center", "gap": "8px", "background": "#FFFFFF", "border": "1px solid #ECE7DE", "borderRadius": "30px", "padding": "6px 14px 6px 6px", "fontSize": "13px", "color": "#3D3A35" }}>
-              <span style={{ "background": "#C9A45C", "color": "#0F3B2C", "borderRadius": "20px", "padding": "3px 9px", "fontWeight": "700", "fontSize": "12px" }}>
+            <span style={{ "display": "inline-flex", "alignItems": "center", "gap": "8px", "background": "var(--carte)", "border": "1px solid var(--trait)", "borderRadius": "30px", "padding": "6px 14px 6px 6px", "fontSize": "13px", "color": "var(--texte-2)" }}>
+              <span style={{ "background": "var(--laiton)", "color": "var(--sur-plein)", "borderRadius": "20px", "padding": "3px 9px", "fontWeight": "700", "fontSize": "12px" }}>
                 {"Nouveau"}
               </span>
               {"Prêt pour la facture électronique 2026-2027"}
             </span>
             {" "}
             <h1 style={{ "margin": "20px 0 0", "fontFamily": "Archivo", "fontWeight": "800", "fontSize": "60px", "lineHeight": "1.02", "letterSpacing": "-.02em" }}>
-              {"Tout votre atelier, enfin au même endroit."}
+              <Mots>{"Tout votre atelier, enfin au même endroit."}</Mots>
             </h1>
             {" "}
-            <p style={{ "margin": "18px 0 0", "fontSize": "19px", "lineHeight": "1.6", "color": "#3D3A35", "maxWidth": "560px" }}>
+            <p style={{ "margin": "18px 0 0", "fontSize": "19px", "lineHeight": "1.6", "color": "var(--texte-2)", "maxWidth": "560px" }}>
               {"Planning, ordres de réparation, devis signés en ligne, factures conformes, stock et fournisseurs. Vos clients suivent leur voiture, vous gagnez des heures chaque semaine."}
             </p>
             {" "}
             <div style={{ "display": "flex", "flexWrap": "wrap", "gap": "12px", "marginTop": "28px" }}>
-              <a href="/inscription" style={{ "display": "inline-flex", "alignItems": "center", "justifyContent": "center", "gap": "8px", "minHeight": "52px", "padding": "0 26px", "borderRadius": "14px", "background": "#0F3B2C", "color": "#F5F0E4", "textDecoration": "none", "fontWeight": "600", "fontSize": "16px" }}>
+              <a href="/inscription" style={{ "display": "inline-flex", "alignItems": "center", "justifyContent": "center", "gap": "8px", "minHeight": "52px", "padding": "0 26px", "borderRadius": "14px", "background": "var(--plein)", "color": "var(--sur-plein)", "textDecoration": "none", "fontWeight": "600", "fontSize": "16px" }}>
                 {"Démarrer gratuitement "}
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M5 12h14M13 6l6 6-6 6"></path>
                 </svg>
               </a>
-              <a href="#video" style={{ "display": "inline-flex", "alignItems": "center", "justifyContent": "center", "minHeight": "52px", "padding": "0 22px", "borderRadius": "14px", "border": "1.5px solid #CFC8BB", "background": "#FFFFFF", "color": "#18241E", "textDecoration": "none", "fontWeight": "600", "fontSize": "16px" }}>
+              <a href="#video" style={{ "display": "inline-flex", "alignItems": "center", "justifyContent": "center", "minHeight": "52px", "padding": "0 22px", "borderRadius": "14px", "border": "1.5px solid var(--trait-fort)", "background": "var(--carte)", "color": "var(--texte)", "textDecoration": "none", "fontWeight": "600", "fontSize": "16px" }}>
                 {"Voir la vidéo (1 min)"}
               </a>
             </div>
             {" "}
-            <div style={{ "display": "flex", "flexWrap": "wrap", "gap": "10px 22px", "marginTop": "18px", "fontSize": "14px", "color": "#3D3A35" }}>
+            <div style={{ "display": "flex", "flexWrap": "wrap", "gap": "10px 22px", "marginTop": "18px", "fontSize": "14px", "color": "var(--texte-2)" }}>
               <span style={{ "display": "inline-flex", "alignItems": "center", "gap": "8px" }}>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E5B44" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--vert)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M5 12l5 5 9-10"></path>
                 </svg>
                 {"30 jours d’essai offerts"}
               </span>
               <span style={{ "display": "inline-flex", "alignItems": "center", "gap": "8px" }}>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E5B44" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--vert)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M5 12l5 5 9-10"></path>
                 </svg>
                 {"Sans engagement"}
               </span>
               <span style={{ "display": "inline-flex", "alignItems": "center", "gap": "8px" }}>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E5B44" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--vert)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M5 12l5 5 9-10"></path>
                 </svg>
                 {"Support humain en France"}
@@ -150,63 +151,12 @@ export default class Ecran extends Component {
             {" "}
           </div>
           {" "}
-          <div style={{ "flex": "1 1 460px", "minWidth": "0", "position": "relative", "height": "470px" }}>
+          <div style={{ "flex": "1.25 1 460px", "minWidth": "0", "position": "relative", "height": "520px" }}>
             {" "}
-            <div style={{ "position": "absolute", "inset": "30px 30px 30px 50px", "background": "linear-gradient(160deg,#DCEBE2,#F1E6CC)", "borderRadius": "32px" }}></div>
+            <PlanVitrine className="scene-heros" />
             {" "}
-            <div style={{ "position": "absolute", "left": "80px", "right": "60px", "top": "70px", "background": "#FFFFFF", "border": "1px solid #ECE7DE", "borderRadius": "20px", "boxShadow": "0 1px 2px rgba(24,36,30,.03), 0 18px 40px -22px rgba(24,36,30,.18)", "padding": "18px" }}>
-              <div style={{ "display": "flex", "justifyContent": "space-between", "marginBottom": "12px", "fontSize": "13px" }}>
-                <strong>
-                  {"Atelier · cette semaine"}
-                </strong>
-                <span style={{ "color": "#5E5A52" }}>
-                  {"7 voitures"}
-                </span>
-              </div>
-              <div style={{ "display": "flex", "gap": "8px" }}>
-                <div style={{ "flex": "1 1 0", "minWidth": "0", "background": "#F6F3EE", "borderRadius": "12px", "padding": "8px", "display": "flex", "flexDirection": "column", "gap": "6px" }}>
-                  <span style={{ "fontSize": "11px", "fontWeight": "600", "color": "#5E5A52" }}>
-                    {"À faire"}
-                  </span>
-                  <span style={{ "background": "#FFFFFF", "borderRadius": "8px", "padding": "7px 8px", "fontSize": "11px", "boxShadow": "0 1px 3px rgba(0,0,0,.06)" }}>
-                    {"Golf GTI I · moteur"}
-                  </span>
-                  <span style={{ "background": "#FFFFFF", "borderRadius": "8px", "padding": "7px 8px", "fontSize": "11px", "boxShadow": "0 1px 3px rgba(0,0,0,.06)" }}>
-                    {"R5 Alpine · diagnostic"}
-                  </span>
-                </div>
-                <div style={{ "flex": "1 1 0", "minWidth": "0", "background": "#F6F3EE", "borderRadius": "12px", "padding": "8px", "display": "flex", "flexDirection": "column", "gap": "6px" }}>
-                  <span style={{ "fontSize": "11px", "fontWeight": "600", "color": "#5E5A52" }}>
-                    {"En cours"}
-                  </span>
-                  <span style={{ "background": "#FFFFFF", "borderRadius": "8px", "padding": "7px 8px", "fontSize": "11px", "boxShadow": "0 1px 3px rgba(0,0,0,.06)" }}>
-                    {"Super 5 · bas de caisse"}
-                  </span>
-                  <span style={{ "background": "#FFFFFF", "borderRadius": "8px", "padding": "7px 8px", "fontSize": "11px", "boxShadow": "0 1px 3px rgba(0,0,0,.06)" }}>
-                    {"2CV · peinture"}
-                  </span>
-                </div>
-                <div style={{ "flex": "1 1 0", "minWidth": "0", "background": "#F6F3EE", "borderRadius": "12px", "padding": "8px", "display": "flex", "flexDirection": "column", "gap": "6px" }}>
-                  <span style={{ "fontSize": "11px", "fontWeight": "600", "color": "#5E5A52" }}>
-                    {"Attente pièce"}
-                  </span>
-                  <span style={{ "background": "#FFFFFF", "borderRadius": "8px", "padding": "7px 8px", "fontSize": "11px", "boxShadow": "0 1px 3px rgba(0,0,0,.06)" }}>
-                    {"205 GTI · culasse"}
-                  </span>
-                </div>
-                <div style={{ "flex": "1 1 0", "minWidth": "0", "background": "#F6F3EE", "borderRadius": "12px", "padding": "8px", "display": "flex", "flexDirection": "column", "gap": "6px" }}>
-                  <span style={{ "fontSize": "11px", "fontWeight": "600", "color": "#5E5A52" }}>
-                    {"Prête"}
-                  </span>
-                  <span style={{ "background": "#FFFFFF", "borderRadius": "8px", "padding": "7px 8px", "fontSize": "11px", "boxShadow": "0 1px 3px rgba(0,0,0,.06)" }}>
-                    {"4L GTL · livraison 16 h"}
-                  </span>
-                </div>
-              </div>
-            </div>
-            {" "}
-            <div className="notif" style={{ "position": "absolute", "left": "0", "top": "14px", "display": "flex", "alignItems": "center", "gap": "12px", "background": "#FFFFFF", "border": "1px solid #ECE7DE", "borderRadius": "16px", "padding": "12px 16px", "boxShadow": "0 20px 40px -18px rgba(15,59,44,.28)", "minWidth": "230px" }}>
-              <span style={{ "width": "38px", "height": "38px", "borderRadius": "12px", "background": "#E6F0EA", "color": "#0F3B2C", "display": "flex", "alignItems": "center", "justifyContent": "center", "flex": "none" }}>
+            <div className="notif" style={{ "position": "absolute", "left": "0", "top": "14px", "display": "flex", "alignItems": "center", "gap": "12px", "background": "var(--carte)", "border": "1px solid var(--trait)", "borderRadius": "16px", "padding": "12px 16px", "boxShadow": "0 20px 40px -18px rgba(0,0,0,.28)", "minWidth": "230px" }}>
+              <span style={{ "width": "38px", "height": "38px", "borderRadius": "12px", "background": "var(--vert-doux)", "color": "var(--texte)", "display": "flex", "alignItems": "center", "justifyContent": "center", "flex": "none" }}>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M17 6.5a6 6 0 1 0 0 11"></path>
                   <path d="M4 10h9M4 14h9"></path>
@@ -216,14 +166,14 @@ export default class Ecran extends Component {
                 <strong style={{ "display": "block", "fontSize": "14px", "fontWeight": "600" }}>
                   {"Facture payée"}
                 </strong>
-                <span style={{ "fontSize": "12px", "color": "#5E5A52" }}>
+                <span style={{ "fontSize": "12px", "color": "var(--texte-3)" }}>
                   {"Patrick L. · 2 500 € par carte"}
                 </span>
               </span>
             </div>
             {" "}
-            <div className="notif" style={{ "position": "absolute", "right": "0", "top": "200px", "display": "flex", "alignItems": "center", "gap": "12px", "background": "#FFFFFF", "border": "1px solid #ECE7DE", "borderRadius": "16px", "padding": "12px 16px", "boxShadow": "0 20px 40px -18px rgba(15,59,44,.28)", "minWidth": "230px" }}>
-              <span style={{ "width": "38px", "height": "38px", "borderRadius": "12px", "background": "#F1EBDB", "color": "#0F3B2C", "display": "flex", "alignItems": "center", "justifyContent": "center", "flex": "none" }}>
+            <div className="notif" style={{ "position": "absolute", "right": "0", "top": "60px", "display": "flex", "alignItems": "center", "gap": "12px", "background": "var(--carte)", "border": "1px solid var(--trait)", "borderRadius": "16px", "padding": "12px 16px", "boxShadow": "0 20px 40px -18px rgba(0,0,0,.28)", "minWidth": "230px" }}>
+              <span style={{ "width": "38px", "height": "38px", "borderRadius": "12px", "background": "var(--creux)", "color": "var(--texte)", "display": "flex", "alignItems": "center", "justifyContent": "center", "flex": "none" }}>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M5 16l1.5-5h11L19 16"></path>
                   <rect x="3" y="16" width="18" height="4" rx="1"></rect>
@@ -235,14 +185,14 @@ export default class Ecran extends Component {
                 <strong style={{ "display": "block", "fontSize": "14px", "fontWeight": "600" }}>
                   {"Voiture prête"}
                 </strong>
-                <span style={{ "fontSize": "12px", "color": "#5E5A52" }}>
+                <span style={{ "fontSize": "12px", "color": "var(--texte-3)" }}>
                   {"4L GTL · SMS envoyé au client"}
                 </span>
               </span>
             </div>
             {" "}
-            <div className="notif" style={{ "position": "absolute", "left": "20px", "bottom": "60px", "display": "flex", "alignItems": "center", "gap": "12px", "background": "#FFFFFF", "border": "1px solid #ECE7DE", "borderRadius": "16px", "padding": "12px 16px", "boxShadow": "0 20px 40px -18px rgba(15,59,44,.28)", "minWidth": "230px" }}>
-              <span style={{ "width": "38px", "height": "38px", "borderRadius": "12px", "background": "#E6F0EA", "color": "#0F3B2C", "display": "flex", "alignItems": "center", "justifyContent": "center", "flex": "none" }}>
+            <div className="notif" style={{ "position": "absolute", "left": "20px", "bottom": "60px", "display": "flex", "alignItems": "center", "gap": "12px", "background": "var(--carte)", "border": "1px solid var(--trait)", "borderRadius": "16px", "padding": "12px 16px", "boxShadow": "0 20px 40px -18px rgba(0,0,0,.28)", "minWidth": "230px" }}>
+              <span style={{ "width": "38px", "height": "38px", "borderRadius": "12px", "background": "var(--vert-doux)", "color": "var(--texte)", "display": "flex", "alignItems": "center", "justifyContent": "center", "flex": "none" }}>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M4 20l4-1 11-11-3-3L5 16z"></path>
                 </svg>
@@ -251,14 +201,14 @@ export default class Ecran extends Component {
                 <strong style={{ "display": "block", "fontSize": "14px", "fontWeight": "600" }}>
                   {"Devis signé"}
                 </strong>
-                <span style={{ "fontSize": "12px", "color": "#5E5A52" }}>
+                <span style={{ "fontSize": "12px", "color": "var(--texte-3)" }}>
                   {"D-118 · acompte de 173 € reçu"}
                 </span>
               </span>
             </div>
             {" "}
-            <div className="notif" style={{ "position": "absolute", "right": "20px", "bottom": "0", "display": "flex", "alignItems": "center", "gap": "12px", "background": "#FFFFFF", "border": "1px solid #ECE7DE", "borderRadius": "16px", "padding": "12px 16px", "boxShadow": "0 20px 40px -18px rgba(15,59,44,.28)", "minWidth": "230px" }}>
-              <span style={{ "width": "38px", "height": "38px", "borderRadius": "12px", "background": "#F1EBDB", "color": "#0F3B2C", "display": "flex", "alignItems": "center", "justifyContent": "center", "flex": "none" }}>
+            <div className="notif" style={{ "position": "absolute", "right": "20px", "bottom": "0", "display": "flex", "alignItems": "center", "gap": "12px", "background": "var(--carte)", "border": "1px solid var(--trait)", "borderRadius": "16px", "padding": "12px 16px", "boxShadow": "0 20px 40px -18px rgba(0,0,0,.28)", "minWidth": "230px" }}>
+              <span style={{ "width": "38px", "height": "38px", "borderRadius": "12px", "background": "var(--creux)", "color": "var(--texte)", "display": "flex", "alignItems": "center", "justifyContent": "center", "flex": "none" }}>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <rect x="3" y="5" width="18" height="16" rx="2"></rect>
                   <path d="M3 10h18M8 3v4M16 3v4"></path>
@@ -268,7 +218,7 @@ export default class Ecran extends Component {
                 <strong style={{ "display": "block", "fontSize": "14px", "fontWeight": "600" }}>
                   {"Nouveau rendez-vous"}
                 </strong>
-                <span style={{ "fontSize": "12px", "color": "#5E5A52" }}>
+                <span style={{ "fontSize": "12px", "color": "var(--texte-3)" }}>
                   {"R5 Alpine · mar. 15 déc. 9 h"}
                 </span>
               </span>
@@ -279,69 +229,69 @@ export default class Ecran extends Component {
         </section>
         {" "}
         <section aria-label="Connexions" style={{ "maxWidth": "1240px", "margin": "0 auto", "padding": "16px 32px", "overflow": "hidden" }}>
-          <p style={{ "margin": "0 0 12px", "fontSize": "13px", "color": "#5E5A52", "textAlign": "center" }}>
+          <p style={{ "margin": "0 0 12px", "fontSize": "13px", "color": "var(--texte-3)", "textAlign": "center" }}>
             {"Atelio se connecte aux outils que vous utilisez déjà"}
           </p>
-          <div style={{ "overflow": "hidden", "maskImage": "linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)" }}>
+          <div style={{ "overflow": "hidden", "maskImage": "linear-gradient(90deg,transparent,var(--texte-2) 10%,var(--texte-2) 90%,transparent)" }}>
             <div className="marq">
-              <span style={{ "flex": "none", "border": "1px solid #ECE7DE", "background": "#FFFFFF", "borderRadius": "30px", "padding": "9px 16px", "fontSize": "14px", "color": "#3D3A35" }}>
+              <span style={{ "flex": "none", "border": "1px solid var(--trait)", "background": "var(--carte)", "borderRadius": "30px", "padding": "9px 16px", "fontSize": "14px", "color": "var(--texte-2)" }}>
                 {"Plateforme de facturation agréée"}
               </span>
-              <span style={{ "flex": "none", "border": "1px solid #ECE7DE", "background": "#FFFFFF", "borderRadius": "30px", "padding": "9px 16px", "fontSize": "14px", "color": "#3D3A35" }}>
+              <span style={{ "flex": "none", "border": "1px solid var(--trait)", "background": "var(--carte)", "borderRadius": "30px", "padding": "9px 16px", "fontSize": "14px", "color": "var(--texte-2)" }}>
                 {"Paiement par carte"}
               </span>
-              <span style={{ "flex": "none", "border": "1px solid #ECE7DE", "background": "#FFFFFF", "borderRadius": "30px", "padding": "9px 16px", "fontSize": "14px", "color": "#3D3A35" }}>
+              <span style={{ "flex": "none", "border": "1px solid var(--trait)", "background": "var(--carte)", "borderRadius": "30px", "padding": "9px 16px", "fontSize": "14px", "color": "var(--texte-2)" }}>
                 {"Virement instantané"}
               </span>
-              <span style={{ "flex": "none", "border": "1px solid #ECE7DE", "background": "#FFFFFF", "borderRadius": "30px", "padding": "9px 16px", "fontSize": "14px", "color": "#3D3A35" }}>
+              <span style={{ "flex": "none", "border": "1px solid var(--trait)", "background": "var(--carte)", "borderRadius": "30px", "padding": "9px 16px", "fontSize": "14px", "color": "var(--texte-2)" }}>
                 {"SMS"}
               </span>
-              <span style={{ "flex": "none", "border": "1px solid #ECE7DE", "background": "#FFFFFF", "borderRadius": "30px", "padding": "9px 16px", "fontSize": "14px", "color": "#3D3A35" }}>
+              <span style={{ "flex": "none", "border": "1px solid var(--trait)", "background": "var(--carte)", "borderRadius": "30px", "padding": "9px 16px", "fontSize": "14px", "color": "var(--texte-2)" }}>
                 {"E-mail"}
               </span>
-              <span style={{ "flex": "none", "border": "1px solid #ECE7DE", "background": "#FFFFFF", "borderRadius": "30px", "padding": "9px 16px", "fontSize": "14px", "color": "#3D3A35" }}>
+              <span style={{ "flex": "none", "border": "1px solid var(--trait)", "background": "var(--carte)", "borderRadius": "30px", "padding": "9px 16px", "fontSize": "14px", "color": "var(--texte-2)" }}>
                 {"Agenda en ligne"}
               </span>
-              <span style={{ "flex": "none", "border": "1px solid #ECE7DE", "background": "#FFFFFF", "borderRadius": "30px", "padding": "9px 16px", "fontSize": "14px", "color": "#3D3A35" }}>
+              <span style={{ "flex": "none", "border": "1px solid var(--trait)", "background": "var(--carte)", "borderRadius": "30px", "padding": "9px 16px", "fontSize": "14px", "color": "var(--texte-2)" }}>
                 {"Signature électronique"}
               </span>
-              <span style={{ "flex": "none", "border": "1px solid #ECE7DE", "background": "#FFFFFF", "borderRadius": "30px", "padding": "9px 16px", "fontSize": "14px", "color": "#3D3A35" }}>
+              <span style={{ "flex": "none", "border": "1px solid var(--trait)", "background": "var(--carte)", "borderRadius": "30px", "padding": "9px 16px", "fontSize": "14px", "color": "var(--texte-2)" }}>
                 {"Catalogue de pièces"}
               </span>
-              <span style={{ "flex": "none", "border": "1px solid #ECE7DE", "background": "#FFFFFF", "borderRadius": "30px", "padding": "9px 16px", "fontSize": "14px", "color": "#3D3A35" }}>
+              <span style={{ "flex": "none", "border": "1px solid var(--trait)", "background": "var(--carte)", "borderRadius": "30px", "padding": "9px 16px", "fontSize": "14px", "color": "var(--texte-2)" }}>
                 {"Export comptable"}
               </span>
-              <span style={{ "flex": "none", "border": "1px solid #ECE7DE", "background": "#FFFFFF", "borderRadius": "30px", "padding": "9px 16px", "fontSize": "14px", "color": "#3D3A35" }}>
+              <span style={{ "flex": "none", "border": "1px solid var(--trait)", "background": "var(--carte)", "borderRadius": "30px", "padding": "9px 16px", "fontSize": "14px", "color": "var(--texte-2)" }}>
                 {"Logiciel de paie"}
               </span>
-              <span style={{ "flex": "none", "border": "1px solid #ECE7DE", "background": "#FFFFFF", "borderRadius": "30px", "padding": "9px 16px", "fontSize": "14px", "color": "#3D3A35" }}>
+              <span style={{ "flex": "none", "border": "1px solid var(--trait)", "background": "var(--carte)", "borderRadius": "30px", "padding": "9px 16px", "fontSize": "14px", "color": "var(--texte-2)" }}>
                 {"Plateforme de facturation agréée"}
               </span>
-              <span style={{ "flex": "none", "border": "1px solid #ECE7DE", "background": "#FFFFFF", "borderRadius": "30px", "padding": "9px 16px", "fontSize": "14px", "color": "#3D3A35" }}>
+              <span style={{ "flex": "none", "border": "1px solid var(--trait)", "background": "var(--carte)", "borderRadius": "30px", "padding": "9px 16px", "fontSize": "14px", "color": "var(--texte-2)" }}>
                 {"Paiement par carte"}
               </span>
-              <span style={{ "flex": "none", "border": "1px solid #ECE7DE", "background": "#FFFFFF", "borderRadius": "30px", "padding": "9px 16px", "fontSize": "14px", "color": "#3D3A35" }}>
+              <span style={{ "flex": "none", "border": "1px solid var(--trait)", "background": "var(--carte)", "borderRadius": "30px", "padding": "9px 16px", "fontSize": "14px", "color": "var(--texte-2)" }}>
                 {"Virement instantané"}
               </span>
-              <span style={{ "flex": "none", "border": "1px solid #ECE7DE", "background": "#FFFFFF", "borderRadius": "30px", "padding": "9px 16px", "fontSize": "14px", "color": "#3D3A35" }}>
+              <span style={{ "flex": "none", "border": "1px solid var(--trait)", "background": "var(--carte)", "borderRadius": "30px", "padding": "9px 16px", "fontSize": "14px", "color": "var(--texte-2)" }}>
                 {"SMS"}
               </span>
-              <span style={{ "flex": "none", "border": "1px solid #ECE7DE", "background": "#FFFFFF", "borderRadius": "30px", "padding": "9px 16px", "fontSize": "14px", "color": "#3D3A35" }}>
+              <span style={{ "flex": "none", "border": "1px solid var(--trait)", "background": "var(--carte)", "borderRadius": "30px", "padding": "9px 16px", "fontSize": "14px", "color": "var(--texte-2)" }}>
                 {"E-mail"}
               </span>
-              <span style={{ "flex": "none", "border": "1px solid #ECE7DE", "background": "#FFFFFF", "borderRadius": "30px", "padding": "9px 16px", "fontSize": "14px", "color": "#3D3A35" }}>
+              <span style={{ "flex": "none", "border": "1px solid var(--trait)", "background": "var(--carte)", "borderRadius": "30px", "padding": "9px 16px", "fontSize": "14px", "color": "var(--texte-2)" }}>
                 {"Agenda en ligne"}
               </span>
-              <span style={{ "flex": "none", "border": "1px solid #ECE7DE", "background": "#FFFFFF", "borderRadius": "30px", "padding": "9px 16px", "fontSize": "14px", "color": "#3D3A35" }}>
+              <span style={{ "flex": "none", "border": "1px solid var(--trait)", "background": "var(--carte)", "borderRadius": "30px", "padding": "9px 16px", "fontSize": "14px", "color": "var(--texte-2)" }}>
                 {"Signature électronique"}
               </span>
-              <span style={{ "flex": "none", "border": "1px solid #ECE7DE", "background": "#FFFFFF", "borderRadius": "30px", "padding": "9px 16px", "fontSize": "14px", "color": "#3D3A35" }}>
+              <span style={{ "flex": "none", "border": "1px solid var(--trait)", "background": "var(--carte)", "borderRadius": "30px", "padding": "9px 16px", "fontSize": "14px", "color": "var(--texte-2)" }}>
                 {"Catalogue de pièces"}
               </span>
-              <span style={{ "flex": "none", "border": "1px solid #ECE7DE", "background": "#FFFFFF", "borderRadius": "30px", "padding": "9px 16px", "fontSize": "14px", "color": "#3D3A35" }}>
+              <span style={{ "flex": "none", "border": "1px solid var(--trait)", "background": "var(--carte)", "borderRadius": "30px", "padding": "9px 16px", "fontSize": "14px", "color": "var(--texte-2)" }}>
                 {"Export comptable"}
               </span>
-              <span style={{ "flex": "none", "border": "1px solid #ECE7DE", "background": "#FFFFFF", "borderRadius": "30px", "padding": "9px 16px", "fontSize": "14px", "color": "#3D3A35" }}>
+              <span style={{ "flex": "none", "border": "1px solid var(--trait)", "background": "var(--carte)", "borderRadius": "30px", "padding": "9px 16px", "fontSize": "14px", "color": "var(--texte-2)" }}>
                 {"Logiciel de paie"}
               </span>
             </div>
@@ -349,25 +299,25 @@ export default class Ecran extends Component {
         </section>
         {" "}
         <section style={{ "maxWidth": "1240px", "margin": "0 auto", "padding": "18px 32px 0", "display": "flex", "flexWrap": "wrap", "justifyContent": "center", "gap": "8px" }}>
-          <span style={{ "borderRadius": "30px", "padding": "8px 14px", "fontSize": "14px", "fontWeight": "600", "background": "#E6F0EA", "color": "#143F2F" }}>
+          <span style={{ "borderRadius": "30px", "padding": "8px 14px", "fontSize": "14px", "fontWeight": "600", "background": "var(--vert-doux)", "color": "var(--vert)" }}>
             {"Restauration"}
           </span>
-          <span style={{ "borderRadius": "30px", "padding": "8px 14px", "fontSize": "14px", "fontWeight": "600", "background": "#F1EBDB", "color": "#143F2F" }}>
+          <span style={{ "borderRadius": "30px", "padding": "8px 14px", "fontSize": "14px", "fontWeight": "600", "background": "var(--creux)", "color": "var(--vert)" }}>
             {"Carrosserie"}
           </span>
-          <span style={{ "borderRadius": "30px", "padding": "8px 14px", "fontSize": "14px", "fontWeight": "600", "background": "#E6F0EA", "color": "#143F2F" }}>
+          <span style={{ "borderRadius": "30px", "padding": "8px 14px", "fontSize": "14px", "fontWeight": "600", "background": "var(--vert-doux)", "color": "var(--vert)" }}>
             {"Mécanique"}
           </span>
-          <span style={{ "borderRadius": "30px", "padding": "8px 14px", "fontSize": "14px", "fontWeight": "600", "background": "#F1EBDB", "color": "#143F2F" }}>
+          <span style={{ "borderRadius": "30px", "padding": "8px 14px", "fontSize": "14px", "fontWeight": "600", "background": "var(--creux)", "color": "var(--vert)" }}>
             {"Peinture"}
           </span>
-          <span style={{ "borderRadius": "30px", "padding": "8px 14px", "fontSize": "14px", "fontWeight": "600", "background": "#E6F0EA", "color": "#143F2F" }}>
+          <span style={{ "borderRadius": "30px", "padding": "8px 14px", "fontSize": "14px", "fontWeight": "600", "background": "var(--vert-doux)", "color": "var(--vert)" }}>
             {"Sellerie"}
           </span>
-          <span style={{ "borderRadius": "30px", "padding": "8px 14px", "fontSize": "14px", "fontWeight": "600", "background": "#F1EBDB", "color": "#143F2F" }}>
+          <span style={{ "borderRadius": "30px", "padding": "8px 14px", "fontSize": "14px", "fontWeight": "600", "background": "var(--creux)", "color": "var(--vert)" }}>
             {"Préparation"}
           </span>
-          <span style={{ "borderRadius": "30px", "padding": "8px 14px", "fontSize": "14px", "fontWeight": "600", "background": "#E6F0EA", "color": "#143F2F" }}>
+          <span style={{ "borderRadius": "30px", "padding": "8px 14px", "fontSize": "14px", "fontWeight": "600", "background": "var(--vert-doux)", "color": "var(--vert)" }}>
             {"Gardiennage"}
           </span>
         </section>
@@ -375,7 +325,7 @@ export default class Ecran extends Component {
         <section id="video" style={{ "maxWidth": "1240px", "margin": "0 auto", "padding": "72px 32px 0" }}>
           {" "}
           <div style={{ "textAlign": "center", "maxWidth": "720px", "margin": "0 auto 26px" }}>
-            <p style={{ "margin": "0 0 10px", "fontFamily": "'IBM Plex Mono', monospace", "fontSize": "12px", "letterSpacing": ".14em", "textTransform": "uppercase", "color": "#1E5B44" }}>
+            <p style={{ "margin": "0 0 10px", "fontFamily": "'IBM Plex Mono', monospace", "fontSize": "12px", "letterSpacing": ".14em", "textTransform": "uppercase", "color": "var(--vert)" }}>
               {"Atelio en une minute"}
             </p>
             <h2 style={{ "margin": "0", "fontFamily": "Archivo", "fontWeight": "800", "fontSize": "44px", "lineHeight": "1.08" }}>
@@ -383,15 +333,15 @@ export default class Ecran extends Component {
             </h2>
           </div>
           {" "}
-          <div style={{ "background": "linear-gradient(160deg,#DCEBE2,#F1E6CC)", "borderRadius": "36px", "padding": "28px" }}>
+          <div style={{ "background": "linear-gradient(160deg,var(--vert-doux),var(--laiton-doux))", "borderRadius": "36px", "padding": "28px" }}>
             <div style={{ "position": "relative" }}>
-              <video ref={v.vidRef} onMouseEnter={v.hoverVid} controls muted loop playsInline preload="auto" poster="/video/atelio-presentation-poster.jpg" aria-label="Vidéo de présentation d’Atelio" style={{ "display": "block", "width": "100%", "aspectRatio": "16 / 9", "borderRadius": "22px", "background": "#0F3B2C", "boxShadow": "0 30px 70px -30px rgba(15,59,44,.45)" }}>
+              <video ref={v.vidRef} onMouseEnter={v.hoverVid} controls muted loop playsInline preload="auto" poster="/video/atelio-presentation-poster.jpg" aria-label="Vidéo de présentation d’Atelio" style={{ "display": "block", "width": "100%", "aspectRatio": "16 / 9", "borderRadius": "22px", "background": "var(--panneau)", "boxShadow": "0 30px 70px -30px rgba(0,0,0,.45)" }}>
                 <source src="/video/atelio-presentation.mp4" type="video/mp4" />
               </video>
               {" "}
               {v.muted ? (
                 <>
-                <button type="button" onClick={v.unmute} style={{ "position": "absolute", "top": "18px", "right": "18px", "display": "inline-flex", "alignItems": "center", "gap": "10px", "minHeight": "48px", "padding": "0 20px", "borderRadius": "30px", "border": "0", "background": "#C9A45C", "color": "#0F3B2C", "fontSize": "15px", "fontWeight": "700", "boxShadow": "0 10px 30px -10px rgba(0,0,0,.45)" }}>
+                <button type="button" onClick={v.unmute} style={{ "position": "absolute", "top": "18px", "right": "18px", "display": "inline-flex", "alignItems": "center", "gap": "10px", "minHeight": "48px", "padding": "0 20px", "borderRadius": "30px", "border": "0", "background": "var(--laiton)", "color": "var(--sur-plein)", "fontSize": "15px", "fontWeight": "700", "boxShadow": "0 10px 30px -10px rgba(0,0,0,.45)" }}>
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M4 9v6h4l5 4V5L8 9z"></path>
                     <path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"></path>
@@ -409,7 +359,7 @@ export default class Ecran extends Component {
         <section id="produit" style={{ "maxWidth": "1240px", "margin": "0 auto", "padding": "80px 32px 20px" }}>
           {" "}
           <div style={{ "textAlign": "center", "maxWidth": "720px", "margin": "0 auto 20px" }}>
-            <p style={{ "margin": "0 0 10px", "fontFamily": "'IBM Plex Mono', monospace", "fontSize": "12px", "letterSpacing": ".14em", "textTransform": "uppercase", "color": "#1E5B44" }}>
+            <p style={{ "margin": "0 0 10px", "fontFamily": "'IBM Plex Mono', monospace", "fontSize": "12px", "letterSpacing": ".14em", "textTransform": "uppercase", "color": "var(--vert)" }}>
               {"Le produit"}
             </p>
             <h2 style={{ "margin": "0", "fontFamily": "Archivo", "fontWeight": "800", "fontSize": "44px", "lineHeight": "1.08" }}>
@@ -420,18 +370,18 @@ export default class Ecran extends Component {
           <div style={{ "display": "flex", "flexWrap": "wrap", "flexDirection": "row", "alignItems": "center", "gap": "48px", "padding": "36px 0" }}>
             {" "}
             <div style={{ "flex": "1 1 380px", "minWidth": "0" }}>
-              <p style={{ "margin": "0 0 10px", "fontFamily": "'IBM Plex Mono', monospace", "fontSize": "12px", "letterSpacing": ".14em", "textTransform": "uppercase", "color": "#1E5B44" }}>
+              <p style={{ "margin": "0 0 10px", "fontFamily": "'IBM Plex Mono', monospace", "fontSize": "12px", "letterSpacing": ".14em", "textTransform": "uppercase", "color": "var(--vert)" }}>
                 {"Production"}
               </p>
               <h3 style={{ "margin": "0 0 12px", "fontFamily": "Archivo", "fontWeight": "700", "fontSize": "32px", "lineHeight": "1.12" }}>
                 {"Chaque voiture, chaque étape, d’un coup d’œil"}
               </h3>
-              <p style={{ "margin": "0 0 16px", "fontSize": "17px", "lineHeight": "1.6", "color": "#3D3A35" }}>
+              <p style={{ "margin": "0 0 16px", "fontSize": "17px", "lineHeight": "1.6", "color": "var(--texte-2)" }}>
                 {"Le tableau de l’atelier montre où en est chaque voiture. Glissez une carte d’une colonne à l’autre : le client est prévenu, le planning se met à jour."}
               </p>
               <ul style={{ "margin": "0", "padding": "0", "listStyle": "none", "display": "flex", "flexDirection": "column", "gap": "10px", "fontSize": "15px" }}>
                 <li style={{ "display": "flex", "gap": "10px", "alignItems": "flex-start" }}>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E5B44" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--vert)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M5 12l5 5 9-10"></path>
                   </svg>
                   <span>
@@ -439,7 +389,7 @@ export default class Ecran extends Component {
                   </span>
                 </li>
                 <li style={{ "display": "flex", "gap": "10px", "alignItems": "flex-start" }}>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E5B44" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--vert)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M5 12l5 5 9-10"></path>
                   </svg>
                   <span>
@@ -447,7 +397,7 @@ export default class Ecran extends Component {
                   </span>
                 </li>
                 <li style={{ "display": "flex", "gap": "10px", "alignItems": "flex-start" }}>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E5B44" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--vert)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M5 12l5 5 9-10"></path>
                   </svg>
                   <span>
@@ -457,44 +407,44 @@ export default class Ecran extends Component {
               </ul>
             </div>
             {" "}
-            <div style={{ "flex": "1 1 460px", "minWidth": "0", "background": "linear-gradient(160deg,#EEF4F0,#F6EFDF)", "borderRadius": "28px", "padding": "32px" }}>
-              <div style={{ "background": "#FFFFFF", "border": "1px solid #ECE7DE", "borderRadius": "20px", "boxShadow": "0 1px 2px rgba(24,36,30,.03), 0 18px 40px -22px rgba(24,36,30,.18)", "padding": "20px" }}>
+            <div style={{ "flex": "1 1 460px", "minWidth": "0", "background": "linear-gradient(160deg,var(--vert-doux),var(--laiton-doux))", "borderRadius": "28px", "padding": "32px" }}>
+              <div style={{ "background": "var(--carte)", "border": "1px solid var(--trait)", "borderRadius": "20px", "boxShadow": "0 1px 2px rgba(0,0,0,.03), 0 18px 40px -22px rgba(0,0,0,.18)", "padding": "20px" }}>
                 <div style={{ "display": "flex", "gap": "8px" }}>
-                  <div style={{ "flex": "1 1 0", "minWidth": "0", "background": "#F6F3EE", "borderRadius": "12px", "padding": "8px", "display": "flex", "flexDirection": "column", "gap": "6px" }}>
-                    <span style={{ "fontSize": "11px", "fontWeight": "600", "color": "#5E5A52" }}>
+                  <div style={{ "flex": "1 1 0", "minWidth": "0", "background": "var(--creux)", "borderRadius": "12px", "padding": "8px", "display": "flex", "flexDirection": "column", "gap": "6px" }}>
+                    <span style={{ "fontSize": "11px", "fontWeight": "600", "color": "var(--texte-3)" }}>
                       {"À faire"}
                     </span>
-                    <span style={{ "background": "#FFFFFF", "borderRadius": "8px", "padding": "7px 8px", "fontSize": "11px", "boxShadow": "0 1px 3px rgba(0,0,0,.06)" }}>
+                    <span style={{ "background": "var(--carte)", "borderRadius": "8px", "padding": "7px 8px", "fontSize": "11px", "boxShadow": "0 1px 3px rgba(0,0,0,.06)" }}>
                       {"Golf GTI I · moteur"}
                     </span>
-                    <span style={{ "background": "#FFFFFF", "borderRadius": "8px", "padding": "7px 8px", "fontSize": "11px", "boxShadow": "0 1px 3px rgba(0,0,0,.06)" }}>
+                    <span style={{ "background": "var(--carte)", "borderRadius": "8px", "padding": "7px 8px", "fontSize": "11px", "boxShadow": "0 1px 3px rgba(0,0,0,.06)" }}>
                       {"R5 Alpine · diagnostic"}
                     </span>
                   </div>
-                  <div style={{ "flex": "1 1 0", "minWidth": "0", "background": "#F6F3EE", "borderRadius": "12px", "padding": "8px", "display": "flex", "flexDirection": "column", "gap": "6px" }}>
-                    <span style={{ "fontSize": "11px", "fontWeight": "600", "color": "#5E5A52" }}>
+                  <div style={{ "flex": "1 1 0", "minWidth": "0", "background": "var(--creux)", "borderRadius": "12px", "padding": "8px", "display": "flex", "flexDirection": "column", "gap": "6px" }}>
+                    <span style={{ "fontSize": "11px", "fontWeight": "600", "color": "var(--texte-3)" }}>
                       {"En cours"}
                     </span>
-                    <span style={{ "background": "#FFFFFF", "borderRadius": "8px", "padding": "7px 8px", "fontSize": "11px", "boxShadow": "0 1px 3px rgba(0,0,0,.06)" }}>
+                    <span style={{ "background": "var(--carte)", "borderRadius": "8px", "padding": "7px 8px", "fontSize": "11px", "boxShadow": "0 1px 3px rgba(0,0,0,.06)" }}>
                       {"Super 5 · bas de caisse"}
                     </span>
-                    <span style={{ "background": "#FFFFFF", "borderRadius": "8px", "padding": "7px 8px", "fontSize": "11px", "boxShadow": "0 1px 3px rgba(0,0,0,.06)" }}>
+                    <span style={{ "background": "var(--carte)", "borderRadius": "8px", "padding": "7px 8px", "fontSize": "11px", "boxShadow": "0 1px 3px rgba(0,0,0,.06)" }}>
                       {"2CV · peinture"}
                     </span>
                   </div>
-                  <div style={{ "flex": "1 1 0", "minWidth": "0", "background": "#F6F3EE", "borderRadius": "12px", "padding": "8px", "display": "flex", "flexDirection": "column", "gap": "6px" }}>
-                    <span style={{ "fontSize": "11px", "fontWeight": "600", "color": "#5E5A52" }}>
+                  <div style={{ "flex": "1 1 0", "minWidth": "0", "background": "var(--creux)", "borderRadius": "12px", "padding": "8px", "display": "flex", "flexDirection": "column", "gap": "6px" }}>
+                    <span style={{ "fontSize": "11px", "fontWeight": "600", "color": "var(--texte-3)" }}>
                       {"Attente pièce"}
                     </span>
-                    <span style={{ "background": "#FFFFFF", "borderRadius": "8px", "padding": "7px 8px", "fontSize": "11px", "boxShadow": "0 1px 3px rgba(0,0,0,.06)" }}>
+                    <span style={{ "background": "var(--carte)", "borderRadius": "8px", "padding": "7px 8px", "fontSize": "11px", "boxShadow": "0 1px 3px rgba(0,0,0,.06)" }}>
                       {"205 GTI · culasse"}
                     </span>
                   </div>
-                  <div style={{ "flex": "1 1 0", "minWidth": "0", "background": "#F6F3EE", "borderRadius": "12px", "padding": "8px", "display": "flex", "flexDirection": "column", "gap": "6px" }}>
-                    <span style={{ "fontSize": "11px", "fontWeight": "600", "color": "#5E5A52" }}>
+                  <div style={{ "flex": "1 1 0", "minWidth": "0", "background": "var(--creux)", "borderRadius": "12px", "padding": "8px", "display": "flex", "flexDirection": "column", "gap": "6px" }}>
+                    <span style={{ "fontSize": "11px", "fontWeight": "600", "color": "var(--texte-3)" }}>
                       {"Prête"}
                     </span>
-                    <span style={{ "background": "#FFFFFF", "borderRadius": "8px", "padding": "7px 8px", "fontSize": "11px", "boxShadow": "0 1px 3px rgba(0,0,0,.06)" }}>
+                    <span style={{ "background": "var(--carte)", "borderRadius": "8px", "padding": "7px 8px", "fontSize": "11px", "boxShadow": "0 1px 3px rgba(0,0,0,.06)" }}>
                       {"4L GTL · livraison 16 h"}
                     </span>
                   </div>
@@ -507,18 +457,18 @@ export default class Ecran extends Component {
           <div style={{ "display": "flex", "flexWrap": "wrap", "flexDirection": "row-reverse", "alignItems": "center", "gap": "48px", "padding": "36px 0" }}>
             {" "}
             <div style={{ "flex": "1 1 380px", "minWidth": "0" }}>
-              <p style={{ "margin": "0 0 10px", "fontFamily": "'IBM Plex Mono', monospace", "fontSize": "12px", "letterSpacing": ".14em", "textTransform": "uppercase", "color": "#1E5B44" }}>
+              <p style={{ "margin": "0 0 10px", "fontFamily": "'IBM Plex Mono', monospace", "fontSize": "12px", "letterSpacing": ".14em", "textTransform": "uppercase", "color": "var(--vert)" }}>
                 {"Facturation"}
               </p>
               <h3 style={{ "margin": "0 0 12px", "fontFamily": "Archivo", "fontWeight": "700", "fontSize": "32px", "lineHeight": "1.12" }}>
                 {"Devis, factures et avoirs conformes"}
               </h3>
-              <p style={{ "margin": "0 0 16px", "fontSize": "17px", "lineHeight": "1.6", "color": "#3D3A35" }}>
+              <p style={{ "margin": "0 0 16px", "fontSize": "17px", "lineHeight": "1.6", "color": "var(--texte-2)" }}>
                 {"Les devis se chiffrent avec vos tarifs et le catalogue de vos fournisseurs. Les factures sont numérotées sans trou et transmises à la plateforme agréée."}
               </p>
               <ul style={{ "margin": "0", "padding": "0", "listStyle": "none", "display": "flex", "flexDirection": "column", "gap": "10px", "fontSize": "15px" }}>
                 <li style={{ "display": "flex", "gap": "10px", "alignItems": "flex-start" }}>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E5B44" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--vert)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M5 12l5 5 9-10"></path>
                   </svg>
                   <span>
@@ -526,7 +476,7 @@ export default class Ecran extends Component {
                   </span>
                 </li>
                 <li style={{ "display": "flex", "gap": "10px", "alignItems": "flex-start" }}>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E5B44" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--vert)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M5 12l5 5 9-10"></path>
                   </svg>
                   <span>
@@ -534,7 +484,7 @@ export default class Ecran extends Component {
                   </span>
                 </li>
                 <li style={{ "display": "flex", "gap": "10px", "alignItems": "flex-start" }}>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E5B44" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--vert)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M5 12l5 5 9-10"></path>
                   </svg>
                   <span>
@@ -544,17 +494,17 @@ export default class Ecran extends Component {
               </ul>
             </div>
             {" "}
-            <div style={{ "flex": "1 1 460px", "minWidth": "0", "background": "linear-gradient(160deg,#EEF4F0,#F6EFDF)", "borderRadius": "28px", "padding": "32px" }}>
-              <div style={{ "background": "#FFFFFF", "border": "1px solid #ECE7DE", "borderRadius": "20px", "boxShadow": "0 1px 2px rgba(24,36,30,.03), 0 18px 40px -22px rgba(24,36,30,.18)", "padding": "20px" }}>
+            <div style={{ "flex": "1 1 460px", "minWidth": "0", "background": "linear-gradient(160deg,var(--vert-doux),var(--laiton-doux))", "borderRadius": "28px", "padding": "32px" }}>
+              <div style={{ "background": "var(--carte)", "border": "1px solid var(--trait)", "borderRadius": "20px", "boxShadow": "0 1px 2px rgba(0,0,0,.03), 0 18px 40px -22px rgba(0,0,0,.18)", "padding": "20px" }}>
                 <div style={{ "display": "flex", "justifyContent": "space-between", "alignItems": "baseline", "marginBottom": "8px" }}>
                   <strong style={{ "fontSize": "15px" }}>
                     {"Facture F-2026-0413"}
                   </strong>
-                  <span style={{ "fontSize": "11px", "fontWeight": "600", "background": "#E2EDE6", "color": "#1F4A36", "borderRadius": "20px", "padding": "3px 8px" }}>
+                  <span style={{ "fontSize": "11px", "fontWeight": "600", "background": "var(--vert-doux)", "color": "var(--vert)", "borderRadius": "20px", "padding": "3px 8px" }}>
                     {"Transmise · plateforme agréée"}
                   </span>
                 </div>
-                <div style={{ "display": "flex", "justifyContent": "space-between", "fontSize": "12px", "padding": "7px 0", "borderTop": "1px solid #F0ECE4" }}>
+                <div style={{ "display": "flex", "justifyContent": "space-between", "fontSize": "12px", "padding": "7px 0", "borderTop": "1px solid var(--trait)" }}>
                   <span>
                     {"Soudure plancher AR · 6 h T3"}
                   </span>
@@ -562,7 +512,7 @@ export default class Ecran extends Component {
                     {"348,00 €"}
                   </strong>
                 </div>
-                <div style={{ "display": "flex", "justifyContent": "space-between", "fontSize": "12px", "padding": "7px 0", "borderTop": "1px solid #F0ECE4" }}>
+                <div style={{ "display": "flex", "justifyContent": "space-between", "fontSize": "12px", "padding": "7px 0", "borderTop": "1px solid var(--trait)" }}>
                   <span>
                     {"Tôle de réparation"}
                   </span>
@@ -570,7 +520,7 @@ export default class Ecran extends Component {
                     {"64,00 €"}
                   </strong>
                 </div>
-                <div style={{ "display": "flex", "justifyContent": "space-between", "fontSize": "12px", "padding": "7px 0", "borderTop": "1px solid #F0ECE4" }}>
+                <div style={{ "display": "flex", "justifyContent": "space-between", "fontSize": "12px", "padding": "7px 0", "borderTop": "1px solid var(--trait)" }}>
                   <span>
                     {"Peinture · ingrédients"}
                   </span>
@@ -578,7 +528,7 @@ export default class Ecran extends Component {
                     {"92,00 €"}
                   </strong>
                 </div>
-                <div style={{ "display": "flex", "justifyContent": "space-between", "fontSize": "12px", "padding": "7px 0", "borderTop": "1px solid #F0ECE4" }}>
+                <div style={{ "display": "flex", "justifyContent": "space-between", "fontSize": "12px", "padding": "7px 0", "borderTop": "1px solid var(--trait)" }}>
                   <span>
                     {"Cire corps creux"}
                   </span>
@@ -603,18 +553,18 @@ export default class Ecran extends Component {
             <div style={{ "display": "flex", "flexWrap": "wrap", "flexDirection": "row", "alignItems": "center", "gap": "48px", "padding": "36px 0" }}>
               {" "}
               <div style={{ "flex": "1 1 380px", "minWidth": "0" }}>
-                <p style={{ "margin": "0 0 10px", "fontFamily": "'IBM Plex Mono', monospace", "fontSize": "12px", "letterSpacing": ".14em", "textTransform": "uppercase", "color": "#1E5B44" }}>
+                <p style={{ "margin": "0 0 10px", "fontFamily": "'IBM Plex Mono', monospace", "fontSize": "12px", "letterSpacing": ".14em", "textTransform": "uppercase", "color": "var(--vert)" }}>
                   {"Pilotage"}
                 </p>
                 <h3 style={{ "margin": "0 0 12px", "fontFamily": "Archivo", "fontWeight": "700", "fontSize": "32px", "lineHeight": "1.12" }}>
                   {"Un ou plusieurs ateliers, un seul tableau de bord"}
                 </h3>
-                <p style={{ "margin": "0 0 16px", "fontSize": "17px", "lineHeight": "1.6", "color": "#3D3A35" }}>
+                <p style={{ "margin": "0 0 16px", "fontSize": "17px", "lineHeight": "1.6", "color": "var(--texte-2)" }}>
                   {"Comparez vos ateliers, suivez la rentabilité par voiture et la trésorerie à venir. Chaque atelier garde son équipe, son stock et son planning."}
                 </p>
                 <ul style={{ "margin": "0", "padding": "0", "listStyle": "none", "display": "flex", "flexDirection": "column", "gap": "10px", "fontSize": "15px" }}>
                   <li style={{ "display": "flex", "gap": "10px", "alignItems": "flex-start" }}>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E5B44" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--vert)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M5 12l5 5 9-10"></path>
                     </svg>
                     <span>
@@ -622,7 +572,7 @@ export default class Ecran extends Component {
                     </span>
                   </li>
                   <li style={{ "display": "flex", "gap": "10px", "alignItems": "flex-start" }}>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E5B44" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--vert)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M5 12l5 5 9-10"></path>
                     </svg>
                     <span>
@@ -630,7 +580,7 @@ export default class Ecran extends Component {
                     </span>
                   </li>
                   <li style={{ "display": "flex", "gap": "10px", "alignItems": "flex-start" }}>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E5B44" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--vert)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M5 12l5 5 9-10"></path>
                     </svg>
                     <span>
@@ -640,49 +590,49 @@ export default class Ecran extends Component {
                 </ul>
               </div>
               {" "}
-              <div style={{ "flex": "1 1 460px", "minWidth": "0", "background": "linear-gradient(160deg,#EEF4F0,#F6EFDF)", "borderRadius": "28px", "padding": "32px" }}>
-                <div style={{ "background": "#FFFFFF", "border": "1px solid #ECE7DE", "borderRadius": "20px", "boxShadow": "0 1px 2px rgba(24,36,30,.03), 0 18px 40px -22px rgba(24,36,30,.18)", "padding": "20px" }}>
+              <div style={{ "flex": "1 1 460px", "minWidth": "0", "background": "linear-gradient(160deg,var(--vert-doux),var(--laiton-doux))", "borderRadius": "28px", "padding": "32px" }}>
+                <div style={{ "background": "var(--carte)", "border": "1px solid var(--trait)", "borderRadius": "20px", "boxShadow": "0 1px 2px rgba(0,0,0,.03), 0 18px 40px -22px rgba(0,0,0,.18)", "padding": "20px" }}>
                   <div style={{ "display": "flex", "justifyContent": "space-between", "fontSize": "12px", "marginBottom": "10px" }}>
                     <strong style={{ "fontSize": "14px" }}>
                       {"Chiffre d’affaires par atelier"}
                     </strong>
-                    <span style={{ "color": "#5E5A52" }}>
+                    <span style={{ "color": "var(--texte-3)" }}>
                       {"juil. → déc."}
                     </span>
                   </div>
                   <div style={{ "display": "flex", "gap": "10px" }}>
                     <div style={{ "flex": "1", "display": "flex", "alignItems": "flex-end", "gap": "3px", "height": "120px" }}>
-                      <span style={{ "flex": "1", "height": "62%", "background": "#1E5B44", "borderRadius": "4px 4px 0 0" }}></span>
-                      <span style={{ "flex": "1", "height": "40%", "background": "#C9A45C", "borderRadius": "4px 4px 0 0" }}></span>
+                      <span style={{ "flex": "1", "height": "62%", "background": "var(--plein)", "borderRadius": "4px 4px 0 0" }}></span>
+                      <span style={{ "flex": "1", "height": "40%", "background": "var(--laiton)", "borderRadius": "4px 4px 0 0" }}></span>
                     </div>
                     <div style={{ "flex": "1", "display": "flex", "alignItems": "flex-end", "gap": "3px", "height": "120px" }}>
-                      <span style={{ "flex": "1", "height": "70%", "background": "#1E5B44", "borderRadius": "4px 4px 0 0" }}></span>
-                      <span style={{ "flex": "1", "height": "46%", "background": "#C9A45C", "borderRadius": "4px 4px 0 0" }}></span>
+                      <span style={{ "flex": "1", "height": "70%", "background": "var(--plein)", "borderRadius": "4px 4px 0 0" }}></span>
+                      <span style={{ "flex": "1", "height": "46%", "background": "var(--laiton)", "borderRadius": "4px 4px 0 0" }}></span>
                     </div>
                     <div style={{ "flex": "1", "display": "flex", "alignItems": "flex-end", "gap": "3px", "height": "120px" }}>
-                      <span style={{ "flex": "1", "height": "58%", "background": "#1E5B44", "borderRadius": "4px 4px 0 0" }}></span>
-                      <span style={{ "flex": "1", "height": "38%", "background": "#C9A45C", "borderRadius": "4px 4px 0 0" }}></span>
+                      <span style={{ "flex": "1", "height": "58%", "background": "var(--plein)", "borderRadius": "4px 4px 0 0" }}></span>
+                      <span style={{ "flex": "1", "height": "38%", "background": "var(--laiton)", "borderRadius": "4px 4px 0 0" }}></span>
                     </div>
                     <div style={{ "flex": "1", "display": "flex", "alignItems": "flex-end", "gap": "3px", "height": "120px" }}>
-                      <span style={{ "flex": "1", "height": "82%", "background": "#1E5B44", "borderRadius": "4px 4px 0 0" }}></span>
-                      <span style={{ "flex": "1", "height": "52%", "background": "#C9A45C", "borderRadius": "4px 4px 0 0" }}></span>
+                      <span style={{ "flex": "1", "height": "82%", "background": "var(--plein)", "borderRadius": "4px 4px 0 0" }}></span>
+                      <span style={{ "flex": "1", "height": "52%", "background": "var(--laiton)", "borderRadius": "4px 4px 0 0" }}></span>
                     </div>
                     <div style={{ "flex": "1", "display": "flex", "alignItems": "flex-end", "gap": "3px", "height": "120px" }}>
-                      <span style={{ "flex": "1", "height": "76%", "background": "#1E5B44", "borderRadius": "4px 4px 0 0" }}></span>
-                      <span style={{ "flex": "1", "height": "49%", "background": "#C9A45C", "borderRadius": "4px 4px 0 0" }}></span>
+                      <span style={{ "flex": "1", "height": "76%", "background": "var(--plein)", "borderRadius": "4px 4px 0 0" }}></span>
+                      <span style={{ "flex": "1", "height": "49%", "background": "var(--laiton)", "borderRadius": "4px 4px 0 0" }}></span>
                     </div>
                     <div style={{ "flex": "1", "display": "flex", "alignItems": "flex-end", "gap": "3px", "height": "120px" }}>
-                      <span style={{ "flex": "1", "height": "90%", "background": "#1E5B44", "borderRadius": "4px 4px 0 0" }}></span>
-                      <span style={{ "flex": "1", "height": "58%", "background": "#C9A45C", "borderRadius": "4px 4px 0 0" }}></span>
+                      <span style={{ "flex": "1", "height": "90%", "background": "var(--plein)", "borderRadius": "4px 4px 0 0" }}></span>
+                      <span style={{ "flex": "1", "height": "58%", "background": "var(--laiton)", "borderRadius": "4px 4px 0 0" }}></span>
                     </div>
                   </div>
-                  <div style={{ "display": "flex", "gap": "14px", "marginTop": "10px", "fontSize": "12px", "color": "#3D3A35" }}>
+                  <div style={{ "display": "flex", "gap": "14px", "marginTop": "10px", "fontSize": "12px", "color": "var(--texte-2)" }}>
                     <span>
-                      <span style={{ "display": "inline-block", "width": "10px", "height": "10px", "borderRadius": "3px", "background": "#1E5B44" }}></span>
+                      <span style={{ "display": "inline-block", "width": "10px", "height": "10px", "borderRadius": "3px", "background": "var(--plein)" }}></span>
                       {" Paris 12e"}
                     </span>
                     <span>
-                      <span style={{ "display": "inline-block", "width": "10px", "height": "10px", "borderRadius": "3px", "background": "#C9A45C" }}></span>
+                      <span style={{ "display": "inline-block", "width": "10px", "height": "10px", "borderRadius": "3px", "background": "var(--laiton)" }}></span>
                       {" Vincennes"}
                     </span>
                   </div>
@@ -695,18 +645,18 @@ export default class Ecran extends Component {
           <div style={{ "display": "flex", "flexWrap": "wrap", "flexDirection": "row-reverse", "alignItems": "center", "gap": "48px", "padding": "36px 0" }}>
             {" "}
             <div style={{ "flex": "1 1 380px", "minWidth": "0" }}>
-              <p style={{ "margin": "0 0 10px", "fontFamily": "'IBM Plex Mono', monospace", "fontSize": "12px", "letterSpacing": ".14em", "textTransform": "uppercase", "color": "#1E5B44" }}>
+              <p style={{ "margin": "0 0 10px", "fontFamily": "'IBM Plex Mono', monospace", "fontSize": "12px", "letterSpacing": ".14em", "textTransform": "uppercase", "color": "var(--vert)" }}>
                 {"Relation client"}
               </p>
               <h3 style={{ "margin": "0 0 12px", "fontFamily": "Archivo", "fontWeight": "700", "fontSize": "32px", "lineHeight": "1.12" }}>
                 {"Vos clients suivent leur voiture sans vous appeler"}
               </h3>
-              <p style={{ "margin": "0 0 16px", "fontSize": "17px", "lineHeight": "1.6", "color": "#3D3A35" }}>
+              <p style={{ "margin": "0 0 16px", "fontSize": "17px", "lineHeight": "1.6", "color": "var(--texte-2)" }}>
                 {"Photos, étapes, devis à signer et paiements : tout est dans l’espace client gratuit. Rendez-vous en ligne et rappels automatiques compris."}
               </p>
               <ul style={{ "margin": "0", "padding": "0", "listStyle": "none", "display": "flex", "flexDirection": "column", "gap": "10px", "fontSize": "15px" }}>
                 <li style={{ "display": "flex", "gap": "10px", "alignItems": "flex-start" }}>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E5B44" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--vert)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M5 12l5 5 9-10"></path>
                   </svg>
                   <span>
@@ -714,7 +664,7 @@ export default class Ecran extends Component {
                   </span>
                 </li>
                 <li style={{ "display": "flex", "gap": "10px", "alignItems": "flex-start" }}>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E5B44" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--vert)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M5 12l5 5 9-10"></path>
                   </svg>
                   <span>
@@ -722,7 +672,7 @@ export default class Ecran extends Component {
                   </span>
                 </li>
                 <li style={{ "display": "flex", "gap": "10px", "alignItems": "flex-start" }}>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E5B44" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--vert)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M5 12l5 5 9-10"></path>
                   </svg>
                   <span>
@@ -732,39 +682,39 @@ export default class Ecran extends Component {
               </ul>
             </div>
             {" "}
-            <div style={{ "flex": "1 1 460px", "minWidth": "0", "background": "linear-gradient(160deg,#EEF4F0,#F6EFDF)", "borderRadius": "28px", "padding": "32px" }}>
-              <div style={{ "background": "#FFFFFF", "border": "1px solid #ECE7DE", "borderRadius": "20px", "boxShadow": "0 1px 2px rgba(24,36,30,.03), 0 18px 40px -22px rgba(24,36,30,.18)", "padding": "20px" }}>
-                <div style={{ "maxWidth": "250px", "margin": "0 auto", "border": "6px solid #18241E", "borderRadius": "28px", "padding": "16px 14px", "background": "#FAF8F4" }}>
-                  <div style={{ "fontSize": "11px", "color": "#5E5A52" }}>
+            <div style={{ "flex": "1 1 460px", "minWidth": "0", "background": "linear-gradient(160deg,var(--vert-doux),var(--laiton-doux))", "borderRadius": "28px", "padding": "32px" }}>
+              <div style={{ "background": "var(--carte)", "border": "1px solid var(--trait)", "borderRadius": "20px", "boxShadow": "0 1px 2px rgba(0,0,0,.03), 0 18px 40px -22px rgba(0,0,0,.18)", "padding": "20px" }}>
+                <div style={{ "maxWidth": "250px", "margin": "0 auto", "border": "6px solid var(--vert-trait)", "borderRadius": "28px", "padding": "16px 14px", "background": "var(--creux)" }}>
+                  <div style={{ "fontSize": "11px", "color": "var(--texte-3)" }}>
                     {"Suivi de votre voiture"}
                   </div>
                   <strong style={{ "display": "block", "fontSize": "15px", "margin": "2px 0 8px" }}>
                     {"Super 5 Baccara"}
                   </strong>
-                  <div style={{ "height": "6px", "background": "#ECE7DE", "borderRadius": "6px", "overflow": "hidden", "marginBottom": "8px" }}>
-                    <div style={{ "width": "60%", "height": "100%", "background": "#1E5B44" }}></div>
+                  <div style={{ "height": "6px", "background": "var(--creux)", "borderRadius": "6px", "overflow": "hidden", "marginBottom": "8px" }}>
+                    <div style={{ "width": "60%", "height": "100%", "background": "var(--vert-trait)" }}></div>
                   </div>
                   <div style={{ "display": "flex", "alignItems": "center", "gap": "10px", "fontSize": "12px", "padding": "5px 0" }}>
-                    <span style={{ "width": "14px", "height": "14px", "borderRadius": "50%", "border": "2px solid #1E5B44", "background": "#1E5B44", "flex": "none" }}></span>
+                    <span style={{ "width": "14px", "height": "14px", "borderRadius": "50%", "border": "2px solid var(--vert-trait)", "background": "var(--plein)", "flex": "none" }}></span>
                     {"Réception signée"}
                   </div>
                   <div style={{ "display": "flex", "alignItems": "center", "gap": "10px", "fontSize": "12px", "padding": "5px 0" }}>
-                    <span style={{ "width": "14px", "height": "14px", "borderRadius": "50%", "border": "2px solid #1E5B44", "background": "#1E5B44", "flex": "none" }}></span>
+                    <span style={{ "width": "14px", "height": "14px", "borderRadius": "50%", "border": "2px solid var(--vert-trait)", "background": "var(--plein)", "flex": "none" }}></span>
                     {"Démontage et photos"}
                   </div>
                   <div style={{ "display": "flex", "alignItems": "center", "gap": "10px", "fontSize": "12px", "padding": "5px 0" }}>
-                    <span style={{ "width": "14px", "height": "14px", "borderRadius": "50%", "border": "2px solid #1E5B44", "background": "#1E5B44", "flex": "none" }}></span>
+                    <span style={{ "width": "14px", "height": "14px", "borderRadius": "50%", "border": "2px solid var(--vert-trait)", "background": "var(--plein)", "flex": "none" }}></span>
                     {"Soudure bas de caisse"}
                   </div>
                   <div style={{ "display": "flex", "alignItems": "center", "gap": "10px", "fontSize": "12px", "padding": "5px 0" }}>
-                    <span style={{ "width": "14px", "height": "14px", "borderRadius": "50%", "border": "2px solid #1E5B44", "background": "#FFFFFF", "flex": "none" }}></span>
+                    <span style={{ "width": "14px", "height": "14px", "borderRadius": "50%", "border": "2px solid var(--vert-trait)", "background": "var(--carte)", "flex": "none" }}></span>
                     {"Peinture"}
                   </div>
                   <div style={{ "display": "flex", "alignItems": "center", "gap": "10px", "fontSize": "12px", "padding": "5px 0" }}>
-                    <span style={{ "width": "14px", "height": "14px", "borderRadius": "50%", "border": "2px solid #1E5B44", "background": "#FFFFFF", "flex": "none" }}></span>
+                    <span style={{ "width": "14px", "height": "14px", "borderRadius": "50%", "border": "2px solid var(--vert-trait)", "background": "var(--carte)", "flex": "none" }}></span>
                     {"Restitution"}
                   </div>
-                  <div style={{ "marginTop": "8px", "background": "#C9A45C", "color": "#0F3B2C", "textAlign": "center", "borderRadius": "10px", "padding": "8px", "fontSize": "12px", "fontWeight": "700" }}>
+                  <div style={{ "marginTop": "8px", "background": "var(--laiton)", "color": "var(--sur-plein)", "textAlign": "center", "borderRadius": "10px", "padding": "8px", "fontSize": "12px", "fontWeight": "700" }}>
                     {"Signer le devis plancher"}
                   </div>
                 </div>
@@ -776,33 +726,33 @@ export default class Ecran extends Component {
         </section>
         {" "}
         <section id="efacture" style={{ "padding": "40px 32px" }}>
-          <div style={{ "maxWidth": "1240px", "margin": "0 auto", "background": "#EEF4F0", "borderRadius": "36px", "padding": "56px 48px" }}>
+          <div style={{ "maxWidth": "1240px", "margin": "0 auto", "background": "var(--vert-doux)", "borderRadius": "36px", "padding": "56px 48px" }}>
             {" "}
             <div style={{ "display": "flex", "flexWrap": "wrap", "justifyContent": "space-between", "alignItems": "flex-end", "gap": "24px", "marginBottom": "32px" }}>
               <div style={{ "flex": "1 1 520px" }}>
-                <p style={{ "margin": "0 0 10px", "fontFamily": "'IBM Plex Mono', monospace", "fontSize": "12px", "letterSpacing": ".14em", "textTransform": "uppercase", "color": "#1E5B44" }}>
+                <p style={{ "margin": "0 0 10px", "fontFamily": "'IBM Plex Mono', monospace", "fontSize": "12px", "letterSpacing": ".14em", "textTransform": "uppercase", "color": "var(--vert)" }}>
                   {"Facture électronique"}
                 </p>
                 <h2 style={{ "margin": "0 0 12px", "fontFamily": "Archivo", "fontWeight": "800", "fontSize": "40px", "lineHeight": "1.1" }}>
                   {"La réforme, sans y penser."}
                 </h2>
-                <p style={{ "margin": "0", "fontSize": "17px", "lineHeight": "1.6", "color": "#3D3A35", "maxWidth": "620px" }}>
+                <p style={{ "margin": "0", "fontSize": "17px", "lineHeight": "1.6", "color": "var(--texte-2)", "maxWidth": "620px" }}>
                   {"Toutes les entreprises reçoivent déjà leurs factures en électronique. Les PME devront les émettre en 2027. Atelio s’en occupe."}
                 </p>
               </div>
               <div style={{ "display": "flex", "flexWrap": "wrap", "gap": "14px", "alignItems": "center" }}>
-                <a href="/inscription" style={{ "display": "inline-flex", "alignItems": "center", "justifyContent": "center", "gap": "8px", "minHeight": "52px", "padding": "0 26px", "borderRadius": "14px", "background": "#0F3B2C", "color": "#F5F0E4", "textDecoration": "none", "fontWeight": "600", "fontSize": "16px" }}>
+                <a href="/inscription" style={{ "display": "inline-flex", "alignItems": "center", "justifyContent": "center", "gap": "8px", "minHeight": "52px", "padding": "0 26px", "borderRadius": "14px", "background": "var(--plein)", "color": "var(--sur-plein)", "textDecoration": "none", "fontWeight": "600", "fontSize": "16px" }}>
                   {"Essayer Atelio"}
                 </a>
-                <a href="/direction" style={{ "color": "#1E5B44", "fontWeight": "600" }}>
+                <a href="/direction" style={{ "color": "var(--vert)", "fontWeight": "600" }}>
                   {"Lire le guide de la réforme"}
                 </a>
               </div>
             </div>
             {" "}
-            <div style={{ "display": "grid", "gridTemplateColumns": "repeat(auto-fit, minmax(260px, 1fr))", "gap": "16px" }}>
-              <div style={{ "background": "#FFFFFF", "border": "1px solid #ECE7DE", "borderRadius": "20px", "boxShadow": "0 1px 2px rgba(24,36,30,.03), 0 18px 40px -22px rgba(24,36,30,.18)", "padding": "26px" }}>
-                <span style={{ "width": "46px", "height": "46px", "borderRadius": "14px", "background": "#E6F0EA", "color": "#1E5B44", "display": "flex", "alignItems": "center", "justifyContent": "center", "marginBottom": "14px" }}>
+            <div style={{ "display": "grid", "gridTemplateColumns": "repeat(auto-fit, minmax(min(100%, 260px), 1fr))", "gap": "16px" }}>
+              <div style={{ "background": "var(--carte)", "border": "1px solid var(--trait)", "borderRadius": "20px", "boxShadow": "0 1px 2px rgba(0,0,0,.03), 0 18px 40px -22px rgba(0,0,0,.18)", "padding": "26px" }}>
+                <span style={{ "width": "46px", "height": "46px", "borderRadius": "14px", "background": "var(--vert-doux)", "color": "var(--vert)", "display": "flex", "alignItems": "center", "justifyContent": "center", "marginBottom": "14px" }}>
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"></path>
                   </svg>
@@ -810,12 +760,12 @@ export default class Ecran extends Component {
                 <h3 style={{ "margin": "0 0 8px", "fontSize": "19px", "fontWeight": "600" }}>
                   {"Conforme dès aujourd’hui"}
                 </h3>
-                <p style={{ "margin": "0", "fontSize": "15px", "lineHeight": "1.55", "color": "#3D3A35" }}>
+                <p style={{ "margin": "0", "fontSize": "15px", "lineHeight": "1.55", "color": "var(--texte-2)" }}>
                   {"Réception des factures fournisseurs active depuis septembre 2026, émission prête pour 2027."}
                 </p>
               </div>
-              <div style={{ "background": "#FFFFFF", "border": "1px solid #ECE7DE", "borderRadius": "20px", "boxShadow": "0 1px 2px rgba(24,36,30,.03), 0 18px 40px -22px rgba(24,36,30,.18)", "padding": "26px" }}>
-                <span style={{ "width": "46px", "height": "46px", "borderRadius": "14px", "background": "#E6F0EA", "color": "#1E5B44", "display": "flex", "alignItems": "center", "justifyContent": "center", "marginBottom": "14px" }}>
+              <div style={{ "background": "var(--carte)", "border": "1px solid var(--trait)", "borderRadius": "20px", "boxShadow": "0 1px 2px rgba(0,0,0,.03), 0 18px 40px -22px rgba(0,0,0,.18)", "padding": "26px" }}>
+                <span style={{ "width": "46px", "height": "46px", "borderRadius": "14px", "background": "var(--vert-doux)", "color": "var(--vert)", "display": "flex", "alignItems": "center", "justifyContent": "center", "marginBottom": "14px" }}>
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M6 2h9l5 5v15H6z"></path>
                     <path d="M14 2v6h6"></path>
@@ -824,12 +774,12 @@ export default class Ecran extends Component {
                 <h3 style={{ "margin": "0 0 8px", "fontSize": "19px", "fontWeight": "600" }}>
                   {"Rien à ressaisir"}
                 </h3>
-                <p style={{ "margin": "0", "fontSize": "15px", "lineHeight": "1.55", "color": "#3D3A35" }}>
+                <p style={{ "margin": "0", "fontSize": "15px", "lineHeight": "1.55", "color": "var(--texte-2)" }}>
                   {"Les factures partent vers la plateforme agréée que vous choisissez, les achats arrivent directement dans Atelio."}
                 </p>
               </div>
-              <div style={{ "background": "#FFFFFF", "border": "1px solid #ECE7DE", "borderRadius": "20px", "boxShadow": "0 1px 2px rgba(24,36,30,.03), 0 18px 40px -22px rgba(24,36,30,.18)", "padding": "26px" }}>
-                <span style={{ "width": "46px", "height": "46px", "borderRadius": "14px", "background": "#E6F0EA", "color": "#1E5B44", "display": "flex", "alignItems": "center", "justifyContent": "center", "marginBottom": "14px" }}>
+              <div style={{ "background": "var(--carte)", "border": "1px solid var(--trait)", "borderRadius": "20px", "boxShadow": "0 1px 2px rgba(0,0,0,.03), 0 18px 40px -22px rgba(0,0,0,.18)", "padding": "26px" }}>
+                <span style={{ "width": "46px", "height": "46px", "borderRadius": "14px", "background": "var(--vert-doux)", "color": "var(--vert)", "display": "flex", "alignItems": "center", "justifyContent": "center", "marginBottom": "14px" }}>
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M3 7l9-4 9 4-9 4z"></path>
                     <path d="M3 7v10l9 4 9-4V7"></path>
@@ -838,7 +788,7 @@ export default class Ecran extends Component {
                 <h3 style={{ "margin": "0 0 8px", "fontSize": "19px", "fontWeight": "600" }}>
                   {"Archivées 10 ans"}
                 </h3>
-                <p style={{ "margin": "0", "fontSize": "15px", "lineHeight": "1.55", "color": "#3D3A35" }}>
+                <p style={{ "margin": "0", "fontSize": "15px", "lineHeight": "1.55", "color": "var(--texte-2)" }}>
                   {"Numérotation continue, journal des modifications, export FEC pour le contrôle fiscal."}
                 </p>
               </div>
@@ -849,31 +799,31 @@ export default class Ecran extends Component {
         <section id="prix" style={{ "maxWidth": "1240px", "margin": "0 auto", "padding": "70px 32px 30px" }}>
           {" "}
           <div style={{ "textAlign": "center", "marginBottom": "30px" }}>
-            <p style={{ "margin": "0 0 10px", "fontFamily": "'IBM Plex Mono', monospace", "fontSize": "12px", "letterSpacing": ".14em", "textTransform": "uppercase", "color": "#1E5B44" }}>
+            <p style={{ "margin": "0 0 10px", "fontFamily": "'IBM Plex Mono', monospace", "fontSize": "12px", "letterSpacing": ".14em", "textTransform": "uppercase", "color": "var(--vert)" }}>
               {"Tarifs"}
             </p>
             <h2 style={{ "margin": "0 0 18px", "fontFamily": "Archivo", "fontWeight": "800", "fontSize": "44px" }}>
               {"Simple, sans surprise."}
             </h2>
             {" "}
-            <div style={{ "display": "inline-flex", "background": "#F1EDE6", "borderRadius": "30px", "padding": "5px" }}>
+            <div data-onglets style={{ "display": "inline-flex", "background": "var(--creux)", "borderRadius": "30px", "padding": "5px" }}>
               {list(v.periods).map((p: any, __i: number) => (
                 <Fragment key={__i}>
                 <button type="button" onClick={p?.pick} aria-pressed={p?.on} style={sx(p?.style)}>
                   {p?.label}
                 </button>
                 </Fragment>
-              ))}
+              ))}<Pastille />
             </div>
             {" "}
-            <p style={{ "margin": "10px 0 0", "fontSize": "14px", "color": "#1E5B44", "fontWeight": "600" }}>
+            <p style={{ "margin": "10px 0 0", "fontSize": "14px", "color": "var(--vert)", "fontWeight": "600" }}>
               {"2 mois offerts en annuel"}
             </p>
           </div>
           {" "}
-          <div style={{ "display": "flex", "flexWrap": "wrap", "alignItems": "center", "justifyContent": "space-between", "gap": "16px", "background": "#0F3B2C", "color": "#F5F0E4", "borderRadius": "24px", "padding": "24px 30px", "marginBottom": "22px" }}>
+          <div style={{ "display": "flex", "flexWrap": "wrap", "alignItems": "center", "justifyContent": "space-between", "gap": "16px", "background": "var(--panneau)", "color": "var(--texte)", "borderRadius": "24px", "padding": "24px 30px", "marginBottom": "22px" }}>
             <div>
-              <span style={{ "display": "inline-block", "background": "#C9A45C", "color": "#0F3B2C", "borderRadius": "20px", "padding": "4px 12px", "fontSize": "12px", "fontWeight": "700", "marginBottom": "8px" }}>
+              <span style={{ "display": "inline-block", "background": "var(--laiton)", "color": "var(--sur-plein)", "borderRadius": "20px", "padding": "4px 12px", "fontSize": "12px", "fontWeight": "700", "marginBottom": "8px" }}>
                 {"Offre de lancement"}
               </span>
               <strong style={{ "display": "block", "fontSize": "22px", "fontWeight": "600" }}>
@@ -883,16 +833,16 @@ export default class Ecran extends Component {
                 {"Pour les 100 premiers garages inscrits · formule Pro complète · prix garanti tant que l’abonnement reste actif"}
               </span>
             </div>
-            <a href="/inscription" style={{ "display": "inline-flex", "alignItems": "center", "minHeight": "52px", "padding": "0 24px", "borderRadius": "14px", "background": "#C9A45C", "color": "#0F3B2C", "textDecoration": "none", "fontWeight": "700", "fontSize": "16px" }}>
+            <a href="/inscription" style={{ "display": "inline-flex", "alignItems": "center", "minHeight": "52px", "padding": "0 24px", "borderRadius": "14px", "background": "var(--laiton)", "color": "var(--sur-plein)", "textDecoration": "none", "fontWeight": "700", "fontSize": "16px" }}>
               {"Réserver ma place"}
             </a>
           </div>
-          <div style={{ "display": "grid", "gridTemplateColumns": "repeat(auto-fit, minmax(300px, 1fr))", "gap": "20px", "alignItems": "start" }}>
-            <div style={{ "position": "relative", "background": "#FFFFFF", "border": "1px solid #ECE7DE", "borderRadius": "24px", "padding": "30px", "display": "flex", "flexDirection": "column", "gap": "14px", "boxShadow": "0 18px 40px -24px rgba(24,36,30,.2)" }}>
+          <div style={{ "display": "grid", "gridTemplateColumns": "repeat(auto-fit, minmax(min(100%, 300px), 1fr))", "gap": "20px", "alignItems": "start" }}>
+            <div style={{ "position": "relative", "background": "var(--carte)", "border": "1px solid var(--trait)", "borderRadius": "24px", "padding": "30px", "display": "flex", "flexDirection": "column", "gap": "14px", "boxShadow": "0 18px 40px -24px rgba(0,0,0,.2)" }}>
               <h3 style={{ "margin": "0", "fontSize": "22px", "fontWeight": "600" }}>
                 {"Essentiel"}
               </h3>
-              <span style={{ "fontSize": "14px", "color": "#5E5A52" }}>
+              <span style={{ "fontSize": "14px", "color": "var(--texte-3)" }}>
                 {"Pour démarrer simplement"}
               </span>
               <div>
@@ -900,16 +850,16 @@ export default class Ecran extends Component {
                   {v.pE}{" €"}
                 </span>
                 {" "}
-                <span style={{ "fontSize": "15px", "color": "#5E5A52" }}>
+                <span style={{ "fontSize": "15px", "color": "var(--texte-3)" }}>
                   {"HT "}{v.per}
                 </span>
               </div>
-              <a href="/inscription" style={{ "display": "inline-flex", "alignItems": "center", "justifyContent": "center", "minHeight": "52px", "padding": "0 22px", "borderRadius": "14px", "border": "1.5px solid #CFC8BB", "background": "#FFFFFF", "color": "#18241E", "textDecoration": "none", "fontWeight": "600", "fontSize": "16px" }}>
+              <a href="/inscription" style={{ "display": "inline-flex", "alignItems": "center", "justifyContent": "center", "minHeight": "52px", "padding": "0 22px", "borderRadius": "14px", "border": "1.5px solid var(--trait-fort)", "background": "var(--carte)", "color": "var(--texte)", "textDecoration": "none", "fontWeight": "600", "fontSize": "16px" }}>
                 {"Commencer l’essai"}
               </a>
               <ul style={{ "margin": "6px 0 0", "padding": "0", "listStyle": "none", "display": "flex", "flexDirection": "column", "gap": "10px", "fontSize": "15px" }}>
                 <li style={{ "display": "flex", "gap": "10px", "alignItems": "flex-start" }}>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E5B44" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--vert)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M5 12l5 5 9-10"></path>
                   </svg>
                   <span>
@@ -917,7 +867,7 @@ export default class Ecran extends Component {
                   </span>
                 </li>
                 <li style={{ "display": "flex", "gap": "10px", "alignItems": "flex-start" }}>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E5B44" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--vert)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M5 12l5 5 9-10"></path>
                   </svg>
                   <span>
@@ -925,7 +875,7 @@ export default class Ecran extends Component {
                   </span>
                 </li>
                 <li style={{ "display": "flex", "gap": "10px", "alignItems": "flex-start" }}>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E5B44" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--vert)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M5 12l5 5 9-10"></path>
                   </svg>
                   <span>
@@ -933,7 +883,7 @@ export default class Ecran extends Component {
                   </span>
                 </li>
                 <li style={{ "display": "flex", "gap": "10px", "alignItems": "flex-start" }}>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E5B44" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--vert)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M5 12l5 5 9-10"></path>
                   </svg>
                   <span>
@@ -942,14 +892,14 @@ export default class Ecran extends Component {
                 </li>
               </ul>
             </div>
-            <div style={{ "position": "relative", "background": "#FFFFFF", "border": "2px solid #1E5B44", "borderRadius": "24px", "padding": "30px", "display": "flex", "flexDirection": "column", "gap": "14px", "boxShadow": "0 18px 40px -24px rgba(24,36,30,.2)" }}>
-              <span style={{ "position": "absolute", "top": "-13px", "left": "24px", "background": "#C9A45C", "color": "#0F3B2C", "borderRadius": "20px", "padding": "4px 12px", "fontSize": "12px", "fontWeight": "700" }}>
+            <div style={{ "position": "relative", "background": "var(--carte)", "border": "2px solid var(--vert-trait)", "borderRadius": "24px", "padding": "30px", "display": "flex", "flexDirection": "column", "gap": "14px", "boxShadow": "0 18px 40px -24px rgba(0,0,0,.2)" }}>
+              <span style={{ "position": "absolute", "top": "-13px", "left": "24px", "background": "var(--laiton)", "color": "var(--sur-plein)", "borderRadius": "20px", "padding": "4px 12px", "fontSize": "12px", "fontWeight": "700" }}>
                 {"Le plus choisi"}
               </span>
               <h3 style={{ "margin": "0", "fontSize": "22px", "fontWeight": "600" }}>
                 {"Pro"}
               </h3>
-              <span style={{ "fontSize": "14px", "color": "#5E5A52" }}>
+              <span style={{ "fontSize": "14px", "color": "var(--texte-3)" }}>
                 {"Tout l’atelier dans Atelio"}
               </span>
               <div>
@@ -957,16 +907,16 @@ export default class Ecran extends Component {
                   {v.pP}{" €"}
                 </span>
                 {" "}
-                <span style={{ "fontSize": "15px", "color": "#5E5A52" }}>
+                <span style={{ "fontSize": "15px", "color": "var(--texte-3)" }}>
                   {"HT "}{v.per}
                 </span>
               </div>
-              <a href="/inscription" style={{ "display": "inline-flex", "alignItems": "center", "justifyContent": "center", "gap": "8px", "minHeight": "52px", "padding": "0 26px", "borderRadius": "14px", "background": "#0F3B2C", "color": "#F5F0E4", "textDecoration": "none", "fontWeight": "600", "fontSize": "16px" }}>
+              <a href="/inscription" style={{ "display": "inline-flex", "alignItems": "center", "justifyContent": "center", "gap": "8px", "minHeight": "52px", "padding": "0 26px", "borderRadius": "14px", "background": "var(--plein)", "color": "var(--sur-plein)", "textDecoration": "none", "fontWeight": "600", "fontSize": "16px" }}>
                 {"Commencer l’essai"}
               </a>
               <ul style={{ "margin": "6px 0 0", "padding": "0", "listStyle": "none", "display": "flex", "flexDirection": "column", "gap": "10px", "fontSize": "15px" }}>
                 <li style={{ "display": "flex", "gap": "10px", "alignItems": "flex-start" }}>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E5B44" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--vert)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M5 12l5 5 9-10"></path>
                   </svg>
                   <span>
@@ -974,7 +924,7 @@ export default class Ecran extends Component {
                   </span>
                 </li>
                 <li style={{ "display": "flex", "gap": "10px", "alignItems": "flex-start" }}>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E5B44" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--vert)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M5 12l5 5 9-10"></path>
                   </svg>
                   <span>
@@ -982,7 +932,7 @@ export default class Ecran extends Component {
                   </span>
                 </li>
                 <li style={{ "display": "flex", "gap": "10px", "alignItems": "flex-start" }}>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E5B44" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--vert)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M5 12l5 5 9-10"></path>
                   </svg>
                   <span>
@@ -990,7 +940,7 @@ export default class Ecran extends Component {
                   </span>
                 </li>
                 <li style={{ "display": "flex", "gap": "10px", "alignItems": "flex-start" }}>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E5B44" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--vert)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M5 12l5 5 9-10"></path>
                   </svg>
                   <span>
@@ -998,7 +948,7 @@ export default class Ecran extends Component {
                   </span>
                 </li>
                 <li style={{ "display": "flex", "gap": "10px", "alignItems": "flex-start" }}>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E5B44" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--vert)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M5 12l5 5 9-10"></path>
                   </svg>
                   <span>
@@ -1007,11 +957,11 @@ export default class Ecran extends Component {
                 </li>
               </ul>
             </div>
-            <div style={{ "position": "relative", "background": "#FFFFFF", "border": "1px solid #ECE7DE", "borderRadius": "24px", "padding": "30px", "display": "flex", "flexDirection": "column", "gap": "14px", "boxShadow": "0 18px 40px -24px rgba(24,36,30,.2)" }}>
+            <div style={{ "position": "relative", "background": "var(--carte)", "border": "1px solid var(--trait)", "borderRadius": "24px", "padding": "30px", "display": "flex", "flexDirection": "column", "gap": "14px", "boxShadow": "0 18px 40px -24px rgba(0,0,0,.2)" }}>
               <h3 style={{ "margin": "0", "fontSize": "22px", "fontWeight": "600" }}>
                 {"Atelier+"}
               </h3>
-              <span style={{ "fontSize": "14px", "color": "#5E5A52" }}>
+              <span style={{ "fontSize": "14px", "color": "var(--texte-3)" }}>
                 {"Pour les ateliers qui grandissent"}
               </span>
               <div>
@@ -1019,16 +969,16 @@ export default class Ecran extends Component {
                   {v.pA}{" €"}
                 </span>
                 {" "}
-                <span style={{ "fontSize": "15px", "color": "#5E5A52" }}>
+                <span style={{ "fontSize": "15px", "color": "var(--texte-3)" }}>
                   {"HT "}{v.per}
                 </span>
               </div>
-              <a href="/inscription" style={{ "display": "inline-flex", "alignItems": "center", "justifyContent": "center", "minHeight": "52px", "padding": "0 22px", "borderRadius": "14px", "border": "1.5px solid #CFC8BB", "background": "#FFFFFF", "color": "#18241E", "textDecoration": "none", "fontWeight": "600", "fontSize": "16px" }}>
+              <a href="/inscription" style={{ "display": "inline-flex", "alignItems": "center", "justifyContent": "center", "minHeight": "52px", "padding": "0 22px", "borderRadius": "14px", "border": "1.5px solid var(--trait-fort)", "background": "var(--carte)", "color": "var(--texte)", "textDecoration": "none", "fontWeight": "600", "fontSize": "16px" }}>
                 {"Commencer l’essai"}
               </a>
               <ul style={{ "margin": "6px 0 0", "padding": "0", "listStyle": "none", "display": "flex", "flexDirection": "column", "gap": "10px", "fontSize": "15px" }}>
                 <li style={{ "display": "flex", "gap": "10px", "alignItems": "flex-start" }}>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E5B44" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--vert)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M5 12l5 5 9-10"></path>
                   </svg>
                   <span>
@@ -1036,7 +986,7 @@ export default class Ecran extends Component {
                   </span>
                 </li>
                 <li style={{ "display": "flex", "gap": "10px", "alignItems": "flex-start" }}>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E5B44" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--vert)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M5 12l5 5 9-10"></path>
                   </svg>
                   <span>
@@ -1044,7 +994,7 @@ export default class Ecran extends Component {
                   </span>
                 </li>
                 <li style={{ "display": "flex", "gap": "10px", "alignItems": "flex-start" }}>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E5B44" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--vert)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M5 12l5 5 9-10"></path>
                   </svg>
                   <span>
@@ -1052,7 +1002,7 @@ export default class Ecran extends Component {
                   </span>
                 </li>
                 <li style={{ "display": "flex", "gap": "10px", "alignItems": "flex-start" }}>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E5B44" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--vert)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M5 12l5 5 9-10"></path>
                   </svg>
                   <span>
@@ -1060,7 +1010,7 @@ export default class Ecran extends Component {
                   </span>
                 </li>
                 <li style={{ "display": "flex", "gap": "10px", "alignItems": "flex-start" }}>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E5B44" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--vert)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M5 12l5 5 9-10"></path>
                   </svg>
                   <span>
@@ -1071,15 +1021,15 @@ export default class Ecran extends Component {
             </div>
           </div>
           {" "}
-          <p style={{ "margin": "16px 0 0", "textAlign": "center", "fontSize": "14px", "color": "#5E5A52" }}>
+          <p style={{ "margin": "16px 0 0", "textAlign": "center", "fontSize": "14px", "color": "var(--texte-3)" }}>
             {"L’espace client reste gratuit pour vos clients. 30 jours d’essai offerts, sans engagement."}
           </p>
         </section>
         {" "}
         <section style={{ "maxWidth": "1240px", "margin": "0 auto", "padding": "50px 32px" }}>
-          <div style={{ "background": "#FFFFFF", "border": "1px solid #ECE7DE", "borderRadius": "20px", "boxShadow": "0 1px 2px rgba(24,36,30,.03), 0 18px 40px -22px rgba(24,36,30,.18)", "padding": "40px", "display": "flex", "flexWrap": "wrap", "alignItems": "center", "gap": "36px" }}>
+          <div style={{ "background": "var(--carte)", "border": "1px solid var(--trait)", "borderRadius": "20px", "boxShadow": "0 1px 2px rgba(0,0,0,.03), 0 18px 40px -22px rgba(0,0,0,.18)", "padding": "40px", "display": "flex", "flexWrap": "wrap", "alignItems": "center", "gap": "36px" }}>
             {" "}
-            <div style={{ "flex": "none", "width": "140px", "height": "140px", "borderRadius": "50%", "background": "linear-gradient(160deg,#DCEBE2,#F1E6CC)", "display": "flex", "alignItems": "center", "justifyContent": "center", "color": "#1E5B44" }}>
+            <div style={{ "flex": "none", "width": "140px", "height": "140px", "borderRadius": "50%", "background": "linear-gradient(160deg,var(--vert-doux),var(--laiton-doux))", "display": "flex", "alignItems": "center", "justifyContent": "center", "color": "var(--vert)" }}>
               <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <circle cx="9" cy="8" r="3.5"></circle>
                 <path d="M2 20c.8-3.5 3.6-5 7-5s6.2 1.5 7 5"></path>
@@ -1091,7 +1041,7 @@ export default class Ecran extends Component {
               <h2 style={{ "margin": "0 0 10px", "fontFamily": "Archivo", "fontWeight": "800", "fontSize": "32px" }}>
                 {"Créé avec des passionnés d’ateliers."}
               </h2>
-              <p style={{ "margin": "0 0 16px", "fontSize": "17px", "lineHeight": "1.6", "color": "#3D3A35" }}>
+              <p style={{ "margin": "0 0 16px", "fontSize": "17px", "lineHeight": "1.6", "color": "var(--texte-2)" }}>
                 {"Atelio est né dans le monde des voitures de collection. Une question, une idée ? On vous répond, et vos retours décident des prochaines mises à jour."}
               </p>
               <div style={{ "display": "flex", "flexWrap": "wrap", "gap": "18px", "fontSize": "15px", "fontWeight": "600" }}>
@@ -1108,45 +1058,45 @@ export default class Ecran extends Component {
         </section>
         {" "}
         <section style={{ "padding": "30px 32px 70px" }}>
-          <div style={{ "maxWidth": "1240px", "margin": "0 auto", "textAlign": "center", "background": "linear-gradient(160deg,#EEF4F0,#F6EFDF)", "borderRadius": "36px", "padding": "64px 32px" }}>
+          <div style={{ "maxWidth": "1240px", "margin": "0 auto", "textAlign": "center", "background": "linear-gradient(160deg,var(--vert-doux),var(--laiton-doux))", "borderRadius": "36px", "padding": "64px 32px" }}>
             {" "}
             <h2 style={{ "margin": "0 0 14px", "fontFamily": "Archivo", "fontWeight": "800", "fontSize": "44px", "lineHeight": "1.08" }}>
               {"Prêt à gagner du temps dès lundi ?"}
             </h2>
-            <p style={{ "margin": "0 0 26px", "fontSize": "18px", "color": "#3D3A35" }}>
+            <p style={{ "margin": "0 0 26px", "fontSize": "18px", "color": "var(--texte-2)" }}>
               {"30 jours offerts, sans carte bancaire. Import de vos données inclus."}
             </p>
             {" "}
             <div style={{ "display": "flex", "flexWrap": "wrap", "gap": "12px", "justifyContent": "center" }}>
-              <a href="/inscription" style={{ "display": "inline-flex", "alignItems": "center", "justifyContent": "center", "gap": "8px", "minHeight": "52px", "padding": "0 26px", "borderRadius": "14px", "background": "#0F3B2C", "color": "#F5F0E4", "textDecoration": "none", "fontWeight": "600", "fontSize": "16px" }}>
+              <a href="/inscription" style={{ "display": "inline-flex", "alignItems": "center", "justifyContent": "center", "gap": "8px", "minHeight": "52px", "padding": "0 26px", "borderRadius": "14px", "background": "var(--plein)", "color": "var(--sur-plein)", "textDecoration": "none", "fontWeight": "600", "fontSize": "16px" }}>
                 {"Démarrer gratuitement"}
               </a>
-              <a href="#prix" style={{ "display": "inline-flex", "alignItems": "center", "justifyContent": "center", "minHeight": "52px", "padding": "0 22px", "borderRadius": "14px", "border": "1.5px solid #CFC8BB", "background": "#FFFFFF", "color": "#18241E", "textDecoration": "none", "fontWeight": "600", "fontSize": "16px" }}>
+              <a href="#prix" style={{ "display": "inline-flex", "alignItems": "center", "justifyContent": "center", "minHeight": "52px", "padding": "0 22px", "borderRadius": "14px", "border": "1.5px solid var(--trait-fort)", "background": "var(--carte)", "color": "var(--texte)", "textDecoration": "none", "fontWeight": "600", "fontSize": "16px" }}>
                 {"Voir les tarifs"}
               </a>
-              <a href="/direction" style={{ "display": "inline-flex", "alignItems": "center", "justifyContent": "center", "minHeight": "52px", "padding": "0 22px", "borderRadius": "14px", "border": "1.5px solid #CFC8BB", "background": "#FFFFFF", "color": "#18241E", "textDecoration": "none", "fontWeight": "600", "fontSize": "16px" }}>
+              <a href="/direction" style={{ "display": "inline-flex", "alignItems": "center", "justifyContent": "center", "minHeight": "52px", "padding": "0 22px", "borderRadius": "14px", "border": "1.5px solid var(--trait-fort)", "background": "var(--carte)", "color": "var(--texte)", "textDecoration": "none", "fontWeight": "600", "fontSize": "16px" }}>
                 {"Parler au support"}
               </a>
             </div>
           </div>
         </section>
         {" "}
-        <footer style={{ "borderTop": "1px solid #ECE7DE", "background": "#FAF8F4" }}>
+        <footer style={{ "borderTop": "1px solid var(--trait)", "background": "var(--creux)" }}>
           <div style={{ "maxWidth": "1240px", "margin": "0 auto", "padding": "48px 32px 28px", "display": "flex", "flexWrap": "wrap", "gap": "32px" }}>
             {" "}
             <div style={{ "flex": "1 1 260px" }}>
               <div style={{ "display": "flex", "alignItems": "center", "gap": "10px" }}>
                 <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Atelio" style={{ "flex": "none", "display": "block" }}>
-                  <circle cx="20" cy="20" r="18" fill="none" stroke="#C9A45C" strokeWidth="2"></circle>
-                  <path d="M12.5 29 L20 11.5 L27.5 29" fill="none" stroke="#C9A45C" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"></path>
-                  <path d="M15.6 23.4 Q20 20.6 24.4 23.4" fill="none" stroke="#1E5B44" strokeWidth="2" strokeLinecap="round"></path>
-                  <circle cx="20" cy="22" r="1.4" fill="#1E5B44"></circle>
+                  <circle cx="20" cy="20" r="18" fill="none" stroke="var(--laiton)" strokeWidth="2"></circle>
+                  <path d="M12.5 29 L20 11.5 L27.5 29" fill="none" stroke="var(--laiton)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"></path>
+                  <path d="M15.6 23.4 Q20 20.6 24.4 23.4" fill="none" stroke="var(--vert)" strokeWidth="2" strokeLinecap="round"></path>
+                  <circle cx="20" cy="22" r="1.4" fill="var(--vert)"></circle>
                 </svg>
                 <strong style={{ "fontFamily": "Archivo", "fontSize": "18px", "letterSpacing": ".04em", "textTransform": "uppercase" }}>
                   {"Atelio"}
                 </strong>
               </div>
-              <p style={{ "margin": "12px 0 0", "fontSize": "14px", "color": "#5E5A52", "maxWidth": "260px" }}>
+              <p style={{ "margin": "12px 0 0", "fontSize": "14px", "color": "var(--texte-3)", "maxWidth": "260px" }}>
                 {"Le logiciel de gestion des ateliers de voitures de collection."}
               </p>
             </div>
@@ -1154,16 +1104,16 @@ export default class Ecran extends Component {
               <strong style={{ "display": "block", "marginBottom": "12px", "fontSize": "14px" }}>
                 {"Découvrir"}
               </strong>
-              <a href="#" style={{ "display": "block", "color": "#5E5A52", "textDecoration": "none", "fontSize": "14px", "padding": "4px 0" }}>
+              <a href="#" style={{ "display": "block", "color": "var(--texte-3)", "textDecoration": "none", "fontSize": "14px", "padding": "4px 0" }}>
                 {"Produit"}
               </a>
-              <a href="#" style={{ "display": "block", "color": "#5E5A52", "textDecoration": "none", "fontSize": "14px", "padding": "4px 0" }}>
+              <a href="#" style={{ "display": "block", "color": "var(--texte-3)", "textDecoration": "none", "fontSize": "14px", "padding": "4px 0" }}>
                 {"Facture électronique"}
               </a>
-              <a href="#" style={{ "display": "block", "color": "#5E5A52", "textDecoration": "none", "fontSize": "14px", "padding": "4px 0" }}>
+              <a href="#" style={{ "display": "block", "color": "var(--texte-3)", "textDecoration": "none", "fontSize": "14px", "padding": "4px 0" }}>
                 {"Multi-ateliers"}
               </a>
-              <a href="#" style={{ "display": "block", "color": "#5E5A52", "textDecoration": "none", "fontSize": "14px", "padding": "4px 0" }}>
+              <a href="#" style={{ "display": "block", "color": "var(--texte-3)", "textDecoration": "none", "fontSize": "14px", "padding": "4px 0" }}>
                 {"Tarifs"}
               </a>
             </div>
@@ -1171,16 +1121,16 @@ export default class Ecran extends Component {
               <strong style={{ "display": "block", "marginBottom": "12px", "fontSize": "14px" }}>
                 {"Solutions"}
               </strong>
-              <a href="#" style={{ "display": "block", "color": "#5E5A52", "textDecoration": "none", "fontSize": "14px", "padding": "4px 0" }}>
+              <a href="#" style={{ "display": "block", "color": "var(--texte-3)", "textDecoration": "none", "fontSize": "14px", "padding": "4px 0" }}>
                 {"Restauration"}
               </a>
-              <a href="#" style={{ "display": "block", "color": "#5E5A52", "textDecoration": "none", "fontSize": "14px", "padding": "4px 0" }}>
+              <a href="#" style={{ "display": "block", "color": "var(--texte-3)", "textDecoration": "none", "fontSize": "14px", "padding": "4px 0" }}>
                 {"Carrosserie"}
               </a>
-              <a href="#" style={{ "display": "block", "color": "#5E5A52", "textDecoration": "none", "fontSize": "14px", "padding": "4px 0" }}>
+              <a href="#" style={{ "display": "block", "color": "var(--texte-3)", "textDecoration": "none", "fontSize": "14px", "padding": "4px 0" }}>
                 {"Mécanique"}
               </a>
-              <a href="#" style={{ "display": "block", "color": "#5E5A52", "textDecoration": "none", "fontSize": "14px", "padding": "4px 0" }}>
+              <a href="#" style={{ "display": "block", "color": "var(--texte-3)", "textDecoration": "none", "fontSize": "14px", "padding": "4px 0" }}>
                 {"Sellerie"}
               </a>
             </div>
@@ -1188,16 +1138,16 @@ export default class Ecran extends Component {
               <strong style={{ "display": "block", "marginBottom": "12px", "fontSize": "14px" }}>
                 {"Ressources"}
               </strong>
-              <a href="#" style={{ "display": "block", "color": "#5E5A52", "textDecoration": "none", "fontSize": "14px", "padding": "4px 0" }}>
+              <a href="#" style={{ "display": "block", "color": "var(--texte-3)", "textDecoration": "none", "fontSize": "14px", "padding": "4px 0" }}>
                 {"Aide et tutoriels"}
               </a>
-              <a href="#" style={{ "display": "block", "color": "#5E5A52", "textDecoration": "none", "fontSize": "14px", "padding": "4px 0" }}>
+              <a href="#" style={{ "display": "block", "color": "var(--texte-3)", "textDecoration": "none", "fontSize": "14px", "padding": "4px 0" }}>
                 {"Guide de la réforme"}
               </a>
-              <a href="#" style={{ "display": "block", "color": "#5E5A52", "textDecoration": "none", "fontSize": "14px", "padding": "4px 0" }}>
+              <a href="#" style={{ "display": "block", "color": "var(--texte-3)", "textDecoration": "none", "fontSize": "14px", "padding": "4px 0" }}>
                 {"Annuaire des garages"}
               </a>
-              <a href="#" style={{ "display": "block", "color": "#5E5A52", "textDecoration": "none", "fontSize": "14px", "padding": "4px 0" }}>
+              <a href="#" style={{ "display": "block", "color": "var(--texte-3)", "textDecoration": "none", "fontSize": "14px", "padding": "4px 0" }}>
                 {"Contact"}
               </a>
             </div>
@@ -1205,37 +1155,37 @@ export default class Ecran extends Component {
               <strong style={{ "display": "block", "marginBottom": "12px", "fontSize": "14px" }}>
                 {"Informations légales"}
               </strong>
-              <a href="#" style={{ "display": "block", "color": "#5E5A52", "textDecoration": "none", "fontSize": "14px", "padding": "4px 0" }}>
+              <a href="#" style={{ "display": "block", "color": "var(--texte-3)", "textDecoration": "none", "fontSize": "14px", "padding": "4px 0" }}>
                 {"Mentions légales"}
               </a>
-              <a href="#" style={{ "display": "block", "color": "#5E5A52", "textDecoration": "none", "fontSize": "14px", "padding": "4px 0" }}>
+              <a href="#" style={{ "display": "block", "color": "var(--texte-3)", "textDecoration": "none", "fontSize": "14px", "padding": "4px 0" }}>
                 {"Conditions générales"}
               </a>
-              <a href="#" style={{ "display": "block", "color": "#5E5A52", "textDecoration": "none", "fontSize": "14px", "padding": "4px 0" }}>
+              <a href="#" style={{ "display": "block", "color": "var(--texte-3)", "textDecoration": "none", "fontSize": "14px", "padding": "4px 0" }}>
                 {"Confidentialité"}
               </a>
-              <a href="#" style={{ "display": "block", "color": "#5E5A52", "textDecoration": "none", "fontSize": "14px", "padding": "4px 0" }}>
+              <a href="#" style={{ "display": "block", "color": "var(--texte-3)", "textDecoration": "none", "fontSize": "14px", "padding": "4px 0" }}>
                 {"Cookies"}
               </a>
             </div>
           </div>
           {" "}
-          <div style={{ "maxWidth": "1240px", "margin": "0 auto", "padding": "18px 32px 30px", "borderTop": "1px solid #ECE7DE", "fontSize": "13px", "color": "#5E5A52" }}>
+          <div style={{ "maxWidth": "1240px", "margin": "0 auto", "padding": "18px 32px 30px", "borderTop": "1px solid var(--trait)", "fontSize": "13px", "color": "var(--texte-3)" }}>
             {"© 2026 Atelio · [RAISON SOCIALE ET ADRESSE DE L’ÉDITEUR]"}
           </div>
         </footer>
         {" "}
         {v.cookies ? (
           <>
-          <div role="dialog" aria-label="Cookies" style={{ "position": "fixed", "left": "24px", "bottom": "24px", "maxWidth": "420px", "background": "#FFFFFF", "border": "1px solid #ECE7DE", "borderRadius": "18px", "padding": "18px", "boxShadow": "0 24px 60px rgba(15,59,44,.22)", "zIndex": "40", "animation": "popIn .6s cubic-bezier(.34,1.56,.64,1) 1.2s both" }}>
+          <div role="dialog" aria-label="Cookies" style={{ "position": "fixed", "left": "24px", "bottom": "24px", "maxWidth": "420px", "background": "var(--carte)", "border": "1px solid var(--trait)", "borderRadius": "18px", "padding": "18px", "boxShadow": "0 24px 60px rgba(0,0,0,.22)", "zIndex": "40", "animation": "popIn .6s cubic-bezier(.34,1.56,.64,1) 1.2s both" }}>
             <p style={{ "margin": "0 0 12px", "fontSize": "14px", "lineHeight": "1.5" }}>
               {"Nous utilisons des cookies de mesure d’audience. Vous choisissez."}
             </p>
             <div style={{ "display": "flex", "gap": "8px", "justifyContent": "flex-end" }}>
-              <button type="button" onClick={v.closeCookies} style={{ "minHeight": "42px", "padding": "0 16px", "borderRadius": "12px", "border": "1px solid #CFC8BB", "background": "#FFFFFF", "fontWeight": "600" }}>
+              <button type="button" onClick={v.closeCookies} style={{ "minHeight": "42px", "padding": "0 16px", "borderRadius": "12px", "border": "1px solid var(--trait-fort)", "background": "var(--carte)", "fontWeight": "600" }}>
                 {"Refuser"}
               </button>
-              <button type="button" onClick={v.closeCookies} style={{ "minHeight": "42px", "padding": "0 16px", "borderRadius": "12px", "border": "0", "background": "#0F3B2C", "color": "#F5F0E4", "fontWeight": "600" }}>
+              <button type="button" onClick={v.closeCookies} style={{ "minHeight": "42px", "padding": "0 16px", "borderRadius": "12px", "border": "0", "background": "var(--plein)", "color": "var(--sur-plein)", "fontWeight": "600" }}>
                 {"Accepter"}
               </button>
             </div>

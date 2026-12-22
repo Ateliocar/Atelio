@@ -13,6 +13,7 @@ Cette première version reprend fidèlement la **Maquette Atelio v2** (11 écran
 | `/connexion` | Connexion (direction, collaborateur, client) |
 | `/inscription` | Créer mon compte (essai gratuit) |
 | `/creer-mon-garage` | Profil du garage et tarifs |
+| `/atelier` | L’atelier du responsable vu de dessus : 8 bureaux, un agent par bureau, rubriques, documents à déposer |
 | `/direction` | Espace direction / chef d’atelier (33 rubriques) |
 | `/collaborateur` | Appli mobile collaborateur |
 | `/suivi` | Espace client : suivi et accords |
@@ -26,6 +27,24 @@ Cette première version reprend fidèlement la **Maquette Atelio v2** (11 écran
 - Chaque écran est dans `app/<page>/` : `page.tsx` (titre de la page), `Ecran.tsx` (l’écran, en React), `styles.ts` (ses styles et animations).
 - `maquette/` garde les fichiers d’origine de la maquette, et `scripts/convertir-maquette.mjs` les a transformés en pages. Relancer ce script **écrase** les écrans : à ne faire que tant qu’ils n’ont pas été modifiés à la main.
 - La vidéo de présentation est dans `public/video/`.
+
+## L’atelier vu de dessus
+
+- `components/plan/` : le plan (`Monde.tsx`), son cadrage et ses zooms (`camera.ts`).
+- `lib/atelier/plan.ts` : les pièces, les places des voitures et des agents.
+- `lib/atelier/` : planning, suivi des actions, agents, documents rangés, réglages.
+- `scripts/atelier/` : le rendu des images du plan (Blender), puis leur conversion.
+
+Les agents répondent avec Claude si la variable `ANTHROPIC_API_KEY` existe sur le serveur ; sinon ils suivent des règles simples. Un document déposé est lu de la même façon, puis rangé dans le bon bureau. Le fichier lui-même n’est pas gardé.
+
+## Les agents et l’IA
+
+`app/api/agents` fait répondre les agents par Claude (Anthropic), avec les vraies données de l’atelier. Il faut une clé, à créer sur [platform.claude.com](https://platform.claude.com) puis à mettre dans la variable `ANTHROPIC_API_KEY` (sur Vercel : Settings, Environment Variables ; sur son ordinateur : fichier `.env.local`). Ne jamais l’écrire dans le code.
+
+- Sans clé, tout fonctionne : les agents répondent avec les règles de `lib/atelier/agents.ts`.
+- Chaque question est payante. Avant d’ouvrir le site au public, réserver cette adresse aux comptes connectés : aujourd’hui seul un frein par adresse la protège.
+- Les questions et les données de l’atelier envoyées à l’IA sont conservées 30 jours par Anthropic : à indiquer dans la politique de confidentialité.
+- La voix est celle du navigateur.
 
 ## Lancer sur son ordinateur
 
