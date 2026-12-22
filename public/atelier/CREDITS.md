@@ -1,8 +1,6 @@
-# Origine des modèles de l'atelier 3D
+# Origine des images de l'atelier
 
 Tout est sous licence CC0 (domaine public) ou fabriqué pour Atelio : usage commercial permis, sans mention obligatoire.
 
-- Personnages (`personnes/`) : formes, vêtements et peaux de [MakeHuman](http://www.makehumancommunity.org) (CC0), assemblés par `scripts/atelier3d/personnes.py`. Ce ne sont pas de vraies personnes.
-- Meubles et matières (`meubles/`, `matieres/`) : [Poly Haven](https://polyhaven.com) (CC0).
-- Ciels (`ciel/`) : images HDR de [Poly Haven](https://polyhaven.com) (CC0), reprises de `@pmndrs/assets`.
-- Voitures et bâtiment (`voitures/`, `batiment/`) : fabriqués pour Atelio par `scripts/atelier3d/`. Silhouettes d'époque, sans logo de constructeur.
+- Plan vu de dessus (`plan/`) : rendu pour Atelio par `scripts/atelier/vue_dessus.py`, avec des meubles et matières [Poly Haven](https://polyhaven.com) (CC0) et des voitures fabriquées pour Atelio, sans logo de constructeur.
+- Portraits des agents (`portraits/`) : personnages [MakeHuman](http://www.makehumancommunity.org) (CC0). Ce ne sont pas de vraies personnes.

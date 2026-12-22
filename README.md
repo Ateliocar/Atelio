@@ -13,7 +13,7 @@ Cette première version reprend fidèlement la **Maquette Atelio v2** (11 écran
 | `/connexion` | Connexion (direction, collaborateur, client) |
 | `/inscription` | Créer mon compte (essai gratuit) |
 | `/creer-mon-garage` | Profil du garage et tarifs |
-| `/atelier` | L’atelier du responsable en 3D : 8 salles, un agent par salle, planning modifiable, journée heure par heure |
+| `/atelier` | L’atelier du responsable vu de dessus : 8 bureaux, un agent par bureau, rubriques, documents à déposer |
 | `/direction` | Espace direction / chef d’atelier (33 rubriques) |
 | `/collaborateur` | Appli mobile collaborateur |
 | `/suivi` | Espace client : suivi et accords |
@@ -28,15 +28,14 @@ Cette première version reprend fidèlement la **Maquette Atelio v2** (11 écran
 - `maquette/` garde les fichiers d’origine de la maquette, et `scripts/convertir-maquette.mjs` les a transformés en pages. Relancer ce script **écrase** les écrans : à ne faire que tant qu’ils n’ont pas été modifiés à la main.
 - La vidéo de présentation est dans `public/video/`.
 
-## L’atelier 3D
+## L’atelier vu de dessus
 
-- On arrive par la rue, les portes s’ouvrent, puis on voit l’atelier d’en haut. Cliquer une salle y fait entrer à pied ; « Parler à… » ouvre un face-à-face avec l’agent.
-- `components/atelier3d/` : la scène ([three.js](https://threejs.org)). `moteur.ts` l’anime, `reperes.ts` donne les places (salles, portes, points de vue), `eclairage.ts` la lumière, `personnes.ts` les gestes.
-- `scripts/atelier3d/` : les programmes Python qui ont fabriqué les modèles et calculé la lumière du bâtiment (Blender). À relancer seulement pour changer les murs ou les meubles.
-- `lib/atelier/donnees.ts` : l’équipe, les voitures et la semaine d’exemple. **Le planning est la source** : la scène, les agents et la rubrique Planning en sont déduits.
-- `lib/atelier/planning.ts`, `suivi.ts`, `reglages.ts` : planning modifié, actions du responsable, prénoms, visages et informations choisies. Gardés dans le navigateur, en attendant la base de données.
-- `app/theme.css` : le style commun à toutes les pages, accordé à la scène.
-- `public/atelier/` : modèles, lumière et images de la scène. Les origines et licences sont dans `public/atelier/CREDITS.md`.
+- `components/plan/` : le plan (`Monde.tsx`), son cadrage et ses zooms (`camera.ts`).
+- `lib/atelier/plan.ts` : les pièces, les places des voitures et des agents.
+- `lib/atelier/` : planning, suivi des actions, agents, documents rangés, réglages.
+- `scripts/atelier/` : le rendu des images du plan (Blender), puis leur conversion.
+
+Les agents répondent avec Claude si la variable `ANTHROPIC_API_KEY` existe sur le serveur ; sinon ils suivent des règles simples. Un document déposé est lu de la même façon, puis rangé dans le bon bureau. Le fichier lui-même n’est pas gardé.
 
 ## Les agents et l’IA
 

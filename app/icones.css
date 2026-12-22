@@ -1,0 +1,46 @@
+/* Chaque icône bouge selon son sens : la cloche sonne, la clé tourne, le livre s’ouvre… */
+@keyframes ring{0%,100%{rotate:0deg}15%{rotate:16deg}30%{rotate:-14deg}45%{rotate:10deg}60%{rotate:-8deg}75%{rotate:4deg}}
+@keyframes flip{0%{transform:perspective(80px) rotateX(0)}45%{transform:perspective(80px) rotateX(-180deg)}100%{transform:perspective(80px) rotateX(-360deg)}}
+@keyframes bounce{0%,100%{translate:0 0}30%{translate:0 -7px}50%{translate:0 0}65%{translate:0 -3px}80%{translate:0 0}}
+@keyframes drive{0%{translate:0 0}35%{translate:7px 0}45%{translate:7px -1px}60%{translate:-3px 0}100%{translate:0 0}}
+@keyframes twist{0%,100%{rotate:0deg}40%{rotate:-50deg}70%{rotate:12deg}}
+@keyframes write{0%,100%{translate:0 0;rotate:0deg}25%{translate:2px -1px;rotate:-8deg}50%{translate:-1px 1px;rotate:6deg}75%{translate:2px 0;rotate:-4deg}}
+@keyframes flash{0%,100%{scale:1;filter:none}30%{scale:1.25;filter:drop-shadow(0 0 6px var(--laiton)) brightness(1.6)}}
+@keyframes spin{to{rotate:360deg}}
+@keyframes starpop{0%{rotate:0deg;scale:1}50%{rotate:144deg;scale:1.35}100%{rotate:216deg;scale:1}}
+@keyframes buzz{0%,100%{translate:0 0}20%{translate:-2px 0}40%{translate:2px 0}60%{translate:-2px 0}80%{translate:2px 0}}
+@keyframes cligne{0%,100%{scale:1 1}40%{scale:1 .1}60%{scale:1 1}}
+@keyframes swipe{0%,100%{translate:0 0;rotate:0deg}40%{translate:6px 0;rotate:-8deg}70%{translate:-2px 0;rotate:2deg}}
+@keyframes monte{0%{scale:1 .2}60%{scale:1 1.15}100%{scale:1 1}}
+@keyframes tick{0%,100%{scale:1}35%{scale:.8}65%{scale:1.2}}
+@keyframes hop{0%,100%{translate:0 0}30%{translate:0 -6px}55%{translate:0 0}70%{translate:0 -2px}}
+@keyframes shield{0%,100%{scale:1;filter:none}40%{scale:1.2;filter:drop-shadow(0 0 5px rgba(143,227,192,.6))}}
+@keyframes lift{0%,100%{translate:0 0;rotate:0deg}40%{translate:0 -5px;rotate:-6deg}70%{translate:0 -2px;rotate:3deg}}
+@keyframes drop{0%{translate:0 -8px;scale:1}50%{translate:0 0;scale:1.15 .85}75%{scale:.95 1.05}100%{translate:0 0;scale:1}}
+@keyframes sursaut{0%,100%{scale:1}40%{scale:1.3}70%{scale:.92}}
+@keyframes nudge{0%,100%{translate:0 0}40%{translate:6px 0}60%{translate:2px 0}80%{translate:5px 0}}
+@keyframes logoRev{0%{rotate:0deg}30%{rotate:-25deg}60%{rotate:10deg}100%{rotate:0deg}}
+.pg :is(a, button, label):is(:hover, :focus-visible) svg:has(path[d^="M6 16V11"]) { animation: ring .9s var(--rebond-doux) both; transform-origin: top center; transform-box: fill-box; }
+.pg :is(a, button, label):is(:hover, :focus-visible) svg:has(path[d^="M3 10h18"]) { animation: flip .8s var(--rebond-doux) both; transform-origin: center; transform-box: fill-box; }
+.pg :is(a, button, label):is(:hover, :focus-visible) svg:has(path[d^="M17 6.5"]) { animation: bounce .8s var(--rebond-doux) both; transform-origin: bottom center; transform-box: fill-box; }
+.pg :is(a, button, label):is(:hover, :focus-visible) svg:has(path[d^="M5 16l1.5"]) { animation: drive 1s var(--rebond-doux) both; transform-origin: center; transform-box: fill-box; }
+.pg :is(a, button, label):is(:hover, :focus-visible) svg:has(path[d^="M14.7 6.3"]) { animation: twist .9s var(--rebond-doux) both; transform-origin: center; transform-box: fill-box; }
+.pg :is(a, button, label):is(:hover, :focus-visible) svg:has(path[d^="M4 20l4-1"]) { animation: write .9s var(--rebond-doux) both; transform-origin: bottom left; transform-box: fill-box; }
+.pg :is(a, button, label):is(:hover, :focus-visible) svg:has(path[d^="M4 8h3"]) { animation: flash .7s var(--rebond-doux) both; transform-origin: center; transform-box: fill-box; }
+.pg :is(a, button, label):is(:hover, :focus-visible) svg:has(path[d^="M12 7v5"]) { animation: spin 1s var(--rebond-doux) both; transform-origin: center; transform-box: fill-box; }
+.pg :is(a, button, label):is(:hover, :focus-visible) svg:has(path[d^="M12 3l2.7"]) { animation: starpop .9s var(--rebond-doux) both; transform-origin: center; transform-box: fill-box; }
+.pg :is(a, button, label):is(:hover, :focus-visible) svg:has(path[d^="M11 18h2"]) { animation: buzz .6s var(--rebond-doux) both; transform-origin: center; transform-box: fill-box; }
+.pg :is(a, button, label):is(:hover, :focus-visible) svg:has(path[d^="M2 12s4-7"]) { animation: cligne .7s var(--rebond-doux) both; transform-origin: center; transform-box: fill-box; }
+.pg :is(a, button, label):is(:hover, :focus-visible) svg:has(path[d^="M2 10h20"]) { animation: swipe .8s var(--rebond-doux) both; transform-origin: center; transform-box: fill-box; }
+.pg :is(a, button, label):is(:hover, :focus-visible) svg:has(path[d^="M4 20V10"]) { animation: monte .8s var(--rebond-doux) both; transform-origin: bottom center; transform-box: fill-box; }
+.pg :is(a, button, label):is(:hover, :focus-visible) svg:has(path[d^="M9 6h11"]) { animation: tick .7s var(--rebond-doux) both; transform-origin: center; transform-box: fill-box; }
+.pg :is(a, button, label):is(:hover, :focus-visible) svg:has(path[d^="M2 20c.8"]) { animation: hop .8s var(--rebond-doux) both; transform-origin: bottom center; transform-box: fill-box; }
+.pg :is(a, button, label):is(:hover, :focus-visible) svg:has(path[d^="M12 3l8 3"]) { animation: shield .9s var(--rebond-doux) both; transform-origin: center; transform-box: fill-box; }
+.pg :is(a, button, label):is(:hover, :focus-visible) svg:has(path[d^="M6 2h9"]) { animation: lift .8s var(--rebond-doux) both; transform-origin: bottom center; transform-box: fill-box; }
+.pg :is(a, button, label):is(:hover, :focus-visible) svg:has(path[d^="M3 7l9-4"]) { animation: drop .8s var(--rebond-doux) both; transform-origin: bottom center; transform-box: fill-box; }
+.pg :is(a, button, label):is(:hover, :focus-visible) svg:has(path[d^="M4 5h16"]) { animation: sursaut .6s var(--rebond-doux) both; transform-origin: bottom left; transform-box: fill-box; }
+.pg :is(a, button, label):is(:hover, :focus-visible) svg:has(path[d^="M5 12h14M13"]) { animation: nudge .8s var(--rebond-doux) both; transform-origin: center; transform-box: fill-box; }
+.pg :is(a, button, label):is(:hover, :focus-visible) svg:has(path[d^="M4 9v6h4"]) { animation: sursaut .8s var(--rebond-doux) both; transform-origin: center; transform-box: fill-box; }
+.pg :is(a, button, label):is(:hover, :focus-visible) svg:has(path[d^="M5 12l5 5"]) { animation: sursaut .6s var(--rebond-doux) both; transform-origin: center; transform-box: fill-box; }
+.pg :is(a, button, label):is(:hover, :focus-visible) svg:has(path[d^="M8 11V7"]) { animation: buzz .6s var(--rebond-doux) both; transform-origin: center; transform-box: fill-box; }
+@media (prefers-reduced-motion: reduce) { .pg svg { animation: none !important; } }

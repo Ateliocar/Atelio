@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
-import "./globals.css";
+import Vivant from "@/components/anime/Vivant";
+import Bulles from "@/components/Bulles";
 import "./theme.css";
+import "./icones.css";
 
 export const metadata: Metadata = {
   title: { default: "Atelio – Le logiciel d’atelier", template: "%s · Atelio" },
@@ -10,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#FAF8F4",
+  themeColor: "#0a110f",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -25,7 +27,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap"
         />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        <Bulles />
+        <Vivant />
+      </body>
     </html>
   );
 }

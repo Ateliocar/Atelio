@@ -1,5 +1,5 @@
 /**
- * Les données d'exemple de l'atelier, partagées par la scène 3D, le planning et les agents.
+ * Les données d'exemple de l'atelier, partagées par le plan, le planning et les agents.
  * Le planning est la source : la scène et les agents en sont déduits, jamais l'inverse.
  * À remplacer par la base de données (Supabase) quand elle existera.
  */

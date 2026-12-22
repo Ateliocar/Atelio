@@ -2,7 +2,7 @@ import { ARTICLES, JOURS } from "./donnees";
 
 /**
  * Les actions faites par le responsable (commandes, relances, contrôles…), communes
- * à l'atelier 3D et à l'espace Direction. Gardées dans ce navigateur, comme le planning.
+ * à l'atelier et à l'espace Direction. Gardées dans ce navigateur, comme le planning.
  */
 export type Suivi = {
   /** Article commandé → jour de la commande. */

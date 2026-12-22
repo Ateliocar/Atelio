@@ -9,7 +9,8 @@ import { EQUIPE, estPoste, GARDIENNAGE, JOURS_LONGS, LIEUX, occupation, POSTES, 
 import { salle, SALLES, type SalleId } from "./salles";
 import { CONTROLES, FACTURES, quandLivre, RAPPELS, stock, type Suivi } from "./suivi-regles";
 
-export type Contexte = { semaine: Semaine; jour: number; suivi: Suivi };
+/** `documents` : une ligne par papier rangé. */
+export type Contexte = { semaine: Semaine; jour: number; suivi: Suivi; documents?: string[] };
 export type Replique = { de: SalleId; texte: string };
 /** Un échange : qui se déplace, vers quelle salle, et ce qui s'y dit. */
 export type Echange = { de: SalleId; vers: SalleId; repliques: Replique[] };

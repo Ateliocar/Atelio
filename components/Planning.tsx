@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { EQUIPE, estPoste, JOURS, JOURS_LONGS, LIEUX, occupation, POSTES, situation, VOITURES, voiture, type Affectation, type LieuId, type Semaine } from "@/lib/atelier/donnees";
 import { affecter, estModifie, reinitialiser, usePlanning } from "@/lib/atelier/planning";
+import { Pastille } from "@/components/anime";
 import styles from "./planning.module.css";
 
 type Case = { de: number; a: number; titre: string; sub: string; couleur?: string; genre: string; conflit: boolean };
@@ -37,7 +38,7 @@ function lignePoste(s: Semaine, poste: string): Case[] {
   return l;
 }
 
-/** Le planning de la semaine. C'est lui qui commande la scène 3D et les réponses des agents. */
+/** Le planning de la semaine. C'est lui qui commande le plan et les réponses des agents. */
 export default function Planning({ jour, auJour }: { jour?: number; auJour?: (j: number) => void }) {
   const semaine = usePlanning();
   const [vue, setVue] = useState<"equipe" | "postes">("equipe");
@@ -58,9 +59,10 @@ export default function Planning({ jour, auJour }: { jour?: number; auJour?: (j:
   return (
     <div className={styles.bloc}>
       <div className={styles.barre}>
-        <div className={styles.vues}>
+        <div className={styles.vues} data-onglets>
           <button type="button" aria-pressed={vue === "equipe"} onClick={() => setVue("equipe")}>Équipe</button>
           <button type="button" aria-pressed={vue === "postes"} onClick={() => { setVue("postes"); setChoix(null); }}>Ponts et cabine</button>
+          <Pastille />
         </div>
         {estModifie() ? <button type="button" className={styles.lien} onClick={() => { reinitialiser(); setChoix(null); }}>Revenir à l’exemple</button> : null}
       </div>
@@ -99,7 +101,7 @@ export default function Planning({ jour, auJour }: { jour?: number; auJour?: (j:
           {f.voiture ? <label className={styles.coche}><input type="checkbox" checked={!!f.attente} onChange={(e) => setF({ ...f, attente: e.target.checked })} />En attente d’accord client</label> : null}
           <div className={styles.actions}><button type="submit" className={styles.oui}>Enregistrer</button><button type="button" onClick={() => setChoix(null)}>Annuler</button></div>
         </form>
-      ) : <p className={styles.aide}>{vue === "equipe" ? "Touchez une case pour la modifier : l’atelier 3D se met à jour. En pointillés, l’accord du client est attendu." : "Déduit du planning de l’équipe."}</p>}
+      ) : <p className={styles.aide}>{vue === "equipe" ? "Touchez une case pour la modifier : l’atelier se met à jour. En pointillés, l’accord du client est attendu." : "Déduit du planning de l’équipe."}</p>}
     </div>
   );
 }

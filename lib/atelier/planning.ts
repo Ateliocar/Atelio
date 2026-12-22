@@ -4,7 +4,7 @@ import { useSyncExternalStore } from "react";
 import { EQUIPE, JOURS, semaineExemple, type Affectation, type Semaine } from "./donnees";
 
 /**
- * Le planning de la semaine, partagé entre l'atelier 3D et l'espace Direction.
+ * Le planning de la semaine, partagé entre l'atelier et l'espace Direction.
  * En attendant la base de données, il est gardé dans ce navigateur.
  */
 const CLE = "atelio-planning-v1";

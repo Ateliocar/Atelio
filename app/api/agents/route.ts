@@ -3,6 +3,7 @@ import { consigne } from "@/lib/atelier/consigne";
 import { EQUIPE, JOURS, LIEUX, VOITURES, type Affectation, type Semaine } from "@/lib/atelier/donnees";
 import { SALLES, type SalleId } from "@/lib/atelier/salles";
 import type { Suivi } from "@/lib/atelier/suivi-regles";
+import { trop } from "@/lib/serveur/frein";
 
 /**
  * La voix des agents : une vraie IA (Claude), côté serveur pour que la clé reste secrète.
@@ -37,20 +38,9 @@ function lireSuivi(v: unknown): Suivi {
   };
 }
 
-/** Frein simple contre les abus, par adresse et par instance. À remplacer par les comptes. */
-const passages = new Map<string, number[]>();
-function trop(ip: string) {
-  const t = Date.now(), l = (passages.get(ip) ?? []).filter((x) => t - x < 3_600_000);
-  if (passages.size > 5000) passages.clear();
-  passages.set(ip, l);
-  if (l.length >= 80 || l.filter((x) => t - x < 60_000).length >= 12) return true;
-  l.push(t);
-  return false;
-}
-
 export async function POST(req: Request) {
   if (!process.env.ANTHROPIC_API_KEY) return Response.json({ erreur: "IA non branchée" }, { status: 503 });
-  if (trop(req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "local")) return Response.json({ erreur: "Trop de questions" }, { status: 429 });
+  if (trop(req)) return Response.json({ erreur: "Trop de questions" }, { status: 429 });
   const brut = await req.text();
   let corps: Record<string, unknown> = {};
   try { if (brut.length < 60_000) corps = objet(JSON.parse(brut)); } catch { /* rejeté juste après */ }
@@ -77,7 +67,7 @@ export async function POST(req: Request) {
       // Si le modèle décline une demande, l'API la confie d'elle-même à un autre modèle.
       betas: ["server-side-fallback-2026-07-01"],
       fallbacks: "default",
-      system: consigne(salle, noms, texte(corps.garage, 40) || "notre atelier", { semaine, jour, suivi: lireSuivi(corps.suivi) }),
+      system: consigne(salle, noms, texte(corps.garage, 40) || "notre atelier", { semaine, jour, suivi: lireSuivi(corps.suivi), documents: (Array.isArray(corps.documents) ? corps.documents : []).slice(0, 20).map((d) => texte(d, 300)).filter(Boolean) }),
       messages,
     },
     { signal: req.signal },

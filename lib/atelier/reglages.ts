@@ -4,35 +4,24 @@ import { useSyncExternalStore } from "react";
 import { SALLES, type SalleId } from "./salles";
 
 /**
- * Ce que le responsable personnalise dans son atelier 3D : nom du garage, prénom et visage
- * des agents, informations montrées dans chaque salle. Gardé dans ce navigateur.
+ * Ce que le responsable personnalise dans son atelier : nom du garage, prénom et visage
+ * des agents, rubriques cachées dans chaque bureau. Gardé dans ce navigateur.
  */
 export type Reglages = {
   garage: string;
   noms: Record<SalleId, string>;
   /** Salle → personnage qui la tient (les huit personnages portent le nom de leur salle d'origine). */
   visages: Record<SalleId, SalleId>;
-  blocs: Record<SalleId, string[]>;
+  /** Rubriques que le garage n'utilise pas : elles ne s'affichent plus dans l'atelier. */
+  cachees: string[];
   voix: boolean;
-};
-
-/** Informations disponibles dans chaque salle. Les premières de `parDefaut` sont montrées au départ. */
-export const BLOCS: Record<SalleId, [id: string, nom: string][]> = {
-  atelier: [["voitures", "Voitures du jour"], ["heures", "Heures pointées"]],
-  planning: [["jour", "Qui fait quoi ce jour-là"], ["semaine", "Planning de la semaine"], ["libres", "Postes libres"]],
-  pieces: [["commander", "À commander et en route"], ["reserve", "Toute la réserve"], ["dehors", "Chez les sous-traitants"]],
-  facturation: [["factures", "Factures à encaisser"], ["devis", "Devis à faire signer"], ["marges", "Marge par voiture"]],
-  clients: [["rappels", "Clients à rappeler"], ["arrivees", "Voitures attendues"], ["satisfaction", "Satisfaction du mois"]],
-  equipe: [["presences", "Présences"], ["conges", "Congés à valider"], ["habilitations", "Habilitations à renouveler"]],
-  conformite: [["controles", "Contrôles à faire"], ["gardiennage", "Voitures en gardiennage"], ["dechets", "Déchets et sécurité"]],
-  direction: [["priorites", "À traiter en premier"], ["chiffres", "Chiffres du mois"]],
 };
 
 const DEFAUT: Reglages = {
   garage: "Atelier Rétro Mécanique",
   noms: { atelier: "Marc", planning: "Camille", pieces: "Yanis", facturation: "Sophie", clients: "Inès", equipe: "Thomas", conformite: "Nadia", direction: "Paul" },
   visages: Object.fromEntries(SALLES.map((s) => [s.id, s.id])) as Record<SalleId, SalleId>,
-  blocs: { atelier: ["voitures"], planning: ["jour"], pieces: ["commander"], facturation: ["factures"], clients: ["rappels"], equipe: ["presences"], conformite: ["controles"], direction: ["priorites"] },
+  cachees: [],
   voix: true,
 };
 /** Voix grave ou claire de chaque personnage. */
@@ -55,7 +44,7 @@ export function lireReglages(): Reglages {
         garage: net(b.garage, 40, DEFAUT.garage),
         noms: par((id) => net(b.noms?.[id], 16, DEFAUT.noms[id])),
         visages: par((id) => (SALLES.some((s) => s.id === b.visages?.[id]) ? b.visages[id] : id)),
-        blocs: par((id) => (Array.isArray(b.blocs?.[id]) ? BLOCS[id].map(([x]) => x).filter((x) => b.blocs[id].includes(x)) : DEFAUT.blocs[id])),
+        cachees: (Array.isArray(b.cachees) ? b.cachees : []).filter((x: unknown) => SALLES.some((s) => s.rubriques.some(([r]) => r === x))),
         voix: b.voix !== false,
       };
     }
@@ -81,10 +70,9 @@ function ecrire(r: Reglages) {
 }
 export const regler = (x: Partial<Pick<Reglages, "garage" | "voix">>) => ecrire({ ...lireReglages(), ...x });
 export const nommer = (id: SalleId, nom: string) => ecrire({ ...lireReglages(), noms: { ...lireReglages().noms, [id]: nom.trim().slice(0, 16) || DEFAUT.noms[id] } });
-export function basculerBloc(salle: SalleId, bloc: string) {
-  const r = lireReglages(), l = r.blocs[salle];
-  const suite = l.includes(bloc) ? l.filter((x) => x !== bloc) : [...l, bloc];
-  ecrire({ ...r, blocs: { ...r.blocs, [salle]: BLOCS[salle].map(([x]) => x).filter((x) => suite.includes(x)) } });
+export function basculerRubrique(id: string) {
+  const r = lireReglages();
+  ecrire({ ...r, cachees: r.cachees.includes(id) ? r.cachees.filter((x) => x !== id) : [...r.cachees, id] });
 }
 /** Donne un visage à un agent. S'il est déjà pris, les deux agents échangent. */
 export function donnerVisage(id: SalleId, v: SalleId) {

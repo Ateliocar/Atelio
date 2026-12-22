@@ -4,7 +4,9 @@
 // On peut maintenant le modifier à la main : c'est du React normal.
 import { Fragment } from "react";
 import { DCLogic, sx, list } from "@/lib/dc";
-import { css } from "./styles";
+import { Mots } from "@/components/anime";
+import Demarrage from "./Demarrage";
+
 
 class Component extends DCLogic {
 goStep(n) {
@@ -19,12 +21,12 @@ br: { Renault: true, Citroën: true, Peugeot: true }, eq: { 'Poste à souder MIG
 }
 renderVals() {
 const s = this.state;
-const T = ['Entreprise', 'Équipe', 'Atelier', 'Sous-traitants', 'Tarifs', 'Récapitulatif'];
-const TT = ['Votre entreprise', 'Votre équipe et ses compétences', 'Votre atelier et ses équipements', 'Vos sous-traitants', 'Vos tarifs et conditions', 'Récapitulatif'];
+const T = ['Entreprise', 'Équipe', 'Atelier', 'Sous-traitants', 'Tarifs', 'Démarrage', 'Récapitulatif'];
+const TT = ['Votre entreprise', 'Votre équipe et ses compétences', 'Votre atelier et ses équipements', 'Vos sous-traitants', 'Vos tarifs et conditions', 'Votre démarrage', 'Récapitulatif'];
 const steps = T.map((t, i) => { const on = s.step === i + 1, done = s.step > i + 1;
 return { n: (done ? '✓ ' : '') + '0' + (i + 1), t, on, go: () => this.goStep(i + 1),
-style: 'min-height: 52px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 2px; padding: 6px 12px; border-radius: 12px; font-size: 14px; font-weight: 600; text-align: left; border: 1.5px solid ' + (on ? '#1E5B44' : '#ECE7DE') + '; background: ' + (on ? '#E6F0EA' : (done ? '#F3EFE8' : '#FFFFFF')) + '; color: ' + (on ? '#143F2F' : '#18241E') }; });
-const chip = (on) => 'min-height: 44px; padding: 0 14px; border-radius: 22px; font-size: 14px; font-weight: 600; border: 1.5px solid ' + (on ? '#1E5B44' : '#ECE7DE') + '; background: ' + (on ? '#E6F0EA' : '#FFFFFF') + '; color: ' + (on ? '#143F2F' : '#3D3A35');
+style: 'min-height: 52px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 2px; padding: 6px 12px; border-radius: 12px; font-size: 14px; font-weight: 600; text-align: left; border: 1.5px solid ' + (on ? 'var(--vert-trait)' : 'var(--trait)') + '; background: ' + (on ? 'var(--vert-doux)' : (done ? 'var(--creux)' : 'var(--carte)')) + '; color: ' + (on ? 'var(--vert)' : 'var(--texte)') }; });
+const chip = (on) => 'min-height: 44px; padding: 0 14px; border-radius: 22px; font-size: 14px; font-weight: 600; border: 1.5px solid ' + (on ? 'var(--vert-trait)' : 'var(--trait)') + '; background: ' + (on ? 'var(--vert-doux)' : 'var(--carte)') + '; color: ' + (on ? 'var(--vert)' : 'var(--texte-2)');
 const tog = (key, l) => ({ l, on: !!s[key][l], style: chip(!!s[key][l]), t: () => this.setState({ [key]: Object.assign({}, s[key], { [l]: !s[key][l] }) }) });
 const brands = ['Renault', 'Citroën', 'Peugeot', 'Volkswagen', 'Mini', 'BMW', 'Porsche', 'Mercedes-Benz', 'Toutes marques'].map(l => tog('br', l));
 const EG = [
@@ -69,9 +71,9 @@ const demo = [
 { t: 'Peinture zone', how: '1,5 h × 65 € + ingrédients 32 € / h (Léa)', eur: '146 €' },
 { t: 'Pièces', how: 'joints, tôle, cire · 180 € + 15 %', eur: '207 €' }
 ];
-const pct = [30, 50, 65, 80, 95, 100][s.step - 1];
-return { steps, stepNo: s.step, stepTitle: TT[s.step - 1], s1: s.step === 1, s2: s.step === 2, s3: s.step === 3, s4: s.step === 4, s5: s.step === 5, s6: s.step === 6,
-last: s.step === 6, notLast: s.step < 6, prev: () => this.goStep(Math.max(1, s.step - 1)), next: () => this.goStep(Math.min(6, s.step + 1)),
+const pct = [30, 45, 60, 75, 88, 95, 100][s.step - 1];
+return { steps, stepNo: s.step, stepTitle: TT[s.step - 1], s1: s.step === 1, s2: s.step === 2, s3: s.step === 3, s4: s.step === 4, s5: s.step === 5, s6: s.step === 6, s7: s.step === 7,
+last: s.step === 7, notLast: s.step < 7, prev: () => this.goStep(Math.max(1, s.step - 1)), next: () => this.goStep(Math.min(7, s.step + 1)),
 brands, equip, eqGroups, neTxt: ne + ' équipements déclarés', eqDraft: s.eqDraft, eqType: (e) => this.setState({ eqDraft: e.target.value }),
 eqAdd: () => { const v = (s.eqDraft || '').trim(); if (!v) return; this.setState({ eqCustom: s.eqCustom.concat([v]), eq: Object.assign({}, s.eq, { [v]: true }), eqDraft: '' }); },
 staff, hours, addStaff: () => this.setState({ extra: s.extra + 1 }), counters, subs, recap, demo, pct };
@@ -83,33 +85,32 @@ export default class Ecran extends Component {
     const v: any = this.renderVals() || {};
     return (
       <>
-      <style dangerouslySetInnerHTML={{ __html: css }} />
-      <div className="pg" style={{ "fontFamily": "Inter, system-ui, sans-serif", "color": "#18241E", "background": "#F5F0E4", "minHeight": "100vh" }}>
+      <div className="pg" style={{ "fontFamily": "Inter, system-ui, sans-serif", "color": "var(--texte)", "background": "var(--creux)", "minHeight": "100vh" }}>
         {" "}
-        <header style={{ "background": "#EEF4F0", "color": "#18241E" }}>
+        <header style={{ "background": "var(--vert-doux)", "color": "var(--texte)" }}>
           {" "}
           <div style={{ "maxWidth": "1240px", "margin": "0 auto", "padding": "18px 32px", "display": "flex", "flexWrap": "wrap", "alignItems": "center", "justifyContent": "space-between", "gap": "16px" }}>
             {" "}
-            <a href="/fonctionnalites-et-tarifs" style={{ "display": "flex", "alignItems": "center", "gap": "12px", "color": "#18241E", "textDecoration": "none" }}>
+            <a href="/fonctionnalites-et-tarifs" style={{ "display": "flex", "alignItems": "center", "gap": "12px", "color": "var(--texte)", "textDecoration": "none" }}>
               {" "}
               <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Atelio" style={{ "flex": "none", "display": "block" }}>
-                <circle cx="20" cy="20" r="18" fill="none" stroke="#C9A45C" strokeWidth="2"></circle>
-                <path d="M12.5 29 L20 11.5 L27.5 29" fill="none" stroke="#C9A45C" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"></path>
-                <path d="M15.6 23.4 Q20 20.6 24.4 23.4" fill="none" stroke="#1E5B44" strokeWidth="2" strokeLinecap="round"></path>
-                <circle cx="20" cy="22" r="1.4" fill="#1E5B44"></circle>
+                <circle cx="20" cy="20" r="18" fill="none" stroke="var(--laiton)" strokeWidth="2"></circle>
+                <path d="M12.5 29 L20 11.5 L27.5 29" fill="none" stroke="var(--laiton)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"></path>
+                <path d="M15.6 23.4 Q20 20.6 24.4 23.4" fill="none" stroke="var(--vert)" strokeWidth="2" strokeLinecap="round"></path>
+                <circle cx="20" cy="22" r="1.4" fill="var(--vert)"></circle>
               </svg>
               {" "}
               <span style={{ "fontFamily": "Archivo", "fontStretch": "112%", "fontWeight": "700", "fontSize": "18px", "letterSpacing": ".04em", "textTransform": "uppercase" }}>
                 {"Atelio"}
               </span>
               {" "}
-              <span style={{ "background": "#C9A45C", "color": "#0F3B2C", "fontFamily": "'IBM Plex Mono', monospace", "fontSize": "11px", "padding": "4px 8px", "borderRadius": "20px", "letterSpacing": ".1em" }}>
+              <span style={{ "background": "var(--laiton)", "color": "var(--sur-plein)", "fontFamily": "'IBM Plex Mono', monospace", "fontSize": "11px", "padding": "4px 8px", "borderRadius": "20px", "letterSpacing": ".1em" }}>
                 {"PRO"}
               </span>
               {" "}
             </a>
             {" "}
-            <span style={{ "fontSize": "14px", "color": "#6B675F" }}>
+            <span style={{ "fontSize": "14px", "color": "var(--texte-3)" }}>
               {"Enregistré automatiquement · modifiable à tout moment"}
             </span>
             {" "}
@@ -119,21 +120,21 @@ export default class Ecran extends Component {
         {" "}
         <section className="entete-atelier" style={{ "maxWidth": "1240px", "margin": "0 auto", "padding": "32px 32px 0" }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="fond-entete" src="/atelier/salle-atelier.webp" alt="" />
+          <img className="fond-entete" src="/atelier/plan/apercu.webp" alt="" />
           {" "}
-          <p style={{ "margin": "0 0 8px", "fontFamily": "'IBM Plex Mono', monospace", "fontSize": "13px", "letterSpacing": ".14em", "textTransform": "uppercase", "color": "#1E5B44" }}>
-            {"Créer mon garage · étape "}{v.stepNo}{" sur 6"}
+          <p style={{ "margin": "0 0 8px", "fontFamily": "'IBM Plex Mono', monospace", "fontSize": "13px", "letterSpacing": ".14em", "textTransform": "uppercase", "color": "var(--vert)" }}>
+            {"Créer mon garage · étape "}{v.stepNo}{" sur 7"}
           </p>
           {" "}
           <h1 style={{ "margin": "0", "fontFamily": "Archivo", "fontStretch": "118%", "fontWeight": "800", "fontSize": "40px" }}>
-            {v.stepTitle}
+            <Mots>{v.stepTitle}</Mots>
           </h1>
           {" "}
-          <p style={{ "margin": "8px 0 22px", "fontSize": "16px", "color": "#3D3A35", "maxWidth": "760px" }}>
+          <p style={{ "margin": "8px 0 22px", "fontSize": "16px", "color": "var(--texte-2)", "maxWidth": "760px" }}>
             {"Plus votre profil est complet, plus les devis générés sont précis : temps, taux, sous-traitance et disponibilité de l'atelier."}
           </p>
           {" "}
-          <nav aria-label="Étapes" style={{ "display": "grid", "gridTemplateColumns": "repeat(auto-fit, minmax(150px, 1fr))", "gap": "6px" }}>
+          <nav aria-label="Étapes" style={{ "display": "grid", "gridTemplateColumns": "repeat(auto-fit, minmax(min(100%, 150px), 1fr))", "gap": "6px" }}>
             {" "}
             {list(v.steps).map((s: any, __i: number) => (
               <Fragment key={__i}>
@@ -156,12 +157,12 @@ export default class Ecran extends Component {
         {" "}
         <main style={{ "maxWidth": "1240px", "margin": "0 auto", "padding": "24px 32px 96px", "display": "flex", "flexWrap": "wrap", "gap": "24px", "alignItems": "flex-start" }}>
           {" "}
-          <div style={{ "flex": "999 1 680px", "minWidth": "0", "background": "#FFFFFF", "border": "1px solid #ECE7DE", "borderRadius": "18px", "padding": "28px", "boxShadow": "0 14px 34px -20px rgba(24,36,30,.14)" }}>
+          <div style={{ "flex": "999 1 680px", "minWidth": "0", "background": "var(--carte)", "border": "1px solid var(--trait)", "borderRadius": "18px", "padding": "28px", "boxShadow": "0 14px 34px -20px rgba(0,0,0,.14)" }}>
             {" "}
             {v.s1 ? (
               <>
               {" "}
-              <div style={{ "display": "grid", "gridTemplateColumns": "repeat(auto-fit, minmax(240px, 1fr))", "gap": "16px" }}>
+              <div style={{ "display": "grid", "gridTemplateColumns": "repeat(auto-fit, minmax(min(100%, 240px), 1fr))", "gap": "16px" }}>
                 {" "}
                 <label className="f">
                   {"Nom du garage"}
@@ -232,7 +233,7 @@ export default class Ecran extends Component {
                 {"Assurances et certifications"}
               </h2>
               {" "}
-              <div style={{ "display": "grid", "gridTemplateColumns": "repeat(auto-fit, minmax(240px, 1fr))", "gap": "16px" }}>
+              <div style={{ "display": "grid", "gridTemplateColumns": "repeat(auto-fit, minmax(min(100%, 240px), 1fr))", "gap": "16px" }}>
                 {" "}
                 <label className="f">
                   {"Responsabilité civile pro"}
@@ -279,7 +280,7 @@ export default class Ecran extends Component {
             {v.s2 ? (
               <>
               {" "}
-              <p style={{ "margin": "0 0 16px", "fontSize": "15px", "color": "#3D3A35" }}>
+              <p style={{ "margin": "0 0 16px", "fontSize": "15px", "color": "var(--texte-2)" }}>
                 {"Chaque personne a ses compétences et son taux. Le devis attribue chaque tâche à la bonne compétence et au bon taux."}
               </p>
               {" "}
@@ -319,7 +320,7 @@ export default class Ecran extends Component {
                           <div style={{ "display": "flex", "flexWrap": "wrap", "gap": "4px" }}>
                             {list(e?.c).map((c: any, __i: number) => (
                               <Fragment key={__i}>
-                              <span style={{ "fontSize": "12px", "background": "#ECE8E0", "padding": "3px 8px", "borderRadius": "18px" }}>
+                              <span style={{ "fontSize": "12px", "background": "var(--creux)", "padding": "3px 8px", "borderRadius": "18px" }}>
                                 {c}
                               </span>
                               </Fragment>
@@ -340,11 +341,11 @@ export default class Ecran extends Component {
                 {" "}
               </div>
               {" "}
-              <button type="button" onClick={v.addStaff} style={{ "marginTop": "14px", "minHeight": "46px", "padding": "0 18px", "borderRadius": "10px", "border": "1.5px dashed #8C877C", "background": "#FAF9F6", "fontSize": "15px", "fontWeight": "600", "color": "#3D3A35" }}>
+              <button type="button" onClick={v.addStaff} style={{ "marginTop": "14px", "minHeight": "46px", "padding": "0 18px", "borderRadius": "10px", "border": "1.5px dashed var(--trait-fort)", "background": "var(--creux)", "fontSize": "15px", "fontWeight": "600", "color": "var(--texte-2)" }}>
                 {"+ Ajouter un employé"}
               </button>
               {" "}
-              <div style={{ "marginTop": "16px", "fontSize": "14px", "color": "#3D3A35" }}>
+              <div style={{ "marginTop": "16px", "fontSize": "14px", "color": "var(--texte-2)" }}>
                 {"Capacité de l'équipe : "}
                 <strong>
                   {v.hours}{" h par semaine"}
@@ -357,12 +358,12 @@ export default class Ecran extends Component {
             {v.s3 ? (
               <>
               {" "}
-              <div style={{ "display": "grid", "gridTemplateColumns": "repeat(auto-fit, minmax(220px, 1fr))", "gap": "14px", "marginBottom": "24px" }}>
+              <div style={{ "display": "grid", "gridTemplateColumns": "repeat(auto-fit, minmax(min(100%, 220px), 1fr))", "gap": "14px", "marginBottom": "24px" }}>
                 {" "}
                 {list(v.counters).map((k: any, __i: number) => (
                   <Fragment key={__i}>
                   {" "}
-                  <div style={{ "border": "1px solid #ECE7DE", "borderRadius": "16px", "padding": "14px 16px" }}>
+                  <div style={{ "border": "1px solid var(--trait)", "borderRadius": "16px", "padding": "14px 16px" }}>
                     {" "}
                     <div style={{ "fontSize": "14px", "fontWeight": "500", "marginBottom": "8px" }}>
                       {k?.l}
@@ -370,7 +371,7 @@ export default class Ecran extends Component {
                     {" "}
                     <div style={{ "display": "flex", "alignItems": "center", "gap": "10px" }}>
                       {" "}
-                      <button type="button" onClick={k?.minus} aria-label="Moins" style={{ "width": "44px", "height": "44px", "borderRadius": "12px", "border": "1px solid #CFC8BB", "background": "#FFFFFF", "fontSize": "20px" }}>
+                      <button type="button" onClick={k?.minus} aria-label="Moins" style={{ "width": "44px", "height": "44px", "borderRadius": "12px", "border": "1px solid var(--trait-fort)", "background": "var(--carte)", "fontSize": "20px" }}>
                         {"−"}
                       </button>
                       {" "}
@@ -378,7 +379,7 @@ export default class Ecran extends Component {
                         {k?.v}
                       </span>
                       {" "}
-                      <button type="button" onClick={k?.plus} aria-label="Plus" style={{ "width": "44px", "height": "44px", "borderRadius": "12px", "border": "1px solid #CFC8BB", "background": "#FFFFFF", "fontSize": "20px" }}>
+                      <button type="button" onClick={k?.plus} aria-label="Plus" style={{ "width": "44px", "height": "44px", "borderRadius": "12px", "border": "1px solid var(--trait-fort)", "background": "var(--carte)", "fontSize": "20px" }}>
                         {"+"}
                       </button>
                       {" "}
@@ -395,12 +396,12 @@ export default class Ecran extends Component {
                 <h2 style={{ "margin": "0", "fontSize": "17px", "fontWeight": "600" }}>
                   {"Équipements"}
                 </h2>
-                <span style={{ "fontSize": "13px", "color": "#5E5A52" }}>
+                <span style={{ "fontSize": "13px", "color": "var(--texte-3)" }}>
                   {v.neTxt}
                 </span>
               </div>
               {" "}
-              <p style={{ "margin": "0 0 14px", "fontSize": "14px", "color": "#5E5A52" }}>
+              <p style={{ "margin": "0 0 14px", "fontSize": "14px", "color": "var(--texte-3)" }}>
                 {"Touchez ce que vous avez à l'atelier. Vous pourrez en ajouter à tout moment dans Profil et tarifs."}
               </p>
               {" "}
@@ -409,7 +410,7 @@ export default class Ecran extends Component {
                 {" "}
                 <div style={{ "marginBottom": "16px" }}>
                   {" "}
-                  <div style={{ "fontSize": "13px", "fontWeight": "600", "color": "#1E5B44", "marginBottom": "8px" }}>
+                  <div style={{ "fontSize": "13px", "fontWeight": "600", "color": "var(--vert)", "marginBottom": "8px" }}>
                     {g?.t}
                   </div>
                   {" "}
@@ -432,16 +433,16 @@ export default class Ecran extends Component {
                 {" "}
                 <label style={{ "flex": "1 1 260px", "display": "flex", "flexDirection": "column", "gap": "6px", "fontSize": "13px", "fontWeight": "500" }}>
                   {"Un équipement qui n'est pas dans la liste"}
-                  <input type="text" value={v.eqDraft} onChange={v.eqType} placeholder="Ex. : cintreuse de tubes de frein" style={{ "minHeight": "44px", "border": "1px solid #CFC8BB", "borderRadius": "12px", "padding": "0 12px", "fontSize": "15px", "boxSizing": "border-box" }} />
+                  <input type="text" value={v.eqDraft} onChange={v.eqType} placeholder="Ex. : cintreuse de tubes de frein" style={{ "minHeight": "44px", "border": "1px solid var(--trait-fort)", "borderRadius": "12px", "padding": "0 12px", "fontSize": "15px", "boxSizing": "border-box" }} />
                 </label>
                 {" "}
-                <button type="button" onClick={v.eqAdd} style={{ "minHeight": "44px", "padding": "0 18px", "borderRadius": "22px", "border": "1.5px solid #1E5B44", "background": "#FFFFFF", "color": "#1E5B44", "fontSize": "14px", "fontWeight": "600" }}>
+                <button type="button" onClick={v.eqAdd} style={{ "minHeight": "44px", "padding": "0 18px", "borderRadius": "22px", "border": "1.5px solid var(--vert-trait)", "background": "var(--carte)", "color": "var(--vert)", "fontSize": "14px", "fontWeight": "600" }}>
                   {"+ Ajouter"}
                 </button>
                 {" "}
               </div>
               {" "}
-              <p style={{ "margin": "16px 0 0", "fontSize": "14px", "color": "#5E5A52" }}>
+              <p style={{ "margin": "16px 0 0", "fontSize": "14px", "color": "var(--texte-3)" }}>
                 {"Sans un équipement, la tâche qui en a besoin passe automatiquement en sous-traitance dans le devis."}
               </p>
               {" "}
@@ -451,7 +452,7 @@ export default class Ecran extends Component {
             {v.s4 ? (
               <>
               {" "}
-              <p style={{ "margin": "0 0 16px", "fontSize": "15px", "color": "#3D3A35" }}>
+              <p style={{ "margin": "0 0 16px", "fontSize": "15px", "color": "var(--texte-2)" }}>
                 {"Les entreprises auxquelles vous confiez certains travaux. Leur tarif et leur délai sont repris dans le devis, avec votre coefficient."}
               </p>
               {" "}
@@ -504,7 +505,7 @@ export default class Ecran extends Component {
                 {" "}
               </div>
               {" "}
-              <button type="button" style={{ "marginTop": "14px", "minHeight": "46px", "padding": "0 18px", "borderRadius": "10px", "border": "1.5px dashed #8C877C", "background": "#FAF9F6", "fontSize": "15px", "fontWeight": "600", "color": "#3D3A35" }}>
+              <button type="button" style={{ "marginTop": "14px", "minHeight": "46px", "padding": "0 18px", "borderRadius": "10px", "border": "1.5px dashed var(--trait-fort)", "background": "var(--creux)", "fontSize": "15px", "fontWeight": "600", "color": "var(--texte-2)" }}>
                 {"+ Ajouter un sous-traitant"}
               </button>
               {" "}
@@ -514,7 +515,7 @@ export default class Ecran extends Component {
             {v.s5 ? (
               <>
               {" "}
-              <div style={{ "display": "grid", "gridTemplateColumns": "repeat(auto-fit, minmax(220px, 1fr))", "gap": "16px" }}>
+              <div style={{ "display": "grid", "gridTemplateColumns": "repeat(auto-fit, minmax(min(100%, 220px), 1fr))", "gap": "16px" }}>
                 {" "}
                 <label className="f">
                   {"T1 · tôlerie simple (€ / h)"}
@@ -588,23 +589,24 @@ export default class Ecran extends Component {
                 {" "}
               </div>
               {" "}
-              <p style={{ "margin": "18px 0 0", "fontSize": "14px", "color": "#5E5A52" }}>
+              <p style={{ "margin": "18px 0 0", "fontSize": "14px", "color": "var(--texte-3)" }}>
                 {"Ces valeurs se retrouvent dans « Mes tarifs » du tableau de bord. Chaque devis reste modifiable ligne par ligne avant envoi."}
               </p>
               {" "}
               </>
             ) : null}
             {" "}
-            {v.s6 ? (
+            {v.s6 ? <Demarrage /> : null}
+            {v.s7 ? (
               <>
               {" "}
-              <div style={{ "display": "grid", "gridTemplateColumns": "repeat(auto-fit, minmax(220px, 1fr))", "gap": "12px", "marginBottom": "22px" }}>
+              <div style={{ "display": "grid", "gridTemplateColumns": "repeat(auto-fit, minmax(min(100%, 220px), 1fr))", "gap": "12px", "marginBottom": "22px" }}>
                 {" "}
                 {list(v.recap).map((r: any, __i: number) => (
                   <Fragment key={__i}>
                   {" "}
-                  <div style={{ "background": "#F5F0E4", "borderRadius": "16px", "padding": "14px 16px" }}>
-                    <div style={{ "fontSize": "13px", "color": "#5E5A52" }}>
+                  <div style={{ "background": "var(--creux)", "borderRadius": "16px", "padding": "14px 16px" }}>
+                    <div style={{ "fontSize": "13px", "color": "var(--texte-3)" }}>
                       {r?.l}
                     </div>
                     <div style={{ "fontWeight": "600", "fontSize": "16px", "marginTop": "4px" }}>
@@ -621,12 +623,12 @@ export default class Ecran extends Component {
                 {"Exemple : comment votre profil chiffre un devis"}
               </h2>
               {" "}
-              <div style={{ "border": "1px solid #ECE7DE", "borderRadius": "16px", "overflow": "hidden" }}>
+              <div style={{ "border": "1px solid var(--trait)", "borderRadius": "16px", "overflow": "hidden" }}>
                 {" "}
                 {list(v.demo).map((d: any, __i: number) => (
                   <Fragment key={__i}>
                   {" "}
-                  <div style={{ "display": "flex", "flexWrap": "wrap", "justifyContent": "space-between", "gap": "10px", "padding": "12px 16px", "borderBottom": "1px solid #F3EFE8", "fontSize": "14px" }}>
+                  <div style={{ "display": "flex", "flexWrap": "wrap", "justifyContent": "space-between", "gap": "10px", "padding": "12px 16px", "borderBottom": "1px solid var(--trait)", "fontSize": "14px" }}>
                     <span>
                       <strong>
                         {d?.t}
@@ -641,7 +643,7 @@ export default class Ecran extends Component {
                   </Fragment>
                 ))}
                 {" "}
-                <div style={{ "display": "flex", "justifyContent": "space-between", "padding": "14px 16px", "background": "#EEF4F0", "color": "#18241E", "fontWeight": "700" }}>
+                <div style={{ "display": "flex", "justifyContent": "space-between", "padding": "14px 16px", "background": "var(--vert-doux)", "color": "var(--texte)", "fontWeight": "700" }}>
                   <span>
                     {"Restauration culasse + soudure plancher · total HT"}
                   </span>
@@ -652,22 +654,22 @@ export default class Ecran extends Component {
                 {" "}
               </div>
               {" "}
-              <p style={{ "margin": "12px 0 0", "fontSize": "14px", "color": "#5E5A52" }}>
+              <p style={{ "margin": "12px 0 0", "fontSize": "14px", "color": "var(--texte-3)" }}>
                 {"Le devis propose aussi une date de début selon le planning des ponts et la disponibilité de l'équipe."}
               </p>
               {" "}
               </>
             ) : null}
             {" "}
-            <div style={{ "display": "flex", "justifyContent": "space-between", "gap": "12px", "marginTop": "28px", "borderTop": "1px solid #F0ECE4", "paddingTop": "20px" }}>
+            <div style={{ "display": "flex", "justifyContent": "space-between", "gap": "12px", "marginTop": "28px", "borderTop": "1px solid var(--trait)", "paddingTop": "20px" }}>
               {" "}
-              <button type="button" onClick={v.prev} style={{ "minHeight": "46px", "padding": "0 20px", "borderRadius": "10px", "border": "1px solid #CFC8BB", "background": "#FFFFFF", "fontSize": "15px", "fontWeight": "600", "color": "#3D3A35" }}>
+              <button type="button" onClick={v.prev} style={{ "minHeight": "46px", "padding": "0 20px", "borderRadius": "10px", "border": "1px solid var(--trait-fort)", "background": "var(--carte)", "fontSize": "15px", "fontWeight": "600", "color": "var(--texte-2)" }}>
                 {"← Précédent"}
               </button>
               {" "}
               {v.notLast ? (
                 <>
-                <button type="button" onClick={v.next} style={{ "minHeight": "46px", "padding": "0 22px", "borderRadius": "10px", "border": "0", "background": "#18241E", "color": "#F5F0E4", "fontSize": "15px", "fontWeight": "600" }}>
+                <button type="button" onClick={v.next} style={{ "minHeight": "46px", "padding": "0 22px", "borderRadius": "10px", "border": "0", "background": "var(--relief)", "color": "var(--texte)", "fontSize": "15px", "fontWeight": "600" }}>
                   {"Suivant →"}
                 </button>
                 </>
@@ -675,7 +677,7 @@ export default class Ecran extends Component {
               {" "}
               {v.last ? (
                 <>
-                <a href="/direction" style={{ "display": "inline-flex", "alignItems": "center", "minHeight": "46px", "padding": "0 22px", "borderRadius": "10px", "background": "#C9A45C", "color": "#0F3B2C", "fontSize": "15px", "fontWeight": "600", "textDecoration": "none" }}>
+                <a href="/direction" style={{ "display": "inline-flex", "alignItems": "center", "minHeight": "46px", "padding": "0 22px", "borderRadius": "10px", "background": "var(--laiton)", "color": "var(--sur-plein)", "fontSize": "15px", "fontWeight": "600", "textDecoration": "none" }}>
                   {"Ouvrir mon tableau de bord →"}
                 </a>
                 </>
@@ -685,9 +687,9 @@ export default class Ecran extends Component {
             {" "}
           </div>
           {" "}
-          <aside style={{ "flex": "1 1 300px", "minWidth": "0", "background": "#EEF4F0", "color": "#18241E", "borderRadius": "18px", "padding": "24px" }}>
+          <aside style={{ "flex": "1 1 300px", "minWidth": "0", "background": "var(--vert-doux)", "color": "var(--texte)", "borderRadius": "18px", "padding": "24px" }}>
             {" "}
-            <div style={{ "fontFamily": "'IBM Plex Mono', monospace", "fontSize": "12px", "letterSpacing": ".12em", "textTransform": "uppercase", "color": "#9A7635" }}>
+            <div style={{ "fontFamily": "'IBM Plex Mono', monospace", "fontSize": "12px", "letterSpacing": ".12em", "textTransform": "uppercase", "color": "var(--laiton)" }}>
               {"Profil complété"}
             </div>
             {" "}
@@ -695,15 +697,15 @@ export default class Ecran extends Component {
               {v.pct}{" %"}
             </div>
             {" "}
-            <div style={{ "height": "6px", "background": "#DCEBE2", "borderRadius": "20px", "overflow": "hidden", "marginBottom": "18px" }}>
-              <div style={sx(`width: ${v.pct ?? ""}%; height: 100%; background: #C9A45C`)}></div>
+            <div style={{ "height": "6px", "background": "var(--relief)", "borderRadius": "20px", "overflow": "hidden", "marginBottom": "18px" }}>
+              <div style={sx(`width: ${v.pct ?? ""}%; height: 100%; background: var(--laiton)`)}></div>
             </div>
             {" "}
             <div style={{ "fontSize": "14px", "fontWeight": "600", "marginBottom": "8px" }}>
               {"Ce que ça sert dans le devis"}
             </div>
             {" "}
-            <div style={{ "fontSize": "14px", "lineHeight": "1.7", "color": "#6B675F" }}>
+            <div style={{ "fontSize": "14px", "lineHeight": "1.7", "color": "var(--texte-3)" }}>
               {"Équipe → bon taux par tâche"}
               <br />
               {"Ponts et cabines → date de début"}

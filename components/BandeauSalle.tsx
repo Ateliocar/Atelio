@@ -6,12 +6,12 @@ export default function BandeauSalle({ rubrique }: { rubrique: string }) {
   return (
     <a key={s.id} className="bandeau-salle" href={`/atelier?salle=${s.id}`} style={{ "--salle": s.couleur } as React.CSSProperties}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={`/atelier/salle-${s.id}.webp`} alt="" width={1650} height={540} />
+      <img src={`/atelier/plan/bandeau-${s.id}.webp`} alt="" width={1650} height={540} />
       <span className="bandeau-texte">
-        <strong>Salle {s.nom}</strong>
+        <strong>Bureau {s.nom}</strong>
         <span>{s.role}</span>
       </span>
-      <span className="bandeau-bouton">Entrer dans la salle</span>
+      <span className="bandeau-bouton">Voir le bureau</span>
     </a>
   );
 }

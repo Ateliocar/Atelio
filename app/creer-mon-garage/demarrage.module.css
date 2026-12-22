@@ -1,0 +1,15 @@
+.bloc { display: grid; gap: 34px; }
+.bloc section { display: grid; gap: 14px; justify-items: start; }
+.bloc h2 { margin: 0; font: 620 21px Archivo, sans-serif; }
+.bloc p { margin: 0; font-size: 15px; line-height: 1.5; color: var(--texte-2); }
+.depot { width: 100%; min-height: 128px; border: 2px dashed var(--trait-fort); border-radius: 24px; background: var(--creux); color: var(--texte-3); font-size: 14.5px; transition: border-color 0.3s, background-color 0.3s, scale 0.6s var(--rebond); }
+.depot:hover { border-color: var(--laiton); background: var(--laiton-doux); }
+.depot b { display: block; margin-bottom: 5px; font: 620 21px Archivo, sans-serif; color: var(--texte); }
+.choix { width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.choix button { padding: 18px; border: 0; border-radius: 22px; background: var(--creux); color: var(--texte); text-align: left; box-shadow: inset 0 0 0 1px var(--trait); }
+.choix button[aria-checked="true"] { background: var(--vert-doux); box-shadow: inset 0 0 0 2px var(--vert-trait); }
+.choix b { display: block; margin-bottom: 4px; font-size: 16.5px; }
+.choix span { font-size: 14px; line-height: 1.4; color: var(--texte-2); }
+.ligne { display: flex; flex-wrap: wrap; gap: 8px; }
+.ligne button { min-height: 46px; padding: 0 18px; border: 0; border-radius: 23px; background: var(--creux); color: var(--texte-2); font-size: 15px; font-weight: 600; }
+.ligne button[aria-pressed="true"] { background: var(--plein); color: var(--sur-plein); }

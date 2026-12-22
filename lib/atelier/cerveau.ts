@@ -37,8 +37,8 @@ const visible = (t: string) => t.replace(/\n?\s*>+[^\n]*$/, "").replace(/[*_#`]/
 
 async function parServeur(d: Demande): Promise<string | null> {
   const r = lireReglages();
-  const { semaine, jour, suivi } = d.contexte;
-  const rep = await fetch("/api/agents", { method: "POST", signal: d.signal, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ salle: d.salle, question: d.question, fil: d.fil.slice(-10), noms: r.noms, garage: r.garage, semaine, jour, suivi }) });
+  const { semaine, jour, suivi, documents } = d.contexte;
+  const rep = await fetch("/api/agents", { method: "POST", signal: d.signal, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ salle: d.salle, question: d.question, fil: d.fil.slice(-10), noms: r.noms, garage: r.garage, semaine, jour, suivi, documents }) });
   if (rep.status === 503 || rep.status === 404) sansIA = true;
   if (!rep.ok || !rep.body) return null;
   const lecteur = rep.body.pipeThrough(new TextDecoderStream()).getReader();
