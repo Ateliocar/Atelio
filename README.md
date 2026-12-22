@@ -30,14 +30,22 @@ Cette première version reprend fidèlement la **Maquette Atelio v2** (11 écran
 
 ## L’atelier 3D
 
-- `components/atelier3d/` : la scène ([three.js](https://threejs.org)), entièrement dessinée par le code (aucun modèle 3D à télécharger).
+- On arrive par la rue, les portes s’ouvrent, puis on voit l’atelier d’en haut. Cliquer une salle y fait entrer à pied ; « Parler à… » ouvre un face-à-face avec l’agent.
+- `components/atelier3d/` : la scène ([three.js](https://threejs.org)). `moteur.ts` l’anime, `reperes.ts` donne les places (salles, portes, points de vue), `eclairage.ts` la lumière, `personnes.ts` les gestes.
+- `scripts/atelier3d/` : les programmes Python qui ont fabriqué les modèles et calculé la lumière du bâtiment (Blender). À relancer seulement pour changer les murs ou les meubles.
 - `lib/atelier/donnees.ts` : l’équipe, les voitures et la semaine d’exemple. **Le planning est la source** : la scène, les agents et la rubrique Planning en sont déduits.
-- `lib/atelier/planning.ts` : le planning modifié est gardé dans le navigateur, en attendant la base de données.
-- `lib/atelier/suivi.ts` : les actions du responsable (pièces commandées, relances, contrôles, rappels, congé), le stock qui en découle et les horaires de la journée. Partagé avec `/direction`, gardé dans le navigateur.
-- `app/atelier/Contenu.tsx` : les listes et boutons de chaque salle. Dans la scène, on peut aussi faire glisser une voiture vers un pont, régler l’heure et suivre la visite guidée.
-- `lib/atelier/agents.ts` : les réponses des agents. Ce sont des règles calculées sur les données d’exemple, **pas encore une vraie IA**.
+- `lib/atelier/planning.ts`, `suivi.ts`, `reglages.ts` : planning modifié, actions du responsable, prénoms, visages et informations choisies. Gardés dans le navigateur, en attendant la base de données.
 - `app/theme.css` : le style commun à toutes les pages, accordé à la scène.
-- `public/atelier/` : images de la scène, utilisées en décor et pendant le chargement. À refaire si la scène change.
+- `public/atelier/` : modèles, lumière et images de la scène. Les origines et licences sont dans `public/atelier/CREDITS.md`.
+
+## Les agents et l’IA
+
+`app/api/agents` fait répondre les agents par Claude (Anthropic), avec les vraies données de l’atelier. Il faut une clé, à créer sur [platform.claude.com](https://platform.claude.com) puis à mettre dans la variable `ANTHROPIC_API_KEY` (sur Vercel : Settings, Environment Variables ; sur son ordinateur : fichier `.env.local`). Ne jamais l’écrire dans le code.
+
+- Sans clé, tout fonctionne : les agents répondent avec les règles de `lib/atelier/agents.ts`.
+- Chaque question est payante. Avant d’ouvrir le site au public, réserver cette adresse aux comptes connectés : aujourd’hui seul un frein par adresse la protège.
+- Les questions et les données de l’atelier envoyées à l’IA sont conservées 30 jours par Anthropic : à indiquer dans la politique de confidentialité.
+- La voix est celle du navigateur.
 
 ## Lancer sur son ordinateur
 

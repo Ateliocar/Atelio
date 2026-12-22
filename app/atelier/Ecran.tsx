@@ -4,16 +4,20 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Atelier3D from "@/components/atelier3d/Atelier3D";
 import type { Cible, MoteurAtelier } from "@/components/atelier3d/moteur";
 import Marque from "@/components/Marque";
-import Planning from "@/components/Planning";
 import Contenu from "./Contenu";
-import { demander, visitesDuJour, type Echange } from "@/lib/atelier/agents";
+import Conversation, { type Message } from "./Conversation";
+import Personnaliser, { Portrait } from "./Personnaliser";
+import type { Action } from "@/lib/atelier/actions";
+import { visitesDuJour, type Echange } from "@/lib/atelier/agents";
+import { executer, interroger, type Tour } from "@/lib/atelier/cerveau";
 import { EQUIPE, JOURS, LIEUX, situation, VOITURES, voiture, type PosteId } from "@/lib/atelier/donnees";
 import { affecter, usePlanning } from "@/lib/atelier/planning";
+import { BLOCS, useReglages } from "@/lib/atelier/reglages";
 import { FERMETURE, heureLisible, livraisonsDuJour, moment, OUVERTURE, stock, suiviModifie, toutEffacer, useSuivi } from "@/lib/atelier/suivi";
 import { salle as trouverSalle, SALLES, type SalleId } from "@/lib/atelier/salles";
+import { Parole } from "@/lib/atelier/voix";
 import s from "./atelier.module.css";
 
-type Message = { de: SalleId | "moi"; texte: string };
 const pause = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
 /** Vue commentée des salles, dans l'ordre où passe une voiture. */
 const VISITE: [SalleId, string][] = [
@@ -27,31 +31,49 @@ const VISITE: [SalleId, string][] = [
   ["direction", "Tout ce qui demande votre attention, réuni au même endroit."],
 ];
 const lecture = (t: string) => Math.min(6500, 1700 + t.length * 38);
+const couleur = (id: SalleId) => ({ "--salle": trouverSalle(id).couleur }) as React.CSSProperties;
+
+/** L'arrivée depuis la rue se joue une fois par visite du site. */
+const VU = "atelio-arrivee-vue";
+const dejaVenu = () => { try { return sessionStorage.getItem(VU) === "1"; } catch { return false; } };
 
 export default function Ecran() {
   const semaine = usePlanning();
+  const suivi = useSuivi();
+  const reglages = useReglages();
   const [jour, setJour] = useState(0);
+  const [heure, setHeure] = useState(10);
+  const [lecture24, setLecture24] = useState(false);
+  /** Salle demandée, puis salle où l'on est vraiment arrivé. */
   const [ouverte, setOuverte] = useState<SalleId | null>(null);
+  const [lieu, setLieu] = useState<SalleId | null>(null);
+  const [face, setFace] = useState(false);
+  const [infos, setInfos] = useState(true);
+  const [perso, setPerso] = useState(false);
   const [fiche, setFiche] = useState<Cible | null>(null);
   const [fils, setFils] = useState<Partial<Record<SalleId, Message[]>>>({});
-  const [enRoute, setEnRoute] = useState<SalleId | null>(null);
+  const [etat, setEtat] = useState<"repos" | "pense" | "parle">("repos");
   const [bulle, setBulle] = useState<{ salle: SalleId; texte: string } | null>(null);
   const [etroit, setEtroit] = useState(false);
   const [moteur, setMoteur] = useState<MoteurAtelier | null>(null);
-  const suivi = useSuivi();
-  const [heure, setHeure] = useState(10);
-  const [lecture24, setLecture24] = useState(false);
+  const [sans3d, setSans3d] = useState(false);
+  const [progres, setProgres] = useState(0);
+  const [arrivee, setArrivee] = useState<boolean | null>(null);
   const [depot, setDepot] = useState<{ voiture: string; poste: PosteId } | null>(null);
   const [etape, setEtape] = useState<number | null>(null);
   const reserve = useMemo(() => stock(suivi, jour), [suivi, jour]);
   const occupe = useRef(false);
+  const salues = useRef(new Set<SalleId>());
+  const echange = useRef<{ stop: AbortController; parole: Parole } | null>(null);
   const panneau = useRef<HTMLElement>(null);
-  const contexte = useRef({ semaine, jour, suivi });
-  contexte.current = { semaine, jour, suivi };
+  const vif = useRef({ semaine, jour, suivi, ouverte, face });
+  vif.current = { semaine, jour, suivi, ouverte, face };
 
   useEffect(() => {
     const demandee = new URLSearchParams(location.search).get("salle");
-    if (SALLES.some((x) => x.id === demandee)) setOuverte(demandee as SalleId);
+    const directe = SALLES.some((x) => x.id === demandee);
+    if (directe) setOuverte(demandee as SalleId);
+    setArrivee(!directe && !dejaVenu());
     const m = matchMedia("(max-width: 860px)");
     const f = () => setEtroit(m.matches);
     f();
@@ -59,20 +81,47 @@ export default function Ecran() {
     return () => m.removeEventListener("change", f);
   }, []);
 
+  const taire = useCallback(() => {
+    echange.current?.stop.abort();
+    echange.current?.parole.couper();
+    echange.current = null;
+    setEtat("repos");
+  }, []);
+
   const ouvrir = useCallback((id: SalleId | null) => {
+    taire();
     setEtape(null);
     setDepot(null);
+    setFace(false);
+    setBulle(null);
+    setPerso(false);
+    if (id !== vif.current.ouverte) setLieu(null);
     setOuverte(id);
     setFiche(null);
     history.replaceState(null, "", id ? `?salle=${id}` : location.pathname);
-  }, []);
+  }, [taire]);
+
+  const converser = useCallback((oui: boolean) => {
+    if (!oui) taire();
+    setFace(oui);
+    setBulle(null);
+    moteur?.conversation(oui);
+    const id = vif.current.ouverte;
+    if (id) moteur?.attitude(id, "ecoute");
+  }, [moteur, taire]);
 
   useEffect(() => {
-    if (ouverte) panneau.current?.focus({ preventScroll: true });
-    const f = (e: KeyboardEvent) => e.key === "Escape" && ouvrir(null);
+    if (lieu && !face) panneau.current?.focus({ preventScroll: true });
+    const f = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (perso) setPerso(false);
+      else if (face) converser(false);
+      else ouvrir(null);
+    };
     window.addEventListener("keydown", f);
     return () => window.removeEventListener("keydown", f);
-  }, [ouverte, ouvrir]);
+  }, [lieu, face, perso, ouvrir, converser]);
+  useEffect(() => taire, [taire]);
 
   // La journée défile : une heure toutes les trois secondes.
   useEffect(() => {
@@ -95,24 +144,47 @@ export default function Ecran() {
     return () => clearTimeout(t);
   }, [etape]);
 
+  // Fin de l'arrivée : les commandes apparaissent.
+  useEffect(() => {
+    if (!moteur || !arrivee) return;
+    const t = setInterval(() => {
+      if (moteur.enTrajet) return;
+      clearInterval(t);
+      setArrivee(false);
+      try { sessionStorage.setItem(VU, "1"); } catch { /* sans mémoire de session, l'arrivée se rejouera */ }
+    }, 150);
+    return () => clearInterval(t);
+  }, [moteur, arrivee]);
+
+  // À l'entrée dans une salle, l'agent salue (une fois par salle).
+  useEffect(() => {
+    if (!lieu || !moteur || salues.current.has(lieu)) return;
+    salues.current.add(lieu);
+    setBulle({ salle: lieu, texte: `Bonjour ! Moi, c’est ${reglages.noms[lieu]}. Je vous écoute.` });
+    const t = setTimeout(() => setBulle(null), 4200);
+    return () => clearTimeout(t);
+  }, [lieu, moteur]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Vus d'en haut, les agents se rendent visite d'eux-mêmes, un échange à la fois.
   const dire = useCallback(async (e: Echange) => {
     for (const r of e.repliques) {
+      if (vif.current.ouverte) return;
       setBulle({ salle: r.de, texte: r.texte });
+      moteur?.attitude(r.de, "parle");
       await pause(lecture(r.texte));
+      if (!vif.current.ouverte) moteur?.attitude(r.de, "ecoute");
     }
-    setBulle(null);
-  }, []);
-
-  // Les agents se rendent visite d'eux-mêmes, un échange à la fois.
+    if (!vif.current.ouverte) setBulle(null);
+  }, [moteur]);
   useEffect(() => {
-    if (!moteur || moteur.calme) return;
+    if (!moteur || moteur.calme || arrivee) return;
     let fini = false;
     let i = 0;
     (async () => {
       await pause(3500);
       while (!fini) {
-        const l = visitesDuJour(contexte.current);
-        if (!occupe.current && !document.hidden) {
+        const l = visitesDuJour(vif.current);
+        if (!occupe.current && !document.hidden && !vif.current.ouverte) {
           occupe.current = true;
           const e = l[i++ % l.length];
           await moteur.visite(e.de, e.vers, () => (fini ? Promise.resolve() : dire(e)));
@@ -122,30 +194,49 @@ export default function Ecran() {
       }
     })();
     return () => { fini = true; };
-  }, [moteur, dire]);
+  }, [moteur, dire, arrivee]);
 
   const poser = async (id: SalleId, question: string) => {
-    const e = demander(id, question, { semaine, jour, suivi });
-    const ajoute = (...m: Message[]) => setFils((f) => ({ ...f, [id]: [...(f[id] ?? []), ...m] }));
-    ajoute({ de: "moi", texte: question });
-    const reponse = () => ajoute(...e.repliques.map((r) => ({ de: r.de, texte: r.texte })));
-    if (e.vers === id) return reponse();
-    // Le sujet relève d'une autre salle : l'agent s'y rend, puis rapporte la réponse.
-    ajoute({ de: id, texte: `C’est du ressort de la salle ${trouverSalle(e.vers).nom}. J’y vais.` });
-    if (!moteur || moteur.calme || occupe.current) {
-      setEnRoute(e.vers);
-      await pause(700);
-      setEnRoute(null);
-      return reponse();
+    taire();
+    const avant: Tour[] = (fils[id] ?? []).map((m) => ({ de: m.de, texte: m.texte }));
+    const cle = Date.now();
+    const maj = (x: Partial<Message>) => setFils((f) => ({ ...f, [id]: (f[id] ?? []).map((m) => (m.cle === cle ? { ...m, ...x } : m)) }));
+    setFils((f) => ({ ...f, [id]: [...(f[id] ?? []), { cle: cle - 1, de: "moi", texte: question }, { cle, de: "agent", texte: "" }] }));
+    const stop = new AbortController();
+    const actuel = () => !stop.signal.aborted;
+    const parole = new Parole(id, (k) => { if (actuel()) moteur?.attitude(id, k ? "parle" : "ecoute"); });
+    echange.current = { stop, parole };
+    setEtat("pense");
+    moteur?.attitude(id, "pense");
+    try {
+      const r = await interroger({
+        salle: id, question, fil: avant, contexte: vif.current, signal: stop.signal,
+        auTexte: (t) => {
+          if (!actuel() || !t) return;
+          setEtat("parle");
+          maj({ texte: t });
+          parole.texte(t);
+        },
+      });
+      if (!actuel()) return;
+      maj({ texte: r.texte, action: r.action });
+      parole.texte(r.texte, true);
+      await parole.fini();
+    } catch {
+      if (actuel()) maj({ texte: "Je n’ai pas pu répondre. Reposez-moi la question." });
     }
-    occupe.current = true;
-    setEnRoute(e.vers);
-    await moteur.visite(id, e.vers, async () => {
-      reponse();
-      setEnRoute(null);
-      await dire(e);
-    });
-    occupe.current = false;
+    if (!actuel()) {
+      // Question interrompue avant le premier mot : on ne laisse pas de réponse vide.
+      setFils((f) => ({ ...f, [id]: (f[id] ?? []).filter((m) => m.cle !== cle || m.texte) }));
+      return;
+    }
+    echange.current = null;
+    setEtat("repos");
+    moteur?.attitude(id, "ecoute");
+  };
+  const confirmer = (id: SalleId, cle: number, a: Action) => {
+    executer(a, jour);
+    setFils((f) => ({ ...f, [id]: (f[id] ?? []).map((m) => (m.cle === cle ? { ...m, action: null, fait: a.fait } : m)) }));
   };
 
   const sit = situation(semaine, jour);
@@ -153,53 +244,74 @@ export default function Ecran() {
   const presents = m === "avant" || m === "apres" ? 0 : sit.techniciens.filter((t) => t.aff.lieu !== "absent").length;
   const nuit = heure > 17.4 || heure < 8;
   const salle = ouverte ? trouverSalle(ouverte) : null;
-  const proche = ouverte === "atelier" || ouverte === "clients" || !!fiche;
+  const dedans = ouverte && (lieu === ouverte || sans3d) ? ouverte : null;
+  const proche = ouverte === "atelier" || !!fiche;
   const suivre = (id: string) => (el: HTMLElement | null) => { moteur?.suivre(id, el); };
+  const large = !!dedans && reglages.blocs[dedans].includes("semaine");
+  const calme = arrivee !== false || (!moteur && !sans3d);
 
   return (
-    <div className={s.page} data-ouvert={!!salle} data-nuit={nuit}>
-      <Atelier3D
+    <div className={s.page} data-dedans={!!salle} data-face={face} data-nuit={nuit} data-calme={calme}>
+      {arrivee === null ? null : <Atelier3D
         className={s.scene}
         semaine={semaine}
         jour={jour}
-        vue={etape !== null ? VISITE[etape][0] : ouverte ?? "ensemble"}
+        vue={etape !== null ? `survol-${VISITE[etape][0]}` : ouverte ?? "ensemble"}
         heure={heure}
         stock={reserve}
+        arrivee={arrivee}
+        visages={reglages.visages}
+        garage={reglages.garage}
+        auProgres={setProgres}
+        auEchec={() => { setSans3d(true); setArrivee(false); }}
+        auLieu={setLieu}
         auDepot={(v, poste) => { setFiche(null); setDepot({ voiture: v, poste }); }}
-        marge={salle && etape === null ? (etroit ? { bas: 0.56 } : { droite: ouverte === "planning" ? 0.5 : 0.34 }) : etroit ? { bas: 0.12 } : { bas: 0.2 }}
+        marge={face ? { bas: etroit ? 0.5 : 0.3 } : dedans && infos ? (etroit ? { bas: 0.36 } : { droite: large ? 0.48 : 0.27 }) : etroit ? { bas: 0.12 } : salle ? {} : { bas: 0.16 }}
         auPret={setMoteur}
         auClic={(c) => {
           setEtape(null);
           if (!c) return setFiche(null);
+          if (c.type === "agent") return ouverte === c.id ? converser(true) : ouvrir(c.id as SalleId);
           if (c.type === "salle") ouvrir(c.id as SalleId);
           else setFiche(c);
         }}
       >
         <div className={s.calque}>
-          {SALLES.map((x) => (
-            <div key={x.id} ref={suivre(`salle:${x.id}`)} className={s.ancre} hidden={ouverte === x.id}>
-              <button type="button" tabIndex={-1} className={s.pancarte} style={{ "--salle": x.couleur } as React.CSSProperties} onClick={() => ouvrir(x.id)} onPointerEnter={() => moteur?.survoler(x.id)} onPointerLeave={() => moteur?.survoler(null)}>{x.nom}</button>
+          {salle ? null : SALLES.map((x) => (
+            <div key={x.id} ref={suivre(`salle:${x.id}`)} className={s.ancre}>
+              <button type="button" tabIndex={-1} className={s.pancarte} style={couleur(x.id)} onClick={() => ouvrir(x.id)} onPointerEnter={() => moteur?.survoler(x.id)} onPointerLeave={() => moteur?.survoler(null)} aria-label={x.nom}>{etroit ? <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={x.icone} /></svg> : x.nom}</button>
             </div>
           ))}
-          {proche && presents ? sit.techniciens.filter((t) => t.aff.lieu !== "absent").map((t) => (
+          {proche && presents && !face ? sit.techniciens.filter((t) => t.aff.lieu !== "absent").map((t) => (
             <div key={t.tech.id} ref={suivre(`tech:${t.tech.id}`)} className={s.ancre} style={{ zIndex: 2 }}><span className={s.nom}>{t.tech.nom}</span></div>
           )) : null}
-          {proche ? sit.voitures.map((v) => (
+          {proche && !face ? sit.voitures.map((v) => (
             <div key={v.voiture.id} ref={suivre(`voiture:${v.voiture.id}`)} className={s.ancre}><span className={s.nomVoiture}>{v.voiture.nom}</span></div>
           )) : null}
           {bulle ? (
             <div key={bulle.salle + bulle.texte} ref={suivre(`agent:${bulle.salle}`)} className={s.ancre} style={{ zIndex: 3 }}>
-              <div className={s.bulle} style={{ "--salle": trouverSalle(bulle.salle).couleur } as React.CSSProperties}><b>Agent {trouverSalle(bulle.salle).nom}</b>{bulle.texte}</div>
+              <div className={s.bulle} style={couleur(bulle.salle)}><b>{reglages.noms[bulle.salle]}, {trouverSalle(bulle.salle).nom.toLowerCase()}</b>{bulle.texte}</div>
             </div>
           ) : null}
         </div>
-      </Atelier3D>
+      </Atelier3D>}
+
+      {moteur || sans3d ? null : (
+        <div className={s.chargement} role="status">
+          <Marque />
+          <b>{reglages.garage}</b>
+          <span className={s.barre}><i style={{ width: `${Math.max(4, progres * 100)}%` }} /></span>
+          <small>On ouvre l’atelier…</small>
+        </div>
+      )}
+      {moteur && arrivee ? <button type="button" className={s.passer} onClick={() => moteur.passer()}>Passer</button> : null}
 
       <header className={s.haut}>
-        <a href="/" className={s.marque}><Marque /><span><b>Atelier Rétro Mécanique</b><small>{presents} sur place · {sit.voitures.length} voitures</small></span></a>
+        <a href="/" className={s.marque}><Marque /><span><b>{reglages.garage}</b><small>{presents} sur place · {sit.voitures.length} voitures</small></span></a>
         <div className={s.jours} role="group" aria-label="Jour affiché">
           {JOURS.map((j, i) => <button key={j} type="button" aria-pressed={i === jour} onClick={() => setJour(i)}>{j}</button>)}
         </div>
+        <button type="button" className={s.rubriques} onClick={() => setPerso(true)}>Personnaliser</button>
         <a className={s.rubriques} href="/direction">Toutes les rubriques</a>
       </header>
 
@@ -215,85 +327,62 @@ export default function Ecran() {
         </div>
       ) : null}
       {etape !== null ? (
-        <div className={s.commentaire} role="status" style={{ "--salle": trouverSalle(VISITE[etape][0]).couleur } as React.CSSProperties}>
+        <div className={s.commentaire} role="status" style={couleur(VISITE[etape][0])}>
           <b>{trouverSalle(VISITE[etape][0]).nom}</b><p>{VISITE[etape][1]}</p>
           <div>
             <button type="button" onClick={() => setEtape(null)}>Arrêter la visite</button>
-            <button type="button" onClick={() => { const id = VISITE[etape][0]; setEtape(null); ouvrir(id); }}>Entrer dans la salle</button>
+            <button type="button" onClick={() => ouvrir(VISITE[etape][0])}>Entrer dans la salle</button>
             <button type="button" className={s.fort} onClick={() => setEtape(etape + 1 < VISITE.length ? etape + 1 : null)}>{etape + 1 < VISITE.length ? "Suivante" : "Terminer"}</button>
           </div>
         </div>
       ) : null}
       {fiche ? <Fiche cible={fiche} sit={sit} fermer={() => setFiche(null)} /> : null}
 
-      <nav className={s.quai} aria-label="Salles de l’atelier">
-        {SALLES.map((x) => (
-          <button key={x.id} type="button" aria-pressed={ouverte === x.id} style={{ "--salle": x.couleur } as React.CSSProperties} onClick={() => ouvrir(ouverte === x.id ? null : x.id)} onPointerEnter={() => moteur?.survoler(x.id)} onPointerLeave={() => moteur?.survoler(null)}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={x.icone} /></svg>
-            {x.nom}
-          </button>
-        ))}
-      </nav>
-
-      {salle ? (
-        <aside key={salle.id} ref={panneau} tabIndex={-1} className={s.panneau} data-large={salle.id === "planning"} aria-label={`Salle ${salle.nom}`} style={{ "--salle": salle.couleur } as React.CSSProperties}>
-          <div className={s.titre}>
-            <span className={s.pastille}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={salle.icone} /></svg></span>
-            <div><h1>{salle.nom}</h1><p>{salle.role}</p></div>
-            <button type="button" className={s.fermer} onClick={() => ouvrir(null)} aria-label="Fermer et revoir tout l’atelier">✕</button>
-          </div>
-          {salle.id === "planning" ? <Planning jour={jour} auJour={setJour} /> : null}
-          <Contenu salle={salle.id} semaine={semaine} jour={jour} heure={heure} choisir={(id) => setFiche({ type: "voiture", id })} ouvrir={ouvrir} />
-          <Discussion salle={salle.id} fil={fils[salle.id] ?? []} enRoute={enRoute} poser={(q) => poser(salle.id, q)} />
-          <section>
-            <h2>Rubriques de cette salle</h2>
-            <div className={s.liens}>{salle.rubriques.map(([id, nom]) => <a key={id} href={`/direction?sec=${id}`}>{nom}<span aria-hidden="true">→</span></a>)}</div>
-          </section>
-          <Echanges salle={salle.id} contexte={{ semaine, jour, suivi }} />
-        </aside>
-      ) : null}
-    </div>
-  );
-}
-
-function Discussion({ salle, fil, enRoute, poser }: { salle: SalleId; fil: Message[]; enRoute: SalleId | null; poser: (q: string) => void }) {
-  const [texte, setTexte] = useState("");
-  const bas = useRef<HTMLDivElement>(null);
-  const x = trouverSalle(salle);
-  useEffect(() => { if (fil.length) bas.current?.scrollIntoView({ block: "nearest" }); }, [fil.length, enRoute]);
-  return (
-    <section>
-      <h2>Demander à l’agent {x.nom}</h2>
-      {fil.length || enRoute ? (
-        <div className={s.fil} aria-live="polite">
-          {fil.map((m, i) => (
-            <div key={i} className={m.de === "moi" ? s.moi : s.lui} style={m.de === "moi" ? undefined : ({ "--salle": trouverSalle(m.de).couleur } as React.CSSProperties)}>
-              {m.de !== "moi" ? <b>Agent {trouverSalle(m.de).nom}</b> : null}{m.texte}
-            </div>
+      {face ? null : (
+        <nav className={s.quai} aria-label="Salles de l’atelier">
+          {SALLES.map((x) => (
+            <button key={x.id} type="button" aria-pressed={ouverte === x.id} style={couleur(x.id)} onClick={() => ouvrir(ouverte === x.id ? null : x.id)} onPointerEnter={() => moteur?.survoler(x.id)} onPointerLeave={() => moteur?.survoler(null)}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={x.icone} /></svg>
+              {x.nom}
+            </button>
           ))}
-          {enRoute ? <div className={s.route}>En chemin vers la salle {trouverSalle(enRoute).nom}…</div> : null}
-          <div ref={bas} />
-        </div>
-      ) : null}
-      <div className={s.idees}>{x.questions.map((q) => <button key={q} type="button" disabled={!!enRoute} onClick={() => poser(q)}>{q}</button>)}</div>
-      <form className={s.saisie} onSubmit={(e) => { e.preventDefault(); if (texte.trim() && !enRoute) { poser(texte.trim()); setTexte(""); } }}>
-        <input value={texte} onChange={(e) => setTexte(e.target.value)} placeholder="Votre question" aria-label={`Question pour l’agent ${x.nom}`} maxLength={200} />
-        <button type="submit" disabled={!texte.trim() || !!enRoute}>Demander</button>
-      </form>
-    </section>
-  );
-}
+        </nav>
+      )}
 
-function Echanges({ salle, contexte }: { salle: SalleId; contexte: Parameters<typeof visitesDuJour>[0] }) {
-  const l = visitesDuJour(contexte).filter((e) => e.de === salle || e.vers === salle);
-  if (!l.length) return null;
-  return (
-    <section>
-      <h2>Échanges avec les autres salles</h2>
-      {l.map((e, i) => (
-        <div key={i} className={s.echange}>{e.repliques.map((r, k) => <p key={k}><b>{trouverSalle(r.de).nom}</b> {r.texte}</p>)}</div>
-      ))}
-    </section>
+      {dedans && salle && !face ? (
+        <>
+          <div key={"hote" + dedans} className={s.hote} style={couleur(dedans)}>
+            <Portrait visage={reglages.visages[dedans]} taille={56} />
+            <span><b>{reglages.noms[dedans]}</b><small>{salle.nom}</small></span>
+            <button type="button" className={s.fort} onClick={() => converser(true)}>Parler à {reglages.noms[dedans]}</button>
+            <button type="button" aria-expanded={infos} onClick={() => setInfos(!infos)}>{etroit ? "Infos" : infos ? "Masquer les infos" : "Voir les infos"}</button>
+            <button type="button" onClick={() => ouvrir(null)}>Sortir</button>
+          </div>
+          {infos ? (
+            <aside key={dedans} ref={panneau} tabIndex={-1} className={s.panneau} data-large={large} aria-label={`Informations de la salle ${salle.nom}`} style={couleur(dedans)}>
+              <div className={s.titre}>
+                <div><h1>{salle.nom}</h1></div>
+                <button type="button" className={s.lien} onClick={() => setPerso(true)}>Choisir les infos</button>
+              </div>
+              {reglages.blocs[dedans].map((b) => (
+                <Contenu key={b} salle={dedans} bloc={b} auJour={setJour} semaine={semaine} jour={jour} heure={heure} choisir={(id) => setFiche({ type: "voiture", id })} ouvrir={ouvrir} />
+              ))}
+              {reglages.blocs[dedans].length ? null : <p className={s.astuce}>Rien n’est affiché ici. {BLOCS[dedans].length} informations sont disponibles.</p>}
+              <details className={s.plus}>
+                <summary>Aller plus loin dans l’espace Direction</summary>
+                <div className={s.liens}>{salle.rubriques.map(([id, nom]) => <a key={id} href={`/direction?sec=${id}`}>{nom}<span aria-hidden="true">→</span></a>)}</div>
+              </details>
+            </aside>
+          ) : null}
+        </>
+      ) : null}
+
+      {dedans && face ? (
+        <Conversation key={dedans} salle={dedans} nom={reglages.noms[dedans]} visage={reglages.visages[dedans]} voix={reglages.voix} fil={fils[dedans] ?? []} etat={etat}
+          poser={(q) => poser(dedans, q)} couper={() => { taire(); moteur?.attitude(dedans, "ecoute"); }} confirmer={(cle, a) => confirmer(dedans, cle, a)} fermer={() => converser(false)} />
+      ) : null}
+      {perso ? <Personnaliser salle={dedans} fermer={() => setPerso(false)} /> : null}
+    </div>
   );
 }
 

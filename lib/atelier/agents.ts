@@ -1,13 +1,13 @@
 /**
  * Les agents des huit salles.
  *
- * Aujourd'hui leurs réponses sont calculées par des règles, à partir du planning et des
- * données d'exemple : aucun modèle d'IA n'est appelé. Pour brancher une vraie IA, remplacer
- * `demander` par un appel serveur qui garde la même forme de réponse (étapes entre salles).
+ * Réponses calculées par des règles, à partir du planning et des données d'exemple. Elles
+ * servent aux échanges entre agents, et de secours quand la vraie IA n'est pas disponible
+ * (voir cerveau.ts et app/api/agents).
  */
 import { EQUIPE, estPoste, GARDIENNAGE, JOURS_LONGS, LIEUX, occupation, POSTES, situation, VOITURES, voiture, type Semaine } from "./donnees";
 import { salle, SALLES, type SalleId } from "./salles";
-import { CONTROLES, FACTURES, quandLivre, RAPPELS, stock, type Suivi } from "./suivi";
+import { CONTROLES, FACTURES, quandLivre, RAPPELS, stock, type Suivi } from "./suivi-regles";
 
 export type Contexte = { semaine: Semaine; jour: number; suivi: Suivi };
 export type Replique = { de: SalleId; texte: string };
@@ -29,7 +29,7 @@ const MOTS_VOITURE: [string, RegExp][] = [
 const citee = (q: string) => MOTS_VOITURE.find(([, r]) => r.test(q))?.[0];
 
 /** Ordres de réparation : heures prévues, heures pointées, étape. */
-const OR: Record<string, [string, number, number, string]> = {
+export const OR: Record<string, [string, number, number, string]> = {
   super5: ["OR-118", 6, 3.2, "la soudure du bas de caisse est en cours"],
   "205": ["OR-121", 8, 11, "remontage et calage de la distribution"],
   "2cv": ["OR-112", 22, 18, "la peinture vert Bambou est en cours, reste le lustrage"],
@@ -38,7 +38,7 @@ const OR: Record<string, [string, number, number, string]> = {
 };
 const heures = (n: number) => String(n).replace(".", ",") + " h";
 
-const PIECES: Record<string, string> = {
+export const PIECES: Record<string, string> = {
   super5: "Le kit de roulements du bras arrière est arrivé ce matin. Les sièges sont chez le sellier jusqu’au 17 décembre.",
   "205": "La culasse est chez l’atelier de rectification. Elle devait revenir le 6 décembre et n’est pas encore reçue.",
   "2cv": "Les pare-chocs et enjoliveurs sont chez le chromeur, retour prévu le 11 décembre.",
@@ -46,7 +46,7 @@ const PIECES: Record<string, string> = {
   "4l": "Tout est monté. Côté réserve, il reste 1 jeu de plaquettes avant de libre, sous le seuil de 4.",
   gtturbo: "Rien n’est commandé : le devis est encore en brouillon.",
 };
-const MARGES: Record<string, number> = { "2cv": 46, golf: 42, super5: 40, "4l": 36, "205": 23 };
+export const MARGES: Record<string, number> = { "2cv": 46, golf: 42, super5: 40, "4l": 36, "205": 23 };
 
 type Regle = { salle: SalleId; mots: RegExp; rep: (c: Contexte, v?: string) => string };
 
