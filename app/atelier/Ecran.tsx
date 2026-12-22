@@ -157,6 +157,8 @@ export default function Ecran() {
     let cle = 0, prochaine = Date.now() + 7000;
     const h = setInterval(() => {
       const v = vif.current;
+      // Dès qu'on s'occupe d'autre chose, la bulle s'efface : le bureau reste allumé.
+      if (cle && (v.ouverte || v.panneau)) { retirer(cle); cle = 0; }
       if (document.hidden || v.ouverte || v.panneau || v.reponse || v.lecture || Date.now() < prochaine) return;
       const q = questions(v.contexte).find((x) => !posees.has(x.action.id));
       if (!q) return;

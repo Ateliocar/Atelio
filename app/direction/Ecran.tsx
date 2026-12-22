@@ -2306,7 +2306,7 @@ export default class Ecran extends Component {
                           </option>
                         </select>
                       </label>
-                      <div style={{ "display": "grid", "gridTemplateColumns": "1fr 1fr", "gap": "10px" }}>
+                      <div style={{ "display": "grid", "gridTemplateColumns": "repeat(auto-fit, minmax(min(100%, 210px), 1fr))", "gap": "10px" }}>
                         <label style={{ "display": "flex", "flexDirection": "column", "gap": "6px", "fontSize": "13px", "fontWeight": "500" }}>
                           {"Identifiant compte pro"}
                           <input type="text" defaultValue="ARM-75012" style={{ "minHeight": "44px", "border": "1px solid var(--trait-fort)", "borderRadius": "12px", "padding": "0 10px", "fontSize": "14px", "boxSizing": "border-box" }} />
