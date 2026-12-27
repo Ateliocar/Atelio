@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Bulles from "@/components/Bulles";
+import "./polices.css";
 import "./theme.css";
 
 export const metadata: Metadata = {
@@ -15,15 +16,12 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr">
+    <html lang="fr" suppressHydrationWarning>
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap"
-        />
+        <link rel="preload" href="/polices/archivo.woff2" as="font" type="font/woff2" crossOrigin="" />
+        <link rel="preload" href="/polices/inter.woff2" as="font" type="font/woff2" crossOrigin="" />
+        {/* L'ouverture animée ne se joue qu'une fois par visite : on le sait avant le premier affichage. */}
+        <script dangerouslySetInnerHTML={{ __html: `try{for(const c of ["site","garage","client"])if(sessionStorage["atelio-vu-"+c])document.documentElement.setAttribute("data-vu-"+c,"")}catch{}` }} />
       </head>
       <body>
         {children}

@@ -13,6 +13,7 @@ import Inscription from "@/app/inscription/Ecran";
 import RendezVous from "@/app/rendez-vous/Ecran";
 import Suivi from "@/app/suivi/Entree";
 import Vitrine from "@/app/vitrine/Ecran";
+import "@/app/polices.css";
 import "@/app/theme.css";
 import Bulles from "@/components/Bulles";
 import { brancherIA } from "@/lib/atelier/cerveau";

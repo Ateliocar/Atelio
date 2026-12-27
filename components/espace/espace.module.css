@@ -1,48 +1,86 @@
-/* L'espace du garage. Des lignes, des filets, une seule couleur d'accent. */
-.menu { position: sticky; top: 0; flex: none; width: 228px; height: 100dvh; display: flex; flex-direction: column; padding: 20px 12px; border-right: 1px solid var(--trait); background: var(--carte); }
+/* L'espace du garage : des cartes posées sur le blanc, une seule couleur d'accent. */
+.menu { position: sticky; top: 0; flex: none; width: 244px; height: 100dvh; display: flex; flex-direction: column; padding: 22px 14px; border-right: 1px solid var(--trait); background: var(--carte); }
 .garage { display: flex; align-items: center; gap: 11px; padding: 0 10px 22px; }
-.garage b { font: 600 15.5px/1.25 Archivo, sans-serif; }
+.garage b { font: 700 16px/1.25 Archivo, sans-serif; }
 .menu nav { flex: 1; display: flex; flex-direction: column; gap: 2px; }
-.menu button { min-height: 44px; display: flex; align-items: center; gap: 12px; padding: 0 12px; border: 0; border-radius: 8px; background: none; color: var(--texte-2); font-size: 15px; font-weight: 500; text-align: left; }
+.menu button { min-height: 44px; display: flex; align-items: center; gap: 12px; padding: 0 12px; border: 0; border-radius: 12px; background: none; color: var(--texte-2); font-size: 15.5px; font-weight: 500; text-align: left; }
+.menu nav :global(.pastille) { background: var(--vert-doux); box-shadow: none; border-radius: 12px; }
+.menu button svg { transition: scale 0.5s var(--rebond), color 0.2s; }
+.menu button:hover svg { scale: 1.14; color: var(--vert); }
 .menu button:hover { background: var(--creux); }
-.menu [aria-current] { background: var(--creux); color: var(--texte); font-weight: 600; }
+.menu [aria-current] { color: var(--texte); font-weight: 600; }
 .menu [aria-current] svg { color: var(--vert); }
 .menu [data-bas="true"] { margin-top: auto; }
 
-.onglets { display: flex; gap: 26px; margin: 0 0 28px; border-bottom: 1px solid var(--trait); }
-.onglets button { min-height: 44px; margin-bottom: -1px; padding: 0; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--texte-3); font-size: 15px; font-weight: 600; }
-.onglets [aria-current] { border-color: var(--vert); color: var(--texte); }
+.onglets { width: max-content; max-width: 100%; display: flex; gap: 2px; margin: 0 0 26px; padding: 4px; border-radius: 14px; background: var(--creux); }
+.onglets button { min-height: 44px; padding: 0 18px; border: 0; background: none; color: var(--texte-3); font-size: 15px; font-weight: 600; }
 .retour { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; margin: 0 0 10px; padding: 0; border: 0; background: none; color: var(--texte-2); font-size: 15px; font-weight: 600; }
 
 .entete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 26px; }
 .entete p { margin: 4px 0 0; font-size: 15px; color: var(--texte-3); }
-.fort { min-height: 48px; padding: 0 20px; border: 0; border-radius: 10px; background: var(--plein); color: var(--sur-plein); font-size: 15.5px; font-weight: 600; }
+.fort { min-height: 50px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 0 22px; border: 0; border-radius: 13px; background: var(--plein); color: var(--sur-plein); font-size: 15.5px; font-weight: 600; box-shadow: 0 14px 28px -18px rgba(18, 80, 58, 0.9); }
+.fort:hover { background: #0c3d2c; }
+.fort i { min-width: 24px; height: 24px; display: grid; place-items: center; padding: 0 6px; border-radius: 12px; background: #fff; color: var(--plein); font: 700 14px Inter, sans-serif; }
+
+/* La page s'installe d'un bloc, en moins d'une demi-seconde. */
+.jour > * { animation: pose 0.45s var(--souple) backwards; }
+.jour > :nth-child(2) { animation-delay: 0.05s; } .jour > :nth-child(3) { animation-delay: 0.1s; } .jour > :nth-child(4) { animation-delay: 0.13s; } .jour > :nth-child(n + 5) { animation-delay: 0.18s; }
+@keyframes pose { from { opacity: 0; translate: 0 16px; } }
+.jour h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; font: 700 20px Archivo, sans-serif; }
 
 /* Les quatre temps d'une voiture, dans l'ordre. */
-.phases { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0 0 36px; padding: 0; list-style: none; border: 1px solid var(--trait); border-radius: 12px; background: var(--carte); overflow: hidden; }
-.phases li + li { border-left: 1px solid var(--trait); }
-.phases button { width: 100%; padding: 18px 20px; border: 0; background: none; color: var(--texte); text-align: left; }
-.phases button:hover { background: var(--creux); }
-.phases b { display: block; font: 600 30px/1.1 Archivo, sans-serif; font-variant-numeric: tabular-nums; }
-.phases span { font-size: 14.5px; color: var(--texte-3); }
+.phases { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 0 0 36px; padding: 0; list-style: none; }
+.phases button { width: 100%; height: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; align-items: center; gap: 0 11px; padding: 18px 20px; border: 0; border-radius: 18px; background: var(--carte); box-shadow: var(--ombre); color: var(--texte); text-align: left; }
+.phases button:hover, .ponts button:hover { box-shadow: var(--ombre-haute); }
+.phases i { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 12px; background: var(--vert-doux); color: var(--vert); }
+.phases button > span { font-size: 15px; font-weight: 600; color: var(--texte-2); }
+.phases b { grid-column: 1 / -1; margin: 14px 0 2px; font: 700 40px/1 Archivo, sans-serif; font-variant-numeric: tabular-nums; }
+.phases small { grid-column: 1 / -1; font-size: 14px; line-height: 1.4; color: var(--texte-3); }
 
-.deux { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 44px; align-items: start; }
-.deux h2 { margin: 0 0 10px; font: 600 17px Archivo, sans-serif; }
-.lignes, .equipe { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--trait); }
-.lignes li, .equipe li { border-bottom: 1px solid var(--trait); }
-.lignes button { width: 100%; min-height: 68px; display: flex; align-items: center; gap: 14px; padding: 10px 4px; border: 0; background: none; color: var(--texte); text-align: left; }
-.lignes button:hover { background: var(--carte); }
+/* Les ponts, avec la voiture vue de dessus. */
+.ponts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 0 0 36px; padding: 0; list-style: none; }
+.ponts button { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: stretch; padding: 16px 18px 18px; border: 0; border-radius: 20px; background: var(--carte); box-shadow: var(--ombre); color: var(--texte); text-align: left; }
+.ponts button > span { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ponts b { font: 700 16px Archivo, sans-serif; }
+.ponts em { padding: 4px 9px; border-radius: 9px; background: var(--vert-doux); color: var(--vert); font-size: 13px; font-style: normal; font-weight: 600; }
+.ponts [data-libre="true"] em { background: var(--creux); color: var(--texte-3); }
+.ponts button > div { position: relative; height: 128px; margin: 14px 0 16px; border-radius: 14px; background: repeating-linear-gradient(90deg, transparent 0 22px, rgba(18, 48, 37, 0.05) 22px 24px), var(--degrade); overflow: hidden; }
+.ponts img { position: absolute; left: 50%; top: 50%; height: 250px; width: auto; max-width: none; translate: -50% -50%; rotate: -90deg; filter: drop-shadow(-6px 4px 7px rgba(18, 48, 37, 0.32)); transition: translate 0.7s var(--souple); animation: gare 0.9s 0.15s var(--souple) backwards; }
+.ponts button:hover img { translate: calc(-50% + 7px) -50%; }
+@keyframes gare { from { translate: -190% -50%; } }
+.ponts strong { font: 700 17px Archivo, sans-serif; }
+.ponts small { margin-top: 3px; font-size: 14px; line-height: 1.4; color: var(--texte-3); }
+
+.deux { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start; margin-top: 18px; }
+.bloc { padding: 22px 22px 10px; border-radius: 20px; background: var(--carte); box-shadow: var(--ombre); }
+.bloc h2 { margin-bottom: 6px; }
+.bloc h2 i { min-width: 26px; height: 26px; display: grid; place-items: center; padding: 0 7px; border-radius: 13px; background: var(--laiton-doux); color: var(--laiton); font: 700 14px Inter, sans-serif; }
+.lignes, .equipe { margin: 0; padding: 0; list-style: none; }
+.lignes li + li, .equipe li + li { border-top: 1px solid var(--trait); }
+.lignes button { width: calc(100% + 20px); min-height: 70px; display: flex; align-items: center; gap: 14px; margin: 0 -10px; padding: 10px; border: 0; border-radius: 12px; background: none; color: var(--texte); text-align: left; }
+.lignes button:hover { background: var(--creux); }
 .lignes button > span:not([aria-label]) { flex: 1; min-width: 0; }
-.lignes button > svg { flex: none; color: var(--texte-4); }
+.lignes button > svg { flex: none; color: var(--texte-4); transition: translate 0.4s var(--rebond-doux); }
+.lignes button:hover > svg { translate: 4px 0; color: var(--vert); }
 .lignes b { display: block; font-size: 16px; font-weight: 600; }
 .lignes small, .equipe small { display: block; margin-top: 2px; font-size: 14px; color: var(--texte-3); }
 .lignes .quoi { font-size: 15px; text-align: right; }
-.sansCle { flex: none; width: 62px; }
-.equipe li { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; padding: 11px 0; }
-.equipe b { font-size: 15px; font-weight: 600; }
-.equipe small { grid-column: 1; }
-.equipe span { grid-area: 1 / 2; font-size: 14px; color: var(--texte-2); }
-.rien { margin: 0; padding: 18px 0; border-top: 1px solid var(--trait); color: var(--texte-3); }
+.sansCle { flex: none; width: 62px; height: 42px; display: grid; place-items: center; border-radius: 13px; background: var(--creux); color: var(--texte-3); }
+.equipe li { display: flex; align-items: center; gap: 12px; min-height: 66px; padding: 9px 0; }
+.equipe div { flex: 1; min-width: 0; }
+.equipe i { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--laiton-doux); color: var(--laiton); font: 700 14px Archivo, sans-serif; }
+.equipe b { font-size: 15.5px; font-weight: 600; }
+.equipe span { padding: 5px 10px; border-radius: 9px; background: var(--vert-doux); color: var(--vert); font-size: 13.5px; font-weight: 600; white-space: nowrap; }
+.equipe [data-la="false"] { background: var(--creux); color: var(--texte-3); }
+
+/* Le poste d'accueil : les deux gestes de la secrétaire, puis ce qui l'attend. */
+.gestes { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 18px; margin-bottom: 18px; }
+.geste { display: flex; flex-direction: column; padding: 24px; border-radius: 22px; background: var(--degrade); }
+.geste h2 svg { color: var(--vert); }
+.geste form { margin-top: 0; background: #fff; }
+.geste .depot { flex: 1; margin-top: 0; background: rgba(255, 255, 255, 0.75); }
+.rien { margin: 0; padding: 14px 0 18px; color: var(--texte-3); }
 
 .autres { margin: 30px 0 0; }
 .autres summary { min-height: 44px; display: inline-flex; align-items: center; cursor: pointer; font-size: 15.5px; font-weight: 600; color: var(--texte-2); }
@@ -55,19 +93,23 @@
 .liens { display: flex; flex-wrap: wrap; gap: 6px 28px; margin: 30px 0 0; }
 .liens :is(a, button) { min-height: 44px; display: inline-flex; align-items: center; padding: 0; border: 0; background: none; color: var(--texte-3); font-size: 14.5px; text-decoration: underline; text-underline-offset: 3px; }
 
-@media (max-width: 1020px) { .deux { grid-template-columns: minmax(0, 1fr); gap: 34px; } }
+@media (max-width: 1100px) { .deux, .gestes, .pair { grid-template-columns: minmax(0, 1fr); } .phases, .ponts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 760px) {
   .menu { position: fixed; z-index: 40; inset: auto 0 0; width: auto; height: auto; padding: 0 4px env(safe-area-inset-bottom); border: 0; border-top: 1px solid var(--trait); }
   .garage { display: none; }
   .menu nav { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0; }
   .menu button { min-height: 62px; flex-direction: column; justify-content: center; gap: 4px; padding: 0; border-radius: 0; font-size: 11.5px; }
-  .menu [aria-current] { background: none; }
-  .phases button { padding: 14px 6px; text-align: center; }
-  .phases b { font-size: 25px; }
-  .phases span { font-size: 13.5px; }
+  .menu nav :global(.pastille) { opacity: 0 !important; }
+  .phases { gap: 10px; margin-bottom: 28px; }
+  .phases button { padding: 14px; }
+  .phases b { margin-top: 10px; font-size: 32px; }
+  .ponts { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 74%; gap: 12px; margin: 0 -16px 24px; padding: 4px 16px 14px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 16px; scrollbar-width: none; }
+  .ponts li { scroll-snap-align: start; }
+  .bloc { padding: 18px 16px 8px; }
+  .geste { padding: 18px 16px; }
   .entete .fort { width: 100%; }
   .lignes .quoi { flex: 0 1 40%; font-size: 14px; }
-  .sansCle { display: none; }
+  .sansCle { width: 44px; }
 }
 
 /* ---- Le stock de pièces ---- */
@@ -98,7 +140,7 @@
 .aide { margin: 0 0 14px; font-size: 15px; color: var(--texte-3); }
 .autres > div[data-plein] { display: block; }
 .parVoiture { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
-.parVoiture > li { padding: 16px 20px 18px; border: 1px solid var(--trait); border-radius: 12px; background: var(--carte); }
+.parVoiture > li { padding: 16px 20px 18px; border-radius: 18px; background: var(--carte); box-shadow: var(--ombre); }
 .parVoiture header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .parVoiture header b { font: 600 18px Archivo, sans-serif; }
 .parVoiture header button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--vert); font-size: 15px; font-weight: 600; }
@@ -106,7 +148,10 @@
 
 /* ---- Déposer une facture de pièces ---- */
 .depot { width: 100%; margin: 20px 0 0; padding: 22px 20px; border: 1.5px dashed var(--trait-fort); border-radius: 12px; background: none; color: var(--texte-3); font-size: 14.5px; text-align: left; }
-.depot:hover { background: var(--carte); }
+.depot:hover { border-color: var(--vert-trait); }
+.depot[aria-busy="true"] { position: relative; overflow: hidden; border-style: solid; border-color: var(--vert-trait); }
+.depot u { position: absolute; left: 0; right: 0; top: 0; height: 46%; background: linear-gradient(transparent, rgba(44, 138, 104, 0.22)); border-bottom: 2px solid var(--vert-trait); animation: scan 1.3s ease-in-out infinite alternate; }
+@keyframes scan { from { translate: 0 -90%; } to { translate: 0 118%; } }
 .depot b { display: block; margin-bottom: 4px; font: 600 18px Archivo, sans-serif; color: var(--texte); }
 .question { margin-top: 14px; padding: 18px 20px; border-radius: 12px; background: var(--laiton-doux); }
 .question h2 { margin: 0 0 6px; font: 600 18px Archivo, sans-serif; }
@@ -117,3 +162,5 @@
 .question li b { display: block; font-size: 15.5px; font-weight: 600; }
 .question li small { font-size: 13.5px; color: var(--texte-3); }
 .oter { min-height: 44px; margin-top: 6px; padding: 0; border: 0; background: none; color: var(--texte-2); font-size: 14.5px; text-decoration: underline; text-underline-offset: 3px; }
+.jour .gestes .geste form input { font-size: 24px; padding: 0 12px; }
+.gestes .geste form button { padding: 0 18px; }

@@ -4,7 +4,7 @@
 // On peut maintenant le modifier à la main : c'est du React normal.
 import { Fragment } from "react";
 import { DCLogic, sx, list } from "@/lib/dc";
-import { BoutonBarre, Pastille } from "@/components/anime";
+import { BoutonBarre, Ouverture, Pastille } from "@/components/anime";
 import { notifier } from "@/lib/bulles";
 
 import ChoixActivite from "@/components/ChoixActivite";
@@ -12,6 +12,7 @@ import Comptoir from "@/components/comptoir/Comptoir";
 import Planning from "@/components/Planning";
 import Etiquettes from "@/components/comptoir/Etiquette";
 import Journee from "@/components/espace/Journee";
+import PosteAccueil from "@/components/espace/PosteAccueil";
 import Menu, { Onglets } from "@/components/espace/Menu";
 import Reglages from "@/components/espace/Reglages";
 import PagePieces from "@/components/espace/Stock";
@@ -37,7 +38,7 @@ componentWillUnmount() { this.finSuivi?.(); }
 goSec(id, dossier = null) {
 this.setState({ sec: id, dossier, visite: (this.state.visite || 0) + 1 });
 if (this.props.seule) return;
-history.replaceState(null, '', id === 'dash' ? '/direction' : id === 'recep' ? '/comptoir' : '/direction?sec=' + id);
+history.replaceState(null, '', id === 'dash' ? '/direction' : id === 'accueil' ? '/comptoir' : '/direction?sec=' + id);
 const up = () => { try { window.scrollTo({ top: 0, behavior: 'smooth' }); document.querySelectorAll('*').forEach(el => { if (!el.closest('nav') && el.scrollTop > 0 && el.scrollHeight > el.clientHeight + 4) el.scrollTo({ top: 0, behavior: 'smooth' }); }); } catch (e) {} };
 up(); setTimeout(up, 60);
 }
@@ -156,12 +157,14 @@ export default class Ecran extends Component {
       <>
       <div className="pg" data-seule={!!this.props.seule} style={{ "fontFamily": "Inter, system-ui, sans-serif", "color": "var(--texte)", "background": "var(--creux)", "minHeight": this.props.seule ? 0 : "100vh" }}>
         {" "}
+        {this.props.seule || this.props.depart ? null : <Ouverture cle="garage" texte="On ouvre l’atelier" />}
         <div className="espace">
           {this.props.seule ? null : <Menu rubrique={v.sec} aller={(r) => this.goSec(r)} />}
           <main>
             {" "}
             {this.props.seule ? null : <Onglets rubrique={v.sec} aller={(r) => this.goSec(r)} />}
             {v.is?.dash ? <Journee aller={(r, d) => this.goSec(r, d)} /> : null}
+            {v.is?.accueil ? <PosteAccueil aller={(r, d) => this.goSec(r, d)} /> : null}
             {v.is?.reglages ? <Reglages aller={(r) => this.goSec(r)} avis={v.openAvis} /> : null}
             {v.is?.cles ? <div className="sec"><h1 style={{ "margin": "0 0 12px" }}>Étiquettes des clés</h1><Etiquettes /></div> : null}
             {v.is?.plan ? (

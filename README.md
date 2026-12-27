@@ -13,7 +13,7 @@ Tout suit un seul parcours : arrivée au comptoir, contrôle et travaux à l’a
 | `/inscription` | Créer mon compte (essai gratuit) |
 | `/creer-mon-garage` | Profil du garage et tarifs |
 | `/atelier` | L’atelier du responsable vu de dessus : 8 bureaux, un agent par bureau, rubriques, documents à déposer |
-| `/comptoir` | Le comptoir : une voiture de l’arrivée à la remise des clés, en quatre temps (Arrivée, Devis, Travaux, Départ) |
+| `/comptoir` | Le poste d’accueil (accueil, clés à rendre, facturation, factures reçues), puis une voiture de l’arrivée à la remise des clés, en quatre temps (Arrivée, Devis, Travaux, Départ) |
 | `/direction` | Espace du garage : Aujourd’hui, Voitures, Planning, Clients, Factures, et Réglages |
 | `/collaborateur` | Téléphone du mécanicien. `/collaborateur?cle=3` (le QR code de la clé 3) ouvre la voiture qui porte cette clé |
 | `/suivi` | Espace client : suivi et accords. `/suivi?code=…` ouvre le compte d’un client du comptoir |
@@ -77,4 +77,4 @@ Puis ouvrir http://localhost:3000.
 
 1. Mise en ligne automatique avec Vercel (relié à ce dépôt).
 2. Comptes et données avec Supabase (connexion direction / collaborateur par code / client par e-mail + code de suivi).
-3. Abonnements avec Stripe (deux abonnements complets : Atelio, 59 € HT/mois ; Atelio avec téléphones, + 15 € HT/mois par téléphone, provisoire ; offre de lancement 19,99 € à confirmer).
+3. Abonnements avec Stripe (deux abonnements complets : Atelio, 59 € HT/mois ; Atelio avec téléphones, abonnement annuel obligatoire, prix des téléphones à fixer ; offre de lancement 19,99 € à confirmer).

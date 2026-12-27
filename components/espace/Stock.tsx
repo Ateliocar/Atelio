@@ -80,7 +80,7 @@ export function MonStock() {
 }
 
 /** Déposer une facture : Atelio lit la plaque et range tout seul. S'il ne sait pas, il demande. */
-function Factures() {
+export function Factures() {
   const factures = useFactures(), { activite } = useReglages(), dossiers = visibles(useDossiers(), activite).filter((d) => d.etape !== "rendue");
   const [lecture, setLecture] = useState(0), champ = useRef<HTMLInputElement>(null), arret = useRef<AbortController>(null);
   useEffect(() => () => arret.current?.abort(), []);
@@ -99,7 +99,7 @@ function Factures() {
     <>
       <input ref={champ} type="file" hidden multiple accept={ACCEPTES} onChange={(e) => { lire([...(e.target.files ?? [])]); e.target.value = ""; }} />
       <button type="button" className={s.depot} aria-busy={lecture > 0} onClick={() => champ.current?.click()} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); lire([...e.dataTransfer.files]); }}>
-        <b>{lecture ? "Lecture de la facture…" : "Déposer une facture de pièces"}</b><span>Une photo ou un PDF. Elle se range dans la voiture dont la plaque est écrite dessus.</span>
+        {lecture ? <u aria-hidden="true" /> : null}<b>{lecture ? "Lecture de la facture…" : "Déposer une facture de pièces"}</b><span>Une photo ou un PDF. Elle se range dans la voiture dont la plaque est écrite dessus.</span>
       </button>
       {factures.map((a) => <Question key={a.id} a={a} dossiers={dossiers} />)}
     </>

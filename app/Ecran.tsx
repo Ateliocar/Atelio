@@ -1,26 +1,29 @@
 "use client";
 
 import { useState } from "react";
+import { Apparait, Icone, Mots, Ouverture, Pastille } from "@/components/anime";
 import EnTete from "@/components/EnTete";
-import s from "@/components/public.module.css";
+import Marque from "@/components/Marque";
+import Parcours from "@/components/public/Parcours";
+import Reunis from "@/components/public/Reunis";
+import Scene from "@/components/public/Scene";
+import s from "@/components/public/public.module.css";
 
-const TEMPS = [
-  ["Arrivée", "La plaque, ce que le client a remarqué, l’état de la voiture. Les clés reçoivent un numéro et un QR code."],
-  ["Devis", "Le client signe au comptoir ou donne son accord au téléphone."],
-  ["Travaux", "Le mécanicien scanne la clé, contrôle la voiture point par point et signale ce qui reste à faire."],
-  ["Départ", "Le client est prévenu, il paie, signe et reprend ses clés."],
+const COCHE = "M5 12.5l4.6 4.5L19 7.5", FLECHE = "M5 12h14M13 6l6 6-6 6";
+type Poste = { nom: string; titre: string; texte: string; points: string[]; image: string; alt: string; href: string; lien: string; telephone?: boolean };
+const POSTES: Poste[] = [
+  { nom: "Le chef d’atelier", titre: "Tout l’atelier d’un seul regard", texte: "À l’ouverture, il voit quelle voiture est sur quel pont, qui travaille dessus et ce qui attend une décision.", points: ["Les ponts, la cabine et l’équipe du jour", "Les pièces à commander, voiture par voiture", "Les travaux à proposer, relevés par les mécaniciens"], image: "atelier", alt: "La page du chef d’atelier : les voitures sur les ponts, ce qu’il y a à faire et l’équipe", href: "/direction", lien: "Ouvrir la page du chef d’atelier" },
+  { nom: "La secrétaire", titre: "Un poste d’accueil prêt à servir", texte: "Elle accueille, encaisse et rend les clés. Une facture de pièces arrive : elle la scanne, Atelio la range dans la bonne voiture.", points: ["Accueil par la plaque, clé numérotée", "Paiement, signature et remise des clés", "Factures scannées et relances au même endroit"], image: "accueil", alt: "Le poste d’accueil : accueillir une voiture, scanner une facture, rendre les clés", href: "/comptoir", lien: "Ouvrir le poste d’accueil" },
+  { nom: "Le mécanicien", titre: "Un scan, et la voiture s’ouvre", texte: "Il scanne le QR code de la clé. Sur son téléphone, il trouve ce qu’il doit faire et les points à contrôler, sans les prix.", points: ["Points de contrôle avec photo et remarque", "Travaux cochés au fur et à mesure", "Client prévenu dès que les clés sont en caisse"], image: "mecanicien", alt: "Le téléphone du mécanicien : ses voitures et le numéro de chaque clé", href: "/collaborateur", lien: "Ouvrir le téléphone du mécanicien", telephone: true },
+  { nom: "Le client", titre: "Il suit sa voiture sans appeler", texte: "Sur son compte, il voit où en est sa voiture, retrouve ses factures et garde l’état relevé à chaque passage.", points: ["Avancement, photos et devis", "Factures et carnet d’entretien", "Dossier PDF à montrer le jour de la revente"], image: "client", alt: "Le compte du client : l’avancement des travaux et les photos", href: "/suivi", lien: "Ouvrir le compte d’un client", telephone: true },
 ];
-const PUBLICS = [
-  ["Le responsable", "Il voit où en est chaque voiture et ce qu’il y a à faire aujourd’hui."],
-  ["Les mécaniciens", "Ils ont leurs voitures et leurs points de contrôle sur leur téléphone, sans les prix."],
-  ["Les clients", "Ils retrouvent leur facture, l’état de leur voiture et un dossier à montrer le jour de la revente."],
-];
+
 // Deux abonnements complets : aucune fonction n'est réservée à l'un des deux (choix de marin, 27 déc. 2026).
-// Tous les prix sont ici, en euros HT. À l'année, le logiciel est compté dix mois, les téléphones douze.
-const PRIX = { logiciel: 59, telephone: 15, engagement: 24, telephoneProvisoire: true };
+// Tous les prix sont ici, en euros HT. Avec téléphones, l'abonnement est forcément annuel ; le prix des téléphones reste à fixer.
+const PRIX = { mois: 59, an: 590 };
 const ABONNEMENTS: { nom: string; telephones: boolean; resume: string; points: string[] }[] = [
-  { nom: "Atelio", telephones: false, resume: "Tout le logiciel, sur vos propres appareils.", points: ["Comptoir, clés avec QR code et planning", "Devis, factures et pièces à commander", "Points de contrôle sur le téléphone des mécaniciens", "Compte client et dossier de revente", "Toutes les nouveautés, sans supplément"] },
-  { nom: "Atelio avec téléphones", telephones: true, resume: "Le même logiciel complet, avec les téléphones de l’équipe.", points: ["Tout ce que contient l’abonnement Atelio", "Atelio déjà installé et réglé sur chaque téléphone", "Envoyés à votre garage, prêts à servir"] },
+  { nom: "Atelio", telephones: false, resume: "Tout le logiciel, sur vos propres appareils.", points: ["Poste d’accueil, clés avec QR code et planning", "Devis, factures et pièces à commander", "Points de contrôle sur le téléphone des mécaniciens", "Compte client et dossier de revente", "Toutes les nouveautés, sans supplément"] },
+  { nom: "Atelio avec téléphones", telephones: true, resume: "Le même logiciel complet, et des téléphones prêts pour l’équipe.", points: ["Tout ce que contient l’abonnement Atelio", "Atelio déjà installé et réglé sur chaque téléphone", "Envoyés à votre garage, il ne reste qu’à se connecter"] },
 ];
 const QUESTIONS = [
   ["Est-ce que ça marche pour mon garage ?", "Atelio sert aux garages d’entretien courant et aux ateliers de voitures de collection. Vous choisissez votre activité à l’inscription, les écrans s’y adaptent."],
@@ -29,78 +32,110 @@ const QUESTIONS = [
   ["Mes données sont-elles à moi ?", "Oui. Vous pouvez les exporter à tout moment."],
 ];
 
-/** La page publique : ce que fait Atelio, pour qui, à quel prix. Une seule page. */
+/** La page publique : à quoi sert Atelio, comment ça se passe, qui s'en sert, à quel prix. */
 export default function Ecran() {
-  const [an, setAn] = useState(false);
-  const [techniciens, setTechniciens] = useState(3), [nombre, setNombre] = useState(3);
-  const mois = an ? 12 : 1, duree = an ? "par an" : "par mois";
-  const logiciel = PRIX.logiciel * (an ? 10 : 1), parc = PRIX.telephone * mois * nombre;
+  const [an, setAn] = useState(false), [techniciens, setTechniciens] = useState(3), [nombre, setNombre] = useState(3);
   return (
     <div className="pg">
+      <Ouverture cle="site" texte="Le logiciel du garage" />
       <EnTete />
       <main className={s.page}>
         <section className={s.heros}>
-          <h1>Le logiciel du garage, de l’arrivée de la voiture à la remise des clés.</h1>
-          <p>Le comptoir, l’atelier et le client suivent le même dossier. Pour l’entretien courant comme pour la collection.</p>
-          <div className={s.boutons}><a href="/inscription" className={s.fort}>Essayer 30 jours</a><a href="/direction" className={s.second}>Voir la démonstration</a></div>
-        </section>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className={s.capture} src="/atelier/captures/journee.webp" width={2400} height={1500} alt="L’écran d’accueil du garage : les voitures à chaque étape, ce qu’il y a à faire et l’équipe" />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className={`${s.capture} ${s.telephone}`} src="/atelier/captures/journee-telephone.webp" width={780} height={1300} alt="L’écran d’accueil du garage sur un téléphone" />
-
-        <section className={s.bloc}>
-          <h2>Quatre temps, un seul dossier</h2>
-          <ol className={s.temps}>{TEMPS.map(([t, d]) => <li key={t}><h3>{t}</h3><p>{d}</p></li>)}</ol>
+          <div>
+            <h1><Mots delai={150}>Tout votre garage, enfin au même endroit.</Mots></h1>
+            <p className={s.intro}>Atelio suit chaque voiture, de son arrivée au comptoir à la remise des clés. L’accueil, l’atelier et le client voient le même dossier.</p>
+            <div className={s.boutons}><a href="/inscription" className={s.fort}>Essayer 30 jours<Icone d={FLECHE} taille={18} /></a><a href="/connexion" className={s.second}>Voir la démonstration</a></div>
+            <ul className={s.gages}>{["Sans engagement", "Installé avec vous", "Entretien et collection"].map((x) => <li key={x}><Icone d={COCHE} taille={17} />{x}</li>)}</ul>
+          </div>
+          <Scene />
         </section>
 
-        <section className={s.bloc}>
-          <h2>Chacun voit ce qui le concerne</h2>
-          <div className={s.trois}>{PUBLICS.map(([t, d]) => <div key={t}><h3>{t}</h3><p>{d}</p></div>)}</div>
+        <section className={s.pourquoi} id="atelio">
+          <Reunis />
+          <div>
+            <h2><Mots>À quoi sert Atelio ?</Mots></h2>
+            <Apparait><p>Dans beaucoup de garages, l’information est partout : un carnet au comptoir, un tableau dans l’atelier, des factures dans un classeur, des messages sur un téléphone.</p></Apparait>
+            <Apparait delai={90}><p>Atelio réunit tout dans un seul dossier par voiture. On ne cherche plus une clé, on n’oublie plus un travail, et le client sait où en est sa voiture.</p></Apparait>
+          </div>
+        </section>
+
+        <section className={s.bloc} id="parcours">
+          <h2 className={s.centre}><Mots>Une voiture, quatre temps, un seul dossier</Mots></h2>
+          <Parcours />
+        </section>
+
+        <section className={s.bloc} id="postes">
+          <h2 className={s.centre}><Mots>Chacun a son poste de travail</Mots></h2>
+          {POSTES.map((x) => (
+            <article key={x.image} className={s.poste}>
+              <Apparait className={s.dit}>
+                <p className={s.qui}>{x.nom}</p>
+                <h3>{x.titre}</h3>
+                <p>{x.texte}</p>
+                <ul>{x.points.map((p) => <li key={p}><Icone d={COCHE} taille={18} />{p}</li>)}</ul>
+                <a href={x.href}>{x.lien}<Icone d={FLECHE} taille={17} /></a>
+              </Apparait>
+              <Apparait className={s.cadre} delai={120}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img data-telephone={x.telephone} src={`/atelier/captures/${x.image}.webp`} width={x.telephone ? 780 : 2400} height={x.telephone ? 1400 : 1560} alt={x.alt} loading="lazy" />
+              </Apparait>
+            </article>
+          ))}
         </section>
 
         <section className={s.bloc} id="tarifs">
-          <div className={s.haut}><h2>Deux abonnements, tous les deux complets</h2><div className={s.duree} role="group" aria-label="Durée"><button type="button" aria-pressed={!an} onClick={() => setAn(false)}>Par mois</button><button type="button" aria-pressed={an} onClick={() => setAn(true)}>Par an, 2 mois de logiciel offerts</button></div></div>
-          <p className={s.lancement}><b>Offre de lancement : 19,99 € HT par mois, à vie,</b> pour les 100 premiers garages, avec l’abonnement Atelio sans téléphones.</p>
-          <div className={s.formules}>{ABONNEMENTS.map(({ nom, telephones, resume, points }) => (
-            <article key={nom}>
-              <h3>{nom}</h3>
-              <p className={s.prix} aria-live="polite"><b>{telephones ? logiciel + parc : logiciel} €</b> HT {duree}</p>
-              <p className={s.resume}>{resume}</p>
-              {telephones ? (
-                <div className={s.simulation}>
-                  <Compteur nom="Vos techniciens" valeur={techniciens} min={1} changer={(n) => { setTechniciens(n); setNombre(n); }} />
-                  <Compteur nom="Téléphones à prévoir" valeur={nombre} min={1} changer={setNombre} />
-                  <dl>
-                    <div><dt>Logiciel complet</dt><dd>{logiciel} €</dd></div>
-                    <div><dt>{nombre} téléphone{nombre > 1 ? "s" : ""} × {PRIX.telephone * mois} €</dt><dd>{parc} €</dd></div>
-                  </dl>
-                </div>
-              ) : null}
-              <ul>{points.map((p) => <li key={p}>{p}</li>)}</ul>
-              <a href="/inscription" className={telephones ? s.second : s.fort}>Essayer 30 jours</a>
-            </article>
-          ))}</div>
-          <p className={s.petit}>Logiciel : 30 jours d’essai, sans engagement. Téléphones : engagement de {PRIX.engagement} mois{PRIX.telephoneProvisoire ? ", prix provisoire" : ""}.</p>
+          <h2 className={s.centre}><Mots>Deux abonnements, tous les deux complets</Mots></h2>
+          <div className={s.duree} data-onglets role="group" aria-label="Paiement de l’abonnement Atelio"><button type="button" aria-pressed={!an} onClick={() => setAn(false)}>Par mois</button><button type="button" aria-pressed={an} onClick={() => setAn(true)}>Par an, 2 mois offerts</button><Pastille /></div>
+          <div className={s.formules}>{ABONNEMENTS.map(({ nom, telephones, resume, points }, i) => {
+            const annuel = an || telephones;
+            return (
+              <Apparait key={nom} className={s.formule} delai={i * 110}>
+                <h3>{nom}</h3>
+                <p>{resume}</p>
+                <p className={s.prix}><b key={String(annuel)}>{annuel ? PRIX.an : PRIX.mois} €</b> HT {annuel ? "par an" : "par mois"}{telephones ? ", abonnement annuel" : ""}</p>
+                {telephones ? (
+                  <div className={s.simulation}>
+                    <Nombre nom="Vos techniciens" valeur={techniciens} changer={(n) => { setTechniciens(n); setNombre(n); }} />
+                    <Nombre nom="Téléphones à prévoir" valeur={nombre} changer={setNombre} />
+                    <p aria-live="polite">Logiciel complet {PRIX.an} € par an, plus {nombre} téléphone{nombre > 1 ? "s" : ""}. Le prix des téléphones sera confirmé avec vous.</p>
+                  </div>
+                ) : null}
+                <ul>{points.map((p) => <li key={p}><Icone d={COCHE} taille={18} />{p}</li>)}</ul>
+                <a href="/inscription" className={telephones ? s.second : s.fort}>Essayer 30 jours</a>
+              </Apparait>
+            );
+          })}</div>
+          <Apparait className={s.lancement}><p><b>Offre de lancement : 19,99 € HT par mois, à vie</b>Pour les 100 premiers garages, avec l’abonnement Atelio sans téléphones.</p><a href="/inscription" className={s.second}>En profiter</a></Apparait>
         </section>
 
-        <section className={s.bloc}>
-          <h2>Questions fréquentes</h2>
+        <section className={`${s.bloc} ${s.faq}`}>
+          <h2><Mots>Questions fréquentes</Mots></h2>
           <div className={s.questions}>{QUESTIONS.map(([q, r]) => <details key={q}><summary>{q}</summary><p>{r}</p></details>)}</div>
         </section>
 
-        <footer className={s.pied}><span>© 2026 Atelio</span><span>Mentions légales et contact à compléter avant l’ouverture</span></footer>
+        <section className={s.fin}>
+          <h2><Mots>Prêt à mettre de l’ordre dans l’atelier ?</Mots></h2>
+          <p>30 jours pour essayer avec vos vraies voitures. On installe Atelio ensemble.</p>
+          <a href="/inscription" className={s.fort}>Essayer 30 jours<Icone d={FLECHE} taille={18} /></a>
+        </section>
+
+        <footer className={s.pied}>
+          <div><span><Marque taille={30} />Atelio</span><p>Le logiciel des garages d’entretien et des ateliers de collection.</p></div>
+          <nav aria-label="Atelio"><a href="/#atelio">À quoi ça sert</a><a href="/#parcours">Le parcours</a><a href="/#postes">Les postes</a><a href="/#tarifs">Tarifs</a></nav>
+          <nav aria-label="Accès"><a href="/connexion">Connexion</a><a href="/inscription">Essai gratuit</a><a href="/vitrine">Exemple de page d’un garage</a><a href="/rendez-vous">Exemple de prise de rendez-vous</a></nav>
+          <p>© 2026 Atelio. Mentions légales et contact à compléter avant l’ouverture.</p>
+        </footer>
       </main>
     </div>
   );
 }
 
-function Compteur({ nom, valeur, min, changer }: { nom: string; valeur: number; min: number; changer: (n: number) => void }) {
+function Nombre({ nom, valeur, changer }: { nom: string; valeur: number; changer: (n: number) => void }) {
   return (
-    <div className={s.compteur} role="group" aria-label={nom}>
+    <div className={s.nombre} role="group" aria-label={nom}>
       <span>{nom}</span>
-      <button type="button" aria-label={`${nom} : un de moins`} disabled={valeur <= min} onClick={() => changer(valeur - 1)}>−</button>
-      <output>{valeur}</output>
+      <button type="button" aria-label={`${nom} : un de moins`} disabled={valeur <= 1} onClick={() => changer(valeur - 1)}>−</button>
+      <output key={valeur}>{valeur}</output>
       <button type="button" aria-label={`${nom} : un de plus`} disabled={valeur >= 50} onClick={() => changer(valeur + 1)}>+</button>
     </div>
   );

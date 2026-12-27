@@ -1,0 +1,4 @@
+/* Les polices sont servies par le site : rien n'est demandé à Google quand un client ouvre une page. */
+@font-face { font-family: Archivo; font-weight: 400 800; font-stretch: 100% 125%; font-display: swap; src: url(/polices/archivo.woff2) format("woff2"); }
+@font-face { font-family: Inter; font-weight: 400 700; font-display: swap; src: url(/polices/inter.woff2) format("woff2"); }
+@font-face { font-family: "IBM Plex Mono"; font-weight: 400; font-display: swap; src: url(/polices/plex.woff2) format("woff2"); }

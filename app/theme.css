@@ -1,21 +1,22 @@
 /*
- * Le style du site : fond blanc, texte sombre, à plat. Une seule couleur d'accent (le vert), le laiton pour ce qui attend.
+ * Le style du site : fond blanc, cartes posées avec une ombre douce, vert anglais, le laiton pour ce qui attend.
  * Les écrans écrivent leurs couleurs avec ces variables (style={{ color: "var(--texte)" }}).
- * Pas d'effet décoratif : une animation ne sert qu'à montrer ce qui vient de changer.
+ * Les animations sont soignées sur les pages de présentation et courtes dans les écrans de travail.
  */
 :root {
   color-scheme: light;
   --fond: #ffffff; --carte: #ffffff; --creux: #f4f6f5; --relief: #e2e7e5; --panneau: #f4f6f5;
   --texte: #17201d; --texte-2: #414c48; --texte-3: #5c6864; --texte-4: #6d7874;
   --trait: #e3e7e5; --trait-fort: #c6cecb;
-  --vert: #17694d; --vert-doux: #e7f3ed; --vert-trait: #2c8a68; --plein: #17694d; --sur-plein: #ffffff;
+  --vert: #17694d; --vert-doux: #e7f3ed; --vert-trait: #2c8a68; --plein: #12503a; --sur-plein: #ffffff;
   --laiton: #875907; --laiton-doux: #fbf3e1; --rouge: #b3372c; --rouge-doux: #fcebe9; --rouge-plein: #b9473d; --bleu: #27608c; --bleu-doux: #e8f1f8;
   --verre: rgba(255, 255, 255, 0.95);
-  --ombre: 0 0 0 1px var(--trait);
-  --ombre-haute: 0 0 0 1px var(--trait-fort);
+  --ombre: 0 0 0 1px rgba(18, 48, 37, 0.07), 0 1px 2px rgba(18, 48, 37, 0.04), 0 16px 34px -22px rgba(18, 48, 37, 0.28);
+  --ombre-haute: 0 0 0 1px rgba(18, 48, 37, 0.09), 0 2px 4px rgba(18, 48, 37, 0.05), 0 30px 54px -26px rgba(18, 48, 37, 0.38);
+  --degrade: linear-gradient(135deg, #e3f0ea, #eef3ec 45%, #f6eedd);
   --souple: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --rebond: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --rebond-doux: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --rebond: linear(0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991, 0.977 51%, 0.974 53.8%, 0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1);
+  --rebond-doux: linear(0, 0.006, 0.025 2.8%, 0.101 6.1%, 0.539 18.9%, 0.721 25.3%, 0.849 31.5%, 0.937 38.1%, 0.968 41.8%, 0.991 45.7%, 1.006 50.1%, 1.015 55%, 1.017 63.9%, 1.001 85.9%, 1);
 }
 /* La vue du dessus est une image de nuit : elle seule garde les couleurs sombres. */
 [data-nuit] {
@@ -45,18 +46,19 @@ a { color: var(--vert); }
 .pg :is(h1, h2, h3) { text-wrap: balance; }
 .pg p { text-wrap: pretty; }
 .pg h1 { letter-spacing: -0.015em; }
-.pg h1[style] { font-size: 30px !important; font-weight: 600 !important; line-height: 1.2 !important; }
-.pg h2[style] { font-size: 18px !important; font-weight: 600 !important; }
-.pg [style*="font-weight: 800"], .pg [style*="font-weight: 700"] { font-weight: 600 !important; }
-.pg [style*="font-stretch"] { font-stretch: 100% !important; }
+.pg h1[style] { font-size: 32px !important; font-weight: 700 !important; font-stretch: semi-expanded; line-height: 1.15 !important; }
+.pg h2[style] { font-size: 19px !important; font-weight: 650 !important; }
+.pg [style*="font-weight: 800"] { font-weight: 700 !important; }
+.pg [style*="font-stretch"] { font-stretch: semi-expanded !important; }
 /* Les petits titres au-dessus des titres n'apportent rien. */
 .pg p[style*="IBM Plex Mono"][style*="uppercase"] { display: none; }
 .pg [style*="IBM Plex Mono"]:is([style*="font-size: 10"], [style*="font-size: 11"], [style*="font-size: 12"], [style*="font-size: 13"]) { font-family: Inter, system-ui, sans-serif !important; letter-spacing: 0 !important; text-transform: none !important; font-size: 14px !important; }
 .pg :is([style*="font-size: 10px"], [style*="font-size: 11px"], [style*="font-size: 12px"]) { font-size: 13px !important; }
 
-/* Une seule arrondie pour les cartes et les boutons. */
-.pg :is([style*="border-radius: 14px"], [style*="border-radius: 15px"], [style*="border-radius: 16px"], [style*="border-radius: 18px"], [style*="border-radius: 20px"], [style*="border-radius: 22px"], [style*="border-radius: 24px"], [style*="border-radius: 26px"], [style*="border-radius: 28px"], [style*="border-radius: 32px"]) { border-radius: 10px !important; }
-.pg [style*="box-shadow"]:not([role="dialog"]) { box-shadow: none !important; }
+/* Les cartes : même arrondi, même ombre partout. */
+.pg :is([style*="border-radius: 14px"], [style*="border-radius: 15px"], [style*="border-radius: 16px"], [style*="border-radius: 18px"], [style*="border-radius: 20px"], [style*="border-radius: 22px"], [style*="border-radius: 24px"], [style*="border-radius: 26px"], [style*="border-radius: 28px"], [style*="border-radius: 32px"]) { border-radius: 16px !important; }
+.pg :is(button, a)[style*="border-radius"][style*="padding"] { border-radius: 12px !important; }
+.pg [style*="border: 1px solid var(--trait)"][style*="background: var(--carte)"]:not(button, a, input) { border-color: transparent !important; box-shadow: var(--ombre) !important; }
 
 /* ---- En-tête des pages du client ---- */
 .pg > header { border-bottom: 1px solid var(--trait); color: var(--texte) !important; background: var(--fond) !important; }
@@ -66,14 +68,15 @@ a { color: var(--vert); }
 .espace { display: flex; align-items: flex-start; }
 .espace > main { flex: 1; min-width: 0; max-width: 1180px; padding: 34px 44px 80px; }
 /* Un titre seul respire ; dans une ligne, c'est la ligne qui espace. */
-.espace > main h1 { margin: 0 0 18px !important; font: 600 28px/1.2 Archivo, sans-serif !important; }
+.espace > main h1 { margin: 0 0 18px !important; font: 700 32px/1.15 Archivo, sans-serif !important; font-stretch: semi-expanded !important; }
 .espace > main :is(header, div[style*="flex"]) h1 { margin: 0 !important; }
 .pg[data-seule="true"] { min-height: 0; overflow: visible; }
 .pg[data-seule="true"] .espace > main { padding: 6px 24px 30px; }
 .pg[data-seule="true"] .sec h1 { display: none; }
 
 /* ---- Boutons ---- */
-.pg :is(button, a) { transition: background-color 0.15s, color 0.15s, border-color 0.15s; }
+.pg :is(button, a) { transition: background-color 0.2s, color 0.2s, border-color 0.2s, box-shadow 0.3s, scale 0.45s var(--rebond); }
+.pg :is(button, a[style*="background: var(--plein)"]):not(:disabled):active { scale: 0.97; transition-duration: 0.08s; }
 .pg :is(a, button)[style*="background: var(--plein)"]:hover { filter: brightness(1.07); }
 .pg button:disabled { opacity: 0.45; cursor: default; }
 /* Sur un fond plein (vert, laiton), le texte est toujours celui prévu pour. */
@@ -83,13 +86,14 @@ a { color: var(--vert); }
 [data-onglets] { position: relative; isolation: isolate; }
 html body [data-onglets] > :is(button, a) { background: none !important; border-color: transparent !important; box-shadow: none !important; }
 html body [data-onglets] > :is([aria-pressed="true"], [aria-selected="true"], [aria-current]) { color: var(--texte) !important; }
-.pastille { position: absolute; z-index: -1; left: 0; top: 0; border-radius: 7px; background: var(--relief); }
+.pastille { position: absolute; z-index: -1; left: 0; top: 0; border-radius: 10px; background: var(--carte); box-shadow: 0 0 0 1px rgba(18, 48, 37, 0.06), 0 4px 12px -4px rgba(18, 48, 37, 0.28); transition: translate 0.5s var(--rebond-doux), width 0.5s var(--rebond-doux), height 0.5s var(--rebond-doux), opacity 0.2s; }
+[data-nuit] .pastille { background: var(--relief); box-shadow: none; }
 .onglets-client { max-width: 860px; margin: 26px auto 0; padding: 0 32px; display: flex; gap: 26px; }
 .onglets-client button { min-height: 44px; padding: 0; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--texte-3); font-size: 15.5px; font-weight: 600; }
 .onglets-client [aria-current] { border-color: var(--vert); color: var(--texte); }
 
 /* ---- Champs et tableaux ---- */
-.pg :is(input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea) { background: var(--fond) !important; color: var(--texte); border: 1px solid var(--trait-fort) !important; border-radius: 8px !important; }
+.pg :is(input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea) { background: var(--fond) !important; color: var(--texte); border: 1px solid var(--trait-fort) !important; border-radius: 11px !important; transition: border-color 0.2s, box-shadow 0.3s; }
 .pg :is(input, select, textarea):focus { outline: none; border-color: var(--vert) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--vert) 18%, transparent); }
 .pg input:is([type="checkbox"], [type="radio"], [type="range"]) { accent-color: var(--vert); }
 .pg ::placeholder { color: var(--texte-4); }
@@ -99,7 +103,19 @@ html body [data-onglets] > :is([aria-pressed="true"], [aria-selected="true"], [a
 .f { display: flex; flex-direction: column; gap: 7px; font-size: 14.5px; font-weight: 500; }
 .f :is(input, select) { min-height: 48px; padding: 0 14px; font-size: 16px; }
 .f textarea { padding: 11px 14px; font-size: 16px; line-height: 1.45; resize: vertical; }
-.ph { background: var(--creux); }
+.ph { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2317694d' stroke-opacity='.35' stroke-width='1.5' stroke-linejoin='round'%3E%3Cpath d='M4 8h4l1.5-2.5h5L16 8h4v11H4zM15.5 13a3.5 3.5 0 1 1-7 0a3.5 3.5 0 1 1 7 0'/%3E%3C/svg%3E") 50% 38% / 30px no-repeat, var(--degrade) !important; }
+
+/* ---- Une rubrique s'ouvre : ses blocs se posent vite, l'un après l'autre ---- */
+@keyframes pose { from { opacity: 0; translate: 0 14px; } }
+.sec, .sec > * { animation: pose 0.42s var(--souple) backwards; }
+.sec > :nth-child(2) { animation-delay: 0.04s; } .sec > :nth-child(3) { animation-delay: 0.08s; } .sec > :nth-child(n + 4) { animation-delay: 0.12s; }
+
+/* ---- D'une page à l'autre ---- */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: part 0.22s ease-in both; }
+::view-transition-new(root) { animation: vient 0.45s var(--souple) both; }
+@keyframes part { to { opacity: 0; } }
+@keyframes vient { from { opacity: 0; translate: 0 10px; } }
 
 /* ---- L'atelier vu de dessus, dans l'espace Atelio ---- */
 .plan-vitrine { position: relative; overflow: hidden; }
@@ -108,7 +124,7 @@ html body [data-onglets] > :is([aria-pressed="true"], [aria-selected="true"], [a
 @media (max-width: 760px) {
   .pg > header > div { padding: 10px 16px !important; }
   .espace > main { padding: 22px 16px 110px; }
-  .espace > main h1 { font-size: 25px !important; }
+  .espace > main h1 { font-size: 27px !important; }
   .pg > main[style] { padding-left: 16px !important; padding-right: 16px !important; }
   .onglets-client { padding: 0 16px; }
   .pg > section[style] { padding-left: 16px !important; padding-right: 16px !important; }

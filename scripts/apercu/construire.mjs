@@ -9,14 +9,14 @@ const adapter = (t) => t
   .replace(/(["'`])\/(atelier\/(?:plan|portraits|captures))\//g, "$1$2/");
 await build({
   entryPoints: { app: path.join(racine, "scripts/apercu/entree.tsx") }, outdir: sortie, bundle: true, minify: true, format: "esm", splitting: false, target: "es2022", jsx: "automatic",
-  define: { "process.env.NODE_ENV": '"production"' }, alias: { "@": racine }, nodePaths: [path.join(racine, "node_modules")], external: ["atelier/*"],
+  define: { "process.env.NODE_ENV": '"production"' }, alias: { "@": racine }, nodePaths: [path.join(racine, "node_modules")], external: ["atelier/*", "polices/*"],
   plugins: [{ name: "apercu", setup(b) {
     b.onResolve({ filter: /^next\/dynamic$/ }, () => ({ path: "dynamic", namespace: "faux" }));
     b.onLoad({ filter: /.*/, namespace: "faux" }, () => ({ resolveDir: racine, loader: "tsx", contents: 'import { lazy, Suspense } from "react"; export default (f, o) => { const L = lazy(f); return (p) => <Suspense fallback={o.loading()}><L {...p} /></Suspense>; };' }));
     b.onLoad({ filter: /[\\/](app|components|lib)[\\/].*\.(tsx?|css)$/ }, async ({ path: p }) => {
       if (p.includes("node_modules")) return;
       const t = await readFile(p, "utf8");
-      return p.endsWith(".css") ? { contents: t.replaceAll("url(/atelier/", "url(atelier/"), loader: p.endsWith(".module.css") ? "local-css" : "css" } : { contents: adapter(t), loader: p.endsWith("x") ? "tsx" : "ts" };
+      return p.endsWith(".css") ? { contents: t.replaceAll("url(/atelier/", "url(atelier/").replaceAll("url(/polices/", "url(polices/"), loader: p.endsWith(".module.css") ? "local-css" : "css" } : { contents: adapter(t), loader: p.endsWith("x") ? "tsx" : "ts" };
     });
   } }],
 });

@@ -1,13 +1,14 @@
 import type { SalleId } from "./atelier/salles";
 
 /**
+ * « Atelier » est la page du chef d'atelier, où tout le monde arrive ; « Accueil » est le poste de la secrétaire.
  * Le menu de l'espace du garage : cinq entrées, au plus deux onglets chacune, et les réglages.
  * Tout ce qui sert moins d'une fois par semaine est rangé dans les réglages, jamais dans le menu.
  */
 export type Entree = { id: string; nom: string; icone: string; onglets: [rubrique: string, nom: string][] };
 export const MENU: Entree[] = [
-  { id: "jour", nom: "Aujourd’hui", icone: "M4 11l8-7 8 7v9h-5v-6H9v6H4z", onglets: [["dash", "Aujourd’hui"]] },
-  { id: "voitures", nom: "Voitures", icone: "M4 16v-4l2-6h12l2 6v4zM4 12h16M6 16v3M18 16v3", onglets: [["recep", "Au garage"], ["stock", "Pièces"]] },
+  { id: "jour", nom: "Atelier", icone: "M4 11l8-7 8 7v9h-5v-6H9v6H4z", onglets: [["dash", "Aujourd’hui"], ["stock", "Pièces"]] },
+  { id: "accueil", nom: "Accueil", icone: "M4 16v-4l2-6h12l2 6v4zM4 12h16M6 16v3M18 16v3", onglets: [["accueil", "Mon poste"], ["recep", "Voitures au garage"]] },
   { id: "planning", nom: "Planning", icone: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4", onglets: [["plan", "Semaine"], ["time", "Heures"]] },
   { id: "clients", nom: "Clients", icone: "M4 20c.8-4 4-6 8-6s7.2 2 8 6M16 7.5a4 4 0 1 1-8 0a4 4 0 1 1 8 0", onglets: [["clients", "Fiches"], ["rdv", "Rendez-vous"]] },
   { id: "factures", nom: "Factures", icone: "M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5", onglets: [["docs", "Devis et factures"], ["relances", "À relancer"]] },

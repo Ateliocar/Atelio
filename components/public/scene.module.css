@@ -1,0 +1,41 @@
+.scene { container-type: inline-size; position: relative; min-width: 0; aspect-ratio: 1 / 0.94; border-radius: 32px; background: var(--degrade); }
+.dossier { position: absolute; left: 7%; top: 9%; width: 58%; padding: 20px 22px; border-radius: 20px; background: #fff; box-shadow: var(--ombre-haute); animation: monte 0.9s 0.35s var(--rebond-doux) backwards; }
+.dossier header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 14px; border-bottom: 1px solid var(--trait); }
+.dossier b { display: block; font: 700 19px Archivo, sans-serif; }
+.dossier small { font-size: 14px; color: var(--texte-3); }
+.dossier ol { display: grid; gap: 10px; margin: 16px 0 0; padding: 0; list-style: none; }
+.dossier li { display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 500; color: var(--texte-4); transition: color 0.4s; }
+.dossier li i { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 10px; background: var(--creux); transition: background-color 0.4s, color 0.4s; }
+.dossier [data-etat="fait"] { color: var(--texte-2); }
+.dossier [data-etat="fait"] i { background: var(--vert-doux); color: var(--vert); }
+.dossier [data-etat="ici"] { color: var(--texte); font-weight: 650; }
+.dossier [data-etat="ici"] i { background: var(--plein); color: #fff; animation: touche 0.7s var(--rebond); }
+.bulle { position: absolute; z-index: 2; right: -3%; top: 40%; max-width: 62%; display: flex; align-items: center; gap: 12px; padding: 13px 18px 13px 13px; border-radius: 18px; background: #fff; box-shadow: var(--ombre-haute); animation: surgit 0.75s 0.25s var(--rebond) backwards; }
+.bulle > i { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 12px; background: var(--laiton-doux); color: var(--laiton); }
+.bulle b { display: block; font-size: 14px; font-weight: 650; }
+.bulle span { font-size: 14px; line-height: 1.35; color: var(--texte-2); }
+.piste { position: absolute; left: 0; right: 0; bottom: 0; height: 34%; display: grid; grid-template-columns: repeat(4, 1fr); border-radius: 0 0 32px 32px; overflow: hidden; }
+.piste span { display: flex; align-items: end; justify-content: center; padding-bottom: 14px; font-size: 13.5px; font-weight: 600; color: var(--texte-3); transition: color 0.4s; }
+.piste span + span { border-left: 2px dashed rgba(18, 48, 37, 0.13); }
+.piste [data-ici="true"] { color: var(--vert); }
+/* L'image montre la voiture vue de dessus, capot en bas : un quart de tour la met dans le sens de la marche. */
+.voiture { position: absolute; left: 0; top: 0; width: 25%; height: calc(100% - 38px); display: grid; place-items: center; transition: translate 1.25s cubic-bezier(0.65, 0, 0.2, 1); }
+.voiture img { height: 33cqw; width: auto; max-width: none; rotate: -90deg; filter: drop-shadow(-8px 5px 9px rgba(18, 48, 37, 0.3)); }
+[data-temps="1"] .voiture { translate: 100% 0; } [data-temps="2"] .voiture { translate: 200% 0; } [data-temps="3"] .voiture { translate: 300% 0; }
+[data-temps="0"] .voiture { transition: none; animation: entre 1.2s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes entre { from { translate: -120% 0; } }
+@keyframes monte { from { opacity: 0; translate: 0 34px; } }
+@keyframes surgit { from { opacity: 0; scale: 0.7; translate: 0 14px; } }
+@keyframes touche { from { scale: 0.7; } }
+@media (max-width: 480px) { .scene { aspect-ratio: 1 / 1.14; border-radius: 24px; } .piste { border-radius: 0 0 24px 24px; } }
+@container (max-width: 440px) {
+  .dossier { left: 5%; top: 6%; width: 70%; padding: 15px 16px; }
+  .dossier header { padding-bottom: 10px; }
+  .dossier ol { gap: 7px; margin-top: 11px; }
+  .dossier li { font-size: 14px; }
+  .dossier li i { width: 27px; height: 27px; }
+  .bulle { right: 3%; top: 48%; max-width: 82%; padding: 9px 14px 9px 9px; }
+  .piste { height: 31%; }
+  .piste span { padding-bottom: 9px; font-size: 12.5px; }
+  .voiture { height: calc(100% - 28px); }
+}

@@ -1,0 +1,58 @@
+.parcours { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 56px; align-items: stretch; margin-top: 44px; }
+.parcours ol { align-self: center; margin: 0; padding: 0; list-style: none; }
+.parcours > ol > li { position: relative; border-bottom: 1px solid var(--trait); }
+.parcours > ol button { width: 100%; min-height: 72px; display: flex; align-items: center; gap: 16px; padding: 0; border: 0; background: none; color: var(--texte-3); text-align: left; }
+.parcours > ol button b { font: 600 21px Archivo, sans-serif; }
+.parcours > ol i { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; background: var(--creux); font: 600 16px Archivo, sans-serif; transition: background-color 0.4s, color 0.4s; }
+.parcours > ol > li > div { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.55s var(--souple); }
+.parcours > ol > li p { overflow: hidden; margin: 0; padding-left: 54px; font-size: 17px; line-height: 1.55; color: var(--texte-2); }
+.parcours > ol > [data-ici="true"] > div { grid-template-rows: 1fr; padding-bottom: 22px; }
+.parcours > ol > [data-ici="true"] button { color: var(--texte); }
+.parcours > ol > [data-ici="true"] i { background: var(--plein); color: #fff; }
+.parcours > ol u { position: absolute; left: 0; bottom: -1px; width: 100%; height: 2px; background: var(--plein); transform: scaleX(0); transform-origin: 0 50%; }
+.parcours > ol u[data-marche="true"] { animation: avance linear both; }
+@keyframes avance { to { transform: none; } }
+.ecran { min-height: 520px; display: grid; place-items: center; padding: 36px; border-radius: 32px; background: var(--degrade); overflow: hidden; }
+.vue { position: relative; width: 100%; max-width: 410px; animation: vient 0.7s var(--souple) backwards; }
+@keyframes vient { from { opacity: 0; translate: 40px 0; } }
+.vue :is(p, ul) { margin: 0; padding: 0; list-style: none; }
+.carte { display: grid; gap: 16px; padding: 24px; border-radius: 22px; background: #fff; box-shadow: var(--ombre-haute); }
+.vue header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.vue header b { display: block; font: 700 19px Archivo, sans-serif; }
+.vue header small { font-size: 14px; color: var(--texte-3); }
+.plaque { display: flex; height: 66px; border-radius: 10px; overflow: hidden; box-shadow: inset 0 0 0 1.5px var(--trait-fort); }
+.plaque u { width: 34px; display: grid; place-items: end center; padding-bottom: 9px; background: #2b56a5; color: #fff; font: 700 15px Archivo, sans-serif; text-decoration: none; }
+.plaque b { flex: 1; display: grid; grid-auto-flow: column; place-content: center; font: 700 32px Archivo, sans-serif; letter-spacing: 0.04em; }
+.plaque span { animation: frappe 0.01s backwards; }
+@keyframes frappe { from { opacity: 0; } }
+.legende { font-size: 14px; color: var(--texte-3); }
+.puces { display: flex; flex-wrap: wrap; gap: 7px; margin-top: -6px; }
+.puces span { padding: 8px 13px; border-radius: 10px; background: var(--creux); font-size: 14px; }
+.puces [data-oui="true"] { background: var(--plein); color: #fff; }
+.vue .saisie { padding: 13px 15px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--trait-fort); font-size: 15px; }
+.etiquette { position: absolute; right: -26px; bottom: -64px; width: 124px; padding: 10px 10px 6px; border-radius: 16px; background: #fff; box-shadow: var(--ombre-haute); text-align: center; rotate: 5deg; transform-origin: 50% -30px; animation: balance 1.6s 0.9s var(--rebond) backwards; }
+.etiquette b { font: 700 24px Archivo, sans-serif; }
+@keyframes balance { from { opacity: 0; rotate: -28deg; translate: 0 -30px; } 30% { opacity: 1; } }
+.lignes li { display: flex; justify-content: space-between; padding: 13px 0; border-top: 1px solid var(--trait); font-size: 16px; animation: pose 0.5s var(--souple) backwards; }
+.lignes b { font-weight: 600; }
+@keyframes pose { from { opacity: 0; translate: 0 12px; } }
+.total { display: flex; align-items: baseline; justify-content: space-between; padding-top: 14px !important; border-top: 1px solid var(--trait); font-size: 16px; }
+.total b { font: 700 34px Archivo, sans-serif; }
+.accord { display: flex; align-items: center; gap: 10px; padding: 13px 15px !important; border-radius: 12px; background: var(--vert-doux); color: var(--vert); font-size: 15px; font-weight: 600; animation: pose 0.5s 0.9s var(--souple) backwards; }
+.telephone { width: 290px; margin: 0 auto; padding: 34px 18px 26px; border: 9px solid #1a2320; border-radius: 42px; background: #fff; box-shadow: var(--ombre-haute); }
+.telephone ul { margin-top: 18px !important; }
+.telephone li { display: flex; align-items: center; justify-content: space-between; min-height: 56px; border-top: 1px solid var(--trait); font-size: 15px; animation: pose 0.5s var(--souple) backwards; }
+.telephone li b { padding: 6px 11px; border-radius: 9px; background: var(--vert-doux); color: var(--vert); font-size: 13.5px; font-weight: 650; }
+.telephone [data-etat="changer"] b { background: var(--rouge-doux); color: var(--rouge); }
+.telephone [data-etat="surveiller"] b { background: var(--laiton-doux); color: var(--laiton); }
+.signature { width: 100%; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--trait-fort); }
+.signature path { stroke: #1b2f6b; stroke-width: 2.6; stroke-dasharray: 1; stroke-dashoffset: 1; animation: signe 1.7s 0.7s ease-in-out forwards; }
+@keyframes signe { to { stroke-dashoffset: 0; } }
+.message { width: 86%; margin: 14px 0 0 auto; padding: 14px 18px; border-radius: 20px 20px 6px 20px; background: var(--plein); color: #fff; font-size: 15px; line-height: 1.45; box-shadow: var(--ombre-haute); animation: vient 0.7s 1.9s var(--rebond-doux) backwards; }
+.message small { display: block; margin-bottom: 3px; font-size: 13px; color: #c5dfd3; }
+@media (max-width: 860px) {
+  .parcours { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .ecran { min-height: 500px; padding: 24px 18px; border-radius: 24px; }
+  .etiquette { right: -6px; }
+}
+@media (prefers-reduced-motion: reduce) { .signature path { stroke-dashoffset: 0; } }
