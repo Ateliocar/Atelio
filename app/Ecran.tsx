@@ -16,10 +16,11 @@ const PUBLICS = [
   ["Les clients", "Ils retrouvent leur facture, l’état de leur voiture et un dossier à montrer le jour de la revente."],
 ];
 // Deux abonnements complets : aucune fonction n'est réservée à l'un des deux (choix de marin, 27 déc. 2026).
-// 59 € validé par marin. Sans prix (null), l'abonnement est sur devis.
-const ABONNEMENTS: { nom: string; mois: number | null; resume: string; points: string[] }[] = [
-  { nom: "Atelio", mois: 59, resume: "Tout le logiciel, sur vos propres appareils.", points: ["Comptoir, clés avec QR code et planning", "Devis, factures et pièces à commander", "Points de contrôle sur le téléphone des mécaniciens", "Compte client et dossier de revente", "Toutes les nouveautés, sans supplément"] },
-  { nom: "Atelio avec téléphones", mois: null, resume: "Le même logiciel complet, avec les téléphones de l’équipe.", points: ["Tout ce que contient l’abonnement Atelio", "Des téléphones achetés pour votre équipe", "Atelio déjà installé et réglé dessus", "Envoyés à votre garage, prêts à servir"] },
+// Tous les prix sont ici, en euros HT. À l'année, le logiciel est compté dix mois, les téléphones douze.
+const PRIX = { logiciel: 59, telephone: 15, engagement: 24, telephoneProvisoire: true };
+const ABONNEMENTS: { nom: string; telephones: boolean; resume: string; points: string[] }[] = [
+  { nom: "Atelio", telephones: false, resume: "Tout le logiciel, sur vos propres appareils.", points: ["Comptoir, clés avec QR code et planning", "Devis, factures et pièces à commander", "Points de contrôle sur le téléphone des mécaniciens", "Compte client et dossier de revente", "Toutes les nouveautés, sans supplément"] },
+  { nom: "Atelio avec téléphones", telephones: true, resume: "Le même logiciel complet, avec les téléphones de l’équipe.", points: ["Tout ce que contient l’abonnement Atelio", "Atelio déjà installé et réglé sur chaque téléphone", "Envoyés à votre garage, prêts à servir"] },
 ];
 const QUESTIONS = [
   ["Est-ce que ça marche pour mon garage ?", "Atelio sert aux garages d’entretien courant et aux ateliers de voitures de collection. Vous choisissez votre activité à l’inscription, les écrans s’y adaptent."],
@@ -31,6 +32,9 @@ const QUESTIONS = [
 /** La page publique : ce que fait Atelio, pour qui, à quel prix. Une seule page. */
 export default function Ecran() {
   const [an, setAn] = useState(false);
+  const [techniciens, setTechniciens] = useState(3), [nombre, setNombre] = useState(3);
+  const mois = an ? 12 : 1, duree = an ? "par an" : "par mois";
+  const logiciel = PRIX.logiciel * (an ? 10 : 1), parc = PRIX.telephone * mois * nombre;
   return (
     <div className="pg">
       <EnTete />
@@ -56,18 +60,28 @@ export default function Ecran() {
         </section>
 
         <section className={s.bloc} id="tarifs">
-          <div className={s.haut}><h2>Deux abonnements, tous les deux complets</h2><div className={s.duree} role="group" aria-label="Durée"><button type="button" aria-pressed={!an} onClick={() => setAn(false)}>Par mois</button><button type="button" aria-pressed={an} onClick={() => setAn(true)}>Par an, 2 mois offerts</button></div></div>
-          <p className={s.lancement}><b>Offre de lancement : 19,99 € HT par mois, à vie,</b> pour les 100 premiers garages, avec l’abonnement Atelio.</p>
-          <div className={s.formules}>{ABONNEMENTS.map(({ nom, mois, resume, points }) => (
+          <div className={s.haut}><h2>Deux abonnements, tous les deux complets</h2><div className={s.duree} role="group" aria-label="Durée"><button type="button" aria-pressed={!an} onClick={() => setAn(false)}>Par mois</button><button type="button" aria-pressed={an} onClick={() => setAn(true)}>Par an, 2 mois de logiciel offerts</button></div></div>
+          <p className={s.lancement}><b>Offre de lancement : 19,99 € HT par mois, à vie,</b> pour les 100 premiers garages, avec l’abonnement Atelio sans téléphones.</p>
+          <div className={s.formules}>{ABONNEMENTS.map(({ nom, telephones, resume, points }) => (
             <article key={nom}>
               <h3>{nom}</h3>
-              <p className={s.prix}>{mois === null ? <b>Sur devis</b> : <><b>{an ? mois * 10 : mois} €</b> HT {an ? "par an" : "par mois"}</>}</p>
+              <p className={s.prix} aria-live="polite"><b>{telephones ? logiciel + parc : logiciel} €</b> HT {duree}</p>
               <p className={s.resume}>{resume}</p>
+              {telephones ? (
+                <div className={s.simulation}>
+                  <Compteur nom="Vos techniciens" valeur={techniciens} min={1} changer={(n) => { setTechniciens(n); setNombre(n); }} />
+                  <Compteur nom="Téléphones à prévoir" valeur={nombre} min={1} changer={setNombre} />
+                  <dl>
+                    <div><dt>Logiciel complet</dt><dd>{logiciel} €</dd></div>
+                    <div><dt>{nombre} téléphone{nombre > 1 ? "s" : ""} × {PRIX.telephone * mois} €</dt><dd>{parc} €</dd></div>
+                  </dl>
+                </div>
+              ) : null}
               <ul>{points.map((p) => <li key={p}>{p}</li>)}</ul>
-              <a href="/inscription" className={mois === null ? s.second : s.fort}>Essayer 30 jours</a>
+              <a href="/inscription" className={telephones ? s.second : s.fort}>Essayer 30 jours</a>
             </article>
           ))}</div>
-          <p className={s.petit}>30 jours d’essai, sans engagement. Le devis des téléphones se fait pendant l’appel de démarrage, selon la taille de votre équipe.</p>
+          <p className={s.petit}>Logiciel : 30 jours d’essai, sans engagement. Téléphones : engagement de {PRIX.engagement} mois{PRIX.telephoneProvisoire ? ", prix provisoire" : ""}.</p>
         </section>
 
         <section className={s.bloc}>
@@ -77,6 +91,17 @@ export default function Ecran() {
 
         <footer className={s.pied}><span>© 2026 Atelio</span><span>Mentions légales et contact à compléter avant l’ouverture</span></footer>
       </main>
+    </div>
+  );
+}
+
+function Compteur({ nom, valeur, min, changer }: { nom: string; valeur: number; min: number; changer: (n: number) => void }) {
+  return (
+    <div className={s.compteur} role="group" aria-label={nom}>
+      <span>{nom}</span>
+      <button type="button" aria-label={`${nom} : un de moins`} disabled={valeur <= min} onClick={() => changer(valeur - 1)}>−</button>
+      <output>{valeur}</output>
+      <button type="button" aria-label={`${nom} : un de plus`} disabled={valeur >= 50} onClick={() => changer(valeur + 1)}>+</button>
     </div>
   );
 }
