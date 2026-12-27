@@ -5,6 +5,8 @@
 import { Fragment } from "react";
 import { DCLogic, sx, list } from "@/lib/dc";
 import { Mots, Pastille } from "@/components/anime";
+import AppelDemarrage from "@/components/AppelDemarrage";
+import ChoixActivite from "@/components/ChoixActivite";
 
 
 class Component extends DCLogic {
@@ -13,7 +15,7 @@ renderVals() {
 const s = this.state;
 const pill = (on) => 'min-height: 42px; padding: 0 20px; border-radius: 24px; border: 0; font-size: 14px; font-weight: 600; background: ' + (on ? 'var(--carte)' : 'transparent') + '; color: ' + (on ? 'var(--vert)' : 'var(--texte-3)') + '; box-shadow: ' + (on ? '0 2px 10px rgba(0,0,0,.12)' : 'none');
 const modes = [['up', 'Créer un compte'], ['in', 'Se connecter']].map(([id, l]) => ({ l, on: s.mode === id, style: pill(s.mode === id), go: () => this.setState({ mode: id }) }));
-const trades = ['Restauration', 'Carrosserie', 'Mécanique', 'Peinture', 'Sellerie', 'Gardiennage'].map((l, i) => { const on = !!s.tr[i]; return { l, on, bd: on ? '1.5px solid var(--vert-trait)' : '1px solid var(--trait-fort)', bg: on ? 'var(--vert-doux)' : 'var(--carte)', fg: on ? 'var(--vert)' : 'var(--texte-2)', go: () => this.setState({ tr: Object.assign({}, s.tr, { [i]: !on }) }) }; });
+const trades = ['Mécanique', 'Carrosserie', 'Restauration', 'Peinture', 'Sellerie', 'Gardiennage'].map((l, i) => { const on = !!s.tr[i]; return { l, on, bd: on ? '1.5px solid var(--vert-trait)' : '1px solid var(--trait-fort)', bg: on ? 'var(--vert-doux)' : 'var(--carte)', fg: on ? 'var(--vert)' : 'var(--texte-2)', go: () => this.setState({ tr: Object.assign({}, s.tr, { [i]: !on }) }) }; });
 const up = s.mode === 'up';
 return { modes, trades, form: !s.done, done: s.done, signup: up, login: !up, title: up ? 'Créez votre atelier' : 'Bon retour', sub: up ? '30 jours pour tout essayer, avec vos vraies voitures.' : 'Connectez-vous à votre espace direction.', create: () => this.setState({ done: true }) };
 }
@@ -96,7 +98,14 @@ export default class Ecran extends Component {
                   {" "}
                   <div>
                     <span style={{ "display": "block", "fontSize": "13px", "fontWeight": "500", "marginBottom": "8px" }}>
-                      {"Votre métier (plusieurs choix)"}
+                      {"Votre activité"}
+                    </span>
+                    <ChoixActivite />
+                  </div>
+                  {" "}
+                  <div>
+                    <span style={{ "display": "block", "fontSize": "13px", "fontWeight": "500", "marginBottom": "8px" }}>
+                      {"Vos métiers (plusieurs choix)"}
                     </span>
                     <div style={{ "display": "flex", "flexWrap": "wrap", "gap": "8px" }}>
                       {list(v.trades).map((t: any, __i: number) => (
@@ -117,6 +126,10 @@ export default class Ecran extends Component {
                   <button type="button" onClick={v.create} style={{ "minHeight": "54px", "borderRadius": "14px", "border": "0", "background": "var(--plein)", "color": "var(--sur-plein)", "fontSize": "16px", "fontWeight": "600" }}>
                     {"Démarrer mes 30 jours gratuits"}
                   </button>
+                  {" "}
+                  <p style={{ "margin": "0", "fontSize": "14px", "lineHeight": "1.5", "color": "var(--texte-2)" }}>
+                    {"Après la création du compte, un appel d’environ une heure avec le fondateur d’Atelio permet d’installer le logiciel ensemble."}
+                  </p>
                   {" "}
                   <div style={{ "display": "flex", "flexWrap": "wrap", "gap": "8px 18px", "fontSize": "13px", "color": "var(--texte-2)" }}>
                     <span style={{ "display": "inline-flex", "alignItems": "center", "gap": "6px" }}>
@@ -184,29 +197,10 @@ export default class Ecran extends Component {
               </h1>
               {" "}
               <p style={{ "margin": "0 0 22px", "fontSize": "16px", "color": "var(--texte-2)" }}>
-                {"Votre essai de 30 jours commence. Trois minutes pour configurer votre atelier."}
+                {"Votre essai de 30 jours commence."}
               </p>
               {" "}
-              <div style={{ "display": "flex", "flexDirection": "column", "gap": "10px", "marginBottom": "22px" }}>
-                <div style={{ "display": "flex", "alignItems": "center", "gap": "12px", "background": "var(--carte)", "border": "1px solid var(--trait)", "borderRadius": "14px", "padding": "12px 14px", "fontSize": "15px" }}>
-                  <span style={{ "width": "28px", "height": "28px", "borderRadius": "50%", "background": "var(--vert-doux)", "color": "var(--vert)", "fontWeight": "700", "fontSize": "13px", "display": "flex", "alignItems": "center", "justifyContent": "center" }}>
-                    {"1"}
-                  </span>
-                  {"Profil, équipements et tarifs de l’atelier"}
-                </div>
-                <div style={{ "display": "flex", "alignItems": "center", "gap": "12px", "background": "var(--carte)", "border": "1px solid var(--trait)", "borderRadius": "14px", "padding": "12px 14px", "fontSize": "15px" }}>
-                  <span style={{ "width": "28px", "height": "28px", "borderRadius": "50%", "background": "var(--vert-doux)", "color": "var(--vert)", "fontWeight": "700", "fontSize": "13px", "display": "flex", "alignItems": "center", "justifyContent": "center" }}>
-                    {"2"}
-                  </span>
-                  {"Inviter vos collaborateurs"}
-                </div>
-                <div style={{ "display": "flex", "alignItems": "center", "gap": "12px", "background": "var(--carte)", "border": "1px solid var(--trait)", "borderRadius": "14px", "padding": "12px 14px", "fontSize": "15px" }}>
-                  <span style={{ "width": "28px", "height": "28px", "borderRadius": "50%", "background": "var(--vert-doux)", "color": "var(--vert)", "fontWeight": "700", "fontSize": "13px", "display": "flex", "alignItems": "center", "justifyContent": "center" }}>
-                    {"3"}
-                  </span>
-                  {"Importer vos clients ou ajouter une voiture"}
-                </div>
-              </div>
+              <div style={{ "marginBottom": "26px" }}><AppelDemarrage /></div>
               {" "}
               <a href="/creer-mon-garage" style={{ "display": "flex", "alignItems": "center", "justifyContent": "center", "minHeight": "54px", "borderRadius": "14px", "background": "var(--plein)", "color": "var(--sur-plein)", "fontSize": "16px", "fontWeight": "600", "textDecoration": "none" }}>
                 {"Configurer mon atelier"}

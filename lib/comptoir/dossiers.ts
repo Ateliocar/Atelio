@@ -1,0 +1,236 @@
+"use client";
+
+import { useSyncExternalStore } from "react";
+import { CLIENTS } from "@/lib/atelier/clients";
+import type { Activite } from "@/lib/atelier/reglages";
+import { notifier } from "@/lib/bulles";
+
+/**
+ * Un dossier par passage d'une voiture au garage, de l'arrivée au comptoir à la remise des clés.
+ * En attendant la base de données, il est gardé dans ce navigateur, photos et signatures comprises.
+ */
+export type Metier = Exclude<Activite, "deux">;
+export type EtapeId = "arrivee" | "etat" | "devis" | "travaux" | "controle" | "paiement" | "cles";
+export const ETAPES: { id: EtapeId; nom: string; aFaire: string }[] = [
+  { id: "arrivee", nom: "Arrivée", aFaire: "Fiche à compléter" },
+  { id: "etat", nom: "État", aFaire: "Faire le tour de la voiture" },
+  { id: "devis", nom: "Devis", aFaire: "Devis à faire accepter" },
+  { id: "travaux", nom: "Travaux", aFaire: "En travaux" },
+  { id: "controle", nom: "Contrôle", aFaire: "À contrôler" },
+  { id: "paiement", nom: "Paiement", aFaire: "Prête, à régler" },
+  { id: "cles", nom: "Clés", aFaire: "Clés à rendre" },
+];
+
+/** `ok` : le client a accepté cette ligne. `fait` : le travail est terminé. */
+export type Ligne = { id: string; nom: string; eur: number; ok?: boolean; fait?: boolean };
+export type Accord = { le: number; eur: number; signature?: string; telephone?: boolean };
+/** Un mot laissé sur la voiture, par le comptoir ou par un collaborateur. */
+export type Remarque = { id: string; le: number; par: string; texte: string };
+/** Un point de contrôle relevé par le collaborateur. `devis` : il a déjà été ajouté au devis. */
+export type EtatPoint = "bon" | "surveiller" | "changer";
+export type Point = { etat: EtatPoint; note?: string; devis?: boolean };
+export const ETATS_POINT: [EtatPoint, string][] = [["bon", "Bon"], ["surveiller", "À surveiller"], ["changer", "À changer"]];
+export const POINTS: [groupe: string, points: string[]][] = [
+  ["Freins", ["Plaquettes avant", "Disques avant", "Plaquettes arrière", "Disques arrière"]],
+  ["Pneus", ["Pneus avant", "Pneus arrière"]],
+  ["Visibilité", ["Pare-brise", "Essuie-glaces", "Éclairage"]],
+  ["Moteur et dessous", ["Batterie", "Niveaux", "Fuites", "Amortisseurs"]],
+];
+export type Dossier = {
+  id: string;
+  /** Numéro du crochet et du porte-clés. Il se libère quand la voiture repart. */
+  cle: number;
+  /** Code du compte client : il ne donne accès qu'à cette voiture, pour ce client. */
+  code: string;
+  metier: Metier;
+  etape: EtapeId | "rendue";
+  exemple?: boolean;
+  cree: number;
+  plaque: string;
+  voiture: string;
+  client: string;
+  tel: string;
+  km: string;
+  demande: string;
+  photos: Record<string, string>;
+  carburant?: string;
+  degats: string;
+  objets: string;
+  signatureEtat?: string;
+  lignes: Ligne[];
+  accords: Accord[];
+  acompte: number;
+  technicien?: string;
+  remarques: Remarque[];
+  points: Record<string, Point>;
+  /** Temps passé, en secondes, et départ du chronomètre s'il tourne. Jamais montré au client. */
+  temps: number;
+  chrono?: number;
+  controles: Record<string, boolean>;
+  paiement?: { mode: string; eur: number; le: number };
+  kmSortie: string;
+  signatureCles?: string;
+  rendue?: number;
+  /** Dates à rappeler au client (AAAA-MM-JJ). */
+  entretien?: string;
+  controleTechnique?: string;
+};
+
+export const ANGLES: Record<Metier, string[]> = {
+  collection: ["Avant", "Arrière", "Côté gauche", "Côté droit", "Intérieur", "Moteur", "Dessous", "Compteur"],
+  generaliste: ["Avant", "Arrière", "Côté gauche", "Côté droit"],
+};
+export const APRES = ["Après, avant", "Après, arrière", "Après, intérieur", "Après, moteur"];
+export const CONTROLES_FIN: Record<Metier, string[]> = {
+  collection: ["Essai sur route", "Freins et direction", "Pas de fuite", "Voiture propre"],
+  generaliste: ["Essai fait", "Niveaux et pneus", "Voyants éteints"],
+};
+/** Forfaits du généraliste, TTC. Des exemples : chaque prix se change dans le devis. */
+export const FORFAITS: [nom: string, eur: number][] = [
+  ["Vidange et filtre", 89], ["Révision", 189], ["Plaquettes avant", 119], ["Disques et plaquettes avant", 249],
+  ["Deux pneus", 180], ["Batterie", 139], ["Recharge clim", 79], ["Diagnostic", 49],
+];
+
+const vide = { tel: "", km: "", demande: "", photos: {}, degats: "", objets: "", lignes: [], accords: [], acompte: 0, remarques: [], points: {}, temps: 0, controles: {}, kmSortie: "" };
+const fiche = (plaque: string) => { const c = CLIENTS.find((x) => x.plate === plaque)!; return { plaque, voiture: c.car, client: c.cl, tel: c.tel, km: c.km }; };
+const tout = (m: Metier) => Object.fromEntries(CONTROLES_FIN[m].map((c) => [c, true]));
+const EXEMPLES: Dossier[] = [
+  { ...vide, ...fiche("QR-345-ST"), id: "ex-4l", cle: 4, code: "B6NC-47", exemple: true, metier: "collection", etape: "cles", cree: 0, demande: "Remise en route", objets: "Carnet d’entretien, cric", carburant: "1/2", lignes: [{ id: "a", nom: "Remise en route complète", eur: 2500, ok: true, fait: true }], controles: tout("collection"), paiement: { mode: "En ligne", eur: 2500, le: 0 } },
+  { ...vide, ...fiche("EF-456-GH"), id: "ex-205", cle: 2, code: "H3MD-81", exemple: true, metier: "collection", etape: "travaux", cree: 0, demande: "Joint de culasse", carburant: "1/4", technicien: "samir", acompte: 780, temps: 4920, remarques: [{ id: "r1", le: 0, par: "Comptoir", texte: "Le client garde ses anciennes pièces." }], lignes: [{ id: "a", nom: "Dépose de la culasse", eur: 900, ok: true, fait: true }, { id: "b", nom: "Rectification", eur: 308, ok: true, fait: true }, { id: "c", nom: "Remontage et réglages", eur: 1392, ok: true }] },
+  { ...vide, id: "ex-clio", cle: 7, code: "T8LM-52", exemple: true, metier: "generaliste", etape: "paiement", cree: 0, plaque: "FK-218-TN", voiture: "Clio IV", client: "Nora S.", tel: "06 •• •• •• 31", km: "96 400 km", demande: "Vidange et freins", carburant: "3/4", lignes: [{ id: "a", nom: "Vidange et filtre", eur: 89, ok: true, fait: true }, { id: "b", nom: "Plaquettes avant", eur: 119, ok: true, fait: true }], controles: tout("generaliste") },
+  { ...vide, id: "ex-308", cle: 5, code: "W4RK-90", exemple: true, metier: "generaliste", etape: "travaux", cree: 0, plaque: "GB-904-RL", voiture: "Peugeot 308", client: "Yacine M.", tel: "07 •• •• •• 66", km: "71 250 km", demande: "Révision", carburant: "1/2", technicien: "samir", lignes: [{ id: "a", nom: "Révision", eur: 189, ok: true }] },
+];
+/** Les rendez-vous du jour : une touche suffit pour ouvrir leur dossier. */
+const ATTENDUS: (Pick<Dossier, "plaque" | "voiture" | "client" | "tel" | "km" | "demande" | "metier">)[] = [
+  { ...fiche("UV-678-WX"), metier: "collection", demande: "Révision du turbo" },
+  { plaque: "HC-551-VD", voiture: "Toyota Yaris", client: "Paul G.", tel: "06 •• •• •• 09", km: "58 900 km", metier: "generaliste", demande: "Bruit au freinage" },
+];
+
+/* ---- Plaques et prix ---- */
+const nu = (p: string) => p.toUpperCase().replace(/[^A-Z0-9]/g, "");
+/** AB123CD → AB-123-CD. Les anciennes plaques (1234 AB 69) restent comme on les tape. */
+export function plaqueLisible(p: string) {
+  const m = nu(p).match(/^([A-Z]{2})(\d{3})([A-Z]{2})$/);
+  return m ? `${m[1]}-${m[2]}-${m[3]}` : p.toUpperCase().trim().replace(/\s+/g, " ");
+}
+export const euros = (n: number) => `${n.toLocaleString("fr-FR", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })} €`;
+export const lireEuros = (t: string) => { const n = parseFloat(t.replace(/[\s\u202f\u00a0€]/g, "").replace(",", ".")); return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) / 100 : 0; };
+const somme = (l: Ligne[]) => Math.round(l.reduce((a, x) => a + x.eur, 0) * 100) / 100;
+export const total = (d: Dossier) => somme(d.lignes.filter((l) => l.ok));
+export const aAccepter = (d: Dossier) => somme(d.lignes.filter((l) => !l.ok));
+export const reste = (d: Dossier) => Math.max(0, Math.round((total(d) - d.acompte - (d.paiement?.eur ?? 0)) * 100) / 100);
+
+/* ---- Garder les dossiers ---- */
+const CLE = "atelio-dossiers-v1";
+let courant: Dossier[] | null = null, attente: ReturnType<typeof setTimeout> | undefined, prevenu = false;
+const abonnes = new Set<() => void>();
+
+const valide = (d: any): d is Dossier => !!d && typeof d.id === "string" && typeof d.plaque === "string" && Array.isArray(d.lignes) && Array.isArray(d.accords) && Array.isArray(d.remarques) && !!d.points && !!d.photos && !!d.controles && (d.etape === "rendue" || ETAPES.some((e) => e.id === d.etape));
+export function lireDossiers(): Dossier[] {
+  if (courant) return courant;
+  courant = EXEMPLES;
+  try {
+    const b = JSON.parse(localStorage.getItem(CLE) || "null");
+    if (Array.isArray(b)) courant = b.filter(valide);
+  } catch {
+    /* dossiers illisibles : on repart des exemples */
+  }
+  return courant;
+}
+function enregistrer() {
+  if (attente === undefined) return;
+  clearTimeout(attente);
+  attente = undefined;
+  try {
+    localStorage.setItem(CLE, JSON.stringify(courant));
+    prevenu = false;
+  } catch {
+    if (!prevenu) notifier({ titre: "Atelio", texte: "Ce navigateur n’a plus de place. Les derniers changements seront perdus à la fermeture de la page.", duree: 12000 });
+    prevenu = true;
+  }
+}
+function publier(l: Dossier[]) {
+  courant = l;
+  // On écrit après une courte pause, pour ne pas ralentir la frappe.
+  clearTimeout(attente);
+  attente = setTimeout(enregistrer, 250);
+  abonnes.forEach((f) => f());
+}
+function abonner(f: () => void) {
+  const autreOnglet = (e: StorageEvent) => { if (e.key === CLE) { courant = null; f(); } };
+  abonnes.add(f);
+  addEventListener("storage", autreOnglet);
+  addEventListener("pagehide", enregistrer);
+  return () => { abonnes.delete(f); removeEventListener("storage", autreOnglet); removeEventListener("pagehide", enregistrer); enregistrer(); };
+}
+export const useDossiers = () => useSyncExternalStore(abonner, lireDossiers, () => EXEMPLES);
+
+export const changer = (id: string, x: Partial<Dossier>) => publier(lireDossiers().map((d) => (d.id === id ? { ...d, ...x } : d)));
+export const supprimer = (id: string) => publier(lireDossiers().filter((d) => d.id !== id));
+
+/** Un garage ne voit que les exemples de son activité. Ses vrais dossiers restent toujours visibles. */
+export const visibles = (l: Dossier[], a: Activite) => l.filter((d) => !d.exemple || a === "deux" || d.metier === a);
+export const attendus = (l: Dossier[], a: Activite) => ATTENDUS.filter((x) => (a === "deux" || x.metier === a) && !l.some((d) => nu(d.plaque) === nu(x.plaque)));
+
+export const pointsReleves = (d: Dossier) => POINTS.flatMap(([, l]) => l).filter((p) => d.points[p]);
+/** Les points à surveiller ou à changer, les plus graves d'abord. */
+export const pointsAVoir = (d: Dossier) => pointsReleves(d).filter((p) => d.points[p].etat !== "bon").sort((a, b) => +(d.points[b].etat === "changer") - +(d.points[a].etat === "changer"));
+
+/* ---- Numéros de clé et codes client ---- */
+const presents = (l: Dossier[]) => l.filter((d) => d.etape !== "rendue");
+function cleLibre(l: Dossier[]) {
+  let n = 1;
+  while (presents(l).some((d) => d.cle === n)) n++;
+  return n;
+}
+/** La voiture qui a déjà ce numéro de clé, s'il y en a une. */
+export const memeCle = (l: Dossier[], d: Dossier) => presents(l).find((x) => x.id !== d.id && x.cle === d.cle);
+function nouveauCode() {
+  const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", x = crypto.getRandomValues(new Uint8Array(8)), c = [...x].map((n) => A[n % A.length]).join("");
+  return `${c.slice(0, 4)}-${c.slice(4)}`;
+}
+
+/* ---- Remarques et chronomètre ---- */
+export function remarquer(d: Dossier, par: string, texte: string) {
+  changer(d.id, { remarques: [...d.remarques, { id: Date.now().toString(36), le: Date.now(), par, texte }] });
+}
+export const secondes = (d: Dossier) => d.temps + (d.chrono ? Math.max(0, Math.floor((Date.now() - d.chrono) / 1000)) : 0);
+export const chronometrer = (d: Dossier) => changer(d.id, d.chrono ? { temps: secondes(d), chrono: undefined } : { chrono: Date.now() });
+
+/* ---- Côté client ---- */
+const meme = (a: { plaque: string; client: string }, b: { plaque: string; client: string }) => nu(a.plaque) === nu(b.plaque) && a.client.trim().toLowerCase() === b.client.trim().toLowerCase();
+export type Passage = { quand: string; quoi: string; km?: string };
+/** Les travaux terminés d'une voiture pour ce client, du plus récent au plus ancien : la matière du justificatif d'entretien. */
+export function passages(l: Dossier[], v: { plaque: string; client: string }): Passage[] {
+  const c = CLIENTS.find((x) => meme({ plaque: x.plate, client: x.cl }, v));
+  return [
+    ...l.filter((d) => d.etape === "rendue" && meme(d, v)).sort((a, b) => b.rendue! - a.rendue!).map((d) => ({ quand: new Date(d.rendue!).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" }), quoi: d.lignes.filter((x) => x.ok && x.fait).map((x) => x.nom).join(", "), km: d.kmSortie || d.km })),
+    ...(c?.hist ?? []).filter(([, , m]) => /€$/.test(m)).map(([quand, quoi]) => ({ quand, quoi })),
+  ];
+}
+
+/** Ouvre le dossier d'une plaque : celui en cours, sinon un nouveau, rempli si la voiture est connue. */
+export function accueillir(plaque: string, activite: Activite): { id: string; connue: boolean } {
+  const l = lireDossiers(), n = nu(plaque), encours = visibles(l, activite).find((d) => nu(d.plaque) === n && d.etape !== "rendue");
+  if (encours) return { id: encours.id, connue: true };
+  const passee = l.filter((d) => nu(d.plaque) === n).sort((a, b) => b.cree - a.cree)[0], prevue = ATTENDUS.find((x) => nu(x.plaque) === n), c = CLIENTS.find((x) => nu(x.plate) === n);
+  const connu = passee ? { voiture: passee.voiture, client: passee.client, tel: passee.tel } : prevue ?? (c ? { voiture: c.car, client: c.cl, tel: c.tel } : null);
+  const metier: Metier = activite !== "deux" ? activite : passee?.metier ?? prevue?.metier ?? (c ? "collection" : "generaliste");
+  const id = `d${Date.now().toString(36)}`;
+  publier([{ ...vide, voiture: "", client: "", ...connu, km: "", id, metier, cle: cleLibre(l), code: nouveauCode(), etape: "arrivee", cree: Date.now(), plaque: plaqueLisible(plaque) }, ...l]);
+  return { id, connue: !!connu };
+}
+
+/** Le client accepte les lignes en attente : il signe, ou donne son accord au téléphone. */
+export function accepter(d: Dossier, a: Pick<Accord, "signature" | "telephone">, acompte: number) {
+  changer(d.id, { etape: "travaux", lignes: d.lignes.map((l) => ({ ...l, ok: true })), accords: [...d.accords, { ...a, le: Date.now(), eur: aAccepter(d) }], acompte: Math.round((d.acompte + acompte) * 100) / 100 });
+}
+
+/** Clients à rappeler dans les 30 jours, d'après les voitures rendues. */
+export function aRappeler(l: Dossier[]) {
+  const limite = Date.now() + 30 * 864e5;
+  return l.flatMap((d) => (d.etape !== "rendue" ? [] : ([["entretien", "Entretien"], ["controleTechnique", "Contrôle technique"]] as const).flatMap(([cle, nom]) => {
+    const j = d[cle];
+    return j && +new Date(j) <= limite ? [{ dossier: d, cle, nom, jour: new Date(j).toLocaleDateString("fr-FR", { day: "numeric", month: "long" }) }] : [];
+  })));
+}

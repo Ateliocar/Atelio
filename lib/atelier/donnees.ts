@@ -40,6 +40,9 @@ export const EQUIPE: Technicien[] = [
   { id: "antoine", nom: "Antoine R.", sub: "Direction", metier: "direction", cheveux: "#6E655C", peau: "#EBC3A3" },
 ];
 
+/** Code d'accès de chaque collaborateur sur son téléphone. */
+export const CODES: Record<string, string> = { karim: "AT-2291-TR", lea: "AT-7730-LP", samir: "AT-4827-KQ", hugo: "AT-1154-HA" };
+
 export type Silhouette = "citadine" | "gti" | "deuxpattes" | "quatrelle" | "coccinelle" | "coupe" | "berline" | "mini" | "plage";
 
 export type Voiture = {

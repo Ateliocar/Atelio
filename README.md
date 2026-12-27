@@ -1,6 +1,6 @@
 # Atelio
 
-Le logiciel d’atelier pour la restauration de voitures de collection : la direction pilote, les collaborateurs travaillent, les clients suivent leur voiture.
+Le logiciel des garages, de la voiture de collection à l’entretien courant : la direction pilote, les collaborateurs travaillent, les clients suivent leur voiture.
 
 Cette première version reprend fidèlement la **Maquette Atelio v2** (11 écrans). Les données sont encore des exemples : les comptes, la base de données, les photos (Supabase) et les abonnements (Stripe) viendront ensuite.
 
@@ -14,9 +14,10 @@ Cette première version reprend fidèlement la **Maquette Atelio v2** (11 écran
 | `/inscription` | Créer mon compte (essai gratuit) |
 | `/creer-mon-garage` | Profil du garage et tarifs |
 | `/atelier` | L’atelier du responsable vu de dessus : 8 bureaux, un agent par bureau, rubriques, documents à déposer |
+| `/comptoir` | Le comptoir : une voiture de l’arrivée à la remise des clés, en sept étapes |
 | `/direction` | Espace direction / chef d’atelier (33 rubriques) |
 | `/collaborateur` | Appli mobile collaborateur |
-| `/suivi` | Espace client : suivi et accords |
+| `/suivi` | Espace client : suivi et accords. `/suivi?code=…` ouvre le compte d’un client du comptoir |
 | `/rendez-vous` | Prise de rendez-vous et avis client |
 | `/vitrine` | Page vitrine publique d’un atelier |
 | `/espace-atelio` | Espace réservé à Atelio (satisfaction des garages) |
@@ -36,6 +37,16 @@ Cette première version reprend fidèlement la **Maquette Atelio v2** (11 écran
 - `scripts/atelier/` : le rendu des images du plan (Blender), puis leur conversion.
 
 Les agents répondent avec Claude si la variable `ANTHROPIC_API_KEY` existe sur le serveur ; sinon ils suivent des règles simples. Un document déposé est lu de la même façon, puis rangé dans le bon bureau. Le fichier lui-même n’est pas gardé.
+
+## Le comptoir
+
+- `lib/comptoir/dossiers.ts` : un dossier par passage (clé, état, devis, accords, travaux, points de contrôle, paiement, remise des clés). C’est aussi lui qui porte les étapes, les forfaits et la liste des points de contrôle.
+- `components/comptoir/` : le comptoir, le téléphone du collaborateur, le justificatif d’entretien.
+- L’activité du garage (Collection, Généraliste, les deux) est dans `lib/atelier/reglages.ts`.
+- `lib/appel.ts` : les disponibilités proposées pour l’appel de mise en place.
+- Tout reste dans le navigateur : le téléphone du collaborateur et celui du client ne verront les dossiers du comptoir qu’avec la base de données.
+
+`scripts/apercu/` construit l’aperçu cliquable, en une page sans serveur.
 
 ## Les agents et l’IA
 
