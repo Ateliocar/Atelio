@@ -43,6 +43,9 @@ Les agents répondent avec Claude si la variable `ANTHROPIC_API_KEY` existe sur 
 - `lib/comptoir/dossiers.ts` : un dossier par passage (clé, état, devis, accords, travaux, points de contrôle, paiement, remise des clés). C’est aussi lui qui porte les étapes, les forfaits et la liste des points de contrôle.
 - `components/comptoir/` : le comptoir, le téléphone du collaborateur, les étiquettes QR des clés, la facture et le PDF de revente.
 - Le QR code appartient au numéro de clé, pas à la voiture : l’étiquette ressert pour la voiture suivante.
+- Pièces : pas de fournisseurs. Le devis propose les pièces à commander, le garage appelle son magasin avec la plaque. Un devis peut se faire au téléphone, avant l’arrivée de la voiture.
+- Factures de pièces (`lib/comptoir/factures.ts`) : rangées dans la voiture dont la plaque est écrite dessus ; sinon Atelio demande laquelle. Lire une photo ou un PDF demande la clé `ANTHROPIC_API_KEY`.
+- Le stock (page Pièces, « Mon stock ») est facultatif.
 - Simulé pour l’instant : l’envoi du mail et du SMS. La facture est un modèle, sans valeur comptable.
 - Les points de contrôle s’inspirent des familles du contrôle technique, sans le remplacer.
 - L’activité du garage (Collection, Généraliste, les deux) est dans `lib/atelier/reglages.ts`.

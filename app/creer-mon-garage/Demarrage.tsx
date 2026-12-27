@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import AppelDemarrage from "@/components/AppelDemarrage";
 
+import { MonStock } from "@/components/espace/Stock";
 import { notifier } from "@/lib/bulles";
 import s from "./demarrage.module.css";
 
@@ -53,6 +54,7 @@ export default function Demarrage() {
         {depart === "exercice" ? <label className="f">Premier jour de l’exercice<input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></label> : null}
       </section>
       <AppelDemarrage />
+      <MonStock />
     </div>
   );
 }

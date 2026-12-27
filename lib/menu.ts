@@ -23,7 +23,7 @@ export const COURANTS: [rubrique: string, nom: string, sous: string][] = [
   ["help", "Aide", "Une question, un problème"],
 ];
 export const AUTRES: [groupe: string, salle: SalleId, rubriques: [string, string][]][] = [
-  ["Atelier", "atelier", [["or", "Ordres de réparation"], ["st", "Sous-traitants"], ["fourn", "Fournisseurs"], ["cat", "Catalogue et barèmes"], ["equip", "Entretien des équipements"], ["gard", "Gardiennage"]]],
+  ["Atelier", "atelier", [["or", "Ordres de réparation"], ["st", "Sous-traitants"], ["cat", "Barèmes de temps"], ["equip", "Entretien des équipements"], ["gard", "Gardiennage"]]],
   ["Argent", "facturation", [["kpi", "Indicateurs"], ["money", "Rentabilité"], ["pay", "Paiements en ligne"], ["treso", "Trésorerie et export"], ["einv", "Facture électronique"]]],
   ["Clients", "clients", [["vitrine", "Ma page publique"], ["autom", "SMS et e-mails"], ["reviews", "Avis"]]],
   ["Équipe", "equipe", [["skills", "Habilitations"], ["paie", "Variables de paie"], ["rh", "Frais et documents"]]],

@@ -4,7 +4,7 @@ import Marque from "@/components/Marque";
 import BoutonJustificatif, { BoutonFacture } from "@/components/comptoir/BoutonJustificatif";
 import s from "@/components/comptoir/comptoir.module.css";
 import { useReglages } from "@/lib/atelier/reglages";
-import { etatFinal, euros, NOM_ETAT, passages, phase, PHASES, pointsAVoir, pointsReleves, reste, total, useDossiers, type Dossier } from "@/lib/comptoir/dossiers";
+import { enAttente, etatFinal, euros, NOM_ETAT, passages, phase, PHASES, pointsAVoir, pointsReleves, reste, total, useDossiers, type Dossier } from "@/lib/comptoir/dossiers";
 
 /** Ce que le client lit à chaque étape. Jamais de durée de travaux. */
 const OU: Record<Dossier["etape"], string> = {
@@ -16,13 +16,13 @@ export default function CompteClient({ code }: { code: string }) {
   const dossiers = useDossiers(), { garage } = useReglages(), d = dossiers.find((x) => x.code === code.toUpperCase());
   const faits = d ? passages(dossiers, d) : [], photos = d ? Object.entries(d.photos) : [], lignes = d?.lignes.filter((l) => l.ok) ?? [];
   // Les points de contrôle ne s'affichent qu'une fois la voiture prête : avant, le garage en parle au client avec un devis.
-  const ici = d ? phase(d.etape) : 0, prete = ici >= 3, releves = d && prete ? pointsReleves(d) : [], avoir = d && prete ? pointsAVoir(d) : [];
+  const attente = !!d && enAttente(d), ici = !d ? 0 : attente ? 1 : phase(d.etape), prete = ici >= 3, releves = d && prete ? pointsReleves(d) : [], avoir = d && prete ? pointsAVoir(d) : [];
   return (
     <div className="pg" style={{ minHeight: "100vh" }}>
       <header><div style={{ display: "flex", alignItems: "center", gap: 14 }}><Marque taille={34} /><b>{garage}</b></div></header>
       <main className={s.compte}>
         {d ? <>
-          <div><h1>{d.voiture}</h1><p className={s.ou}>{OU[d.etape]}</p></div>
+          <div><h1>{d.voiture}</h1><p className={s.ou}>{attente ? "Votre devis est accepté, le garage vous attend" : OU[d.etape]}</p></div>
           <ol className={s.barre} aria-label="Avancement">{PHASES.map((p, n) => <li key={p.id} data-fait={n <= ici} aria-current={n === ici ? "step" : undefined}>{n === 3 ? "Prête" : p.nom}</li>)}</ol>
           {lignes.length ? <section>
             <h2>Travaux acceptés</h2>

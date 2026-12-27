@@ -5,7 +5,7 @@ import { Icone } from "@/components/anime";
 import { EQUIPE, JOURS, LIEUX, voiture } from "@/lib/atelier/donnees";
 import { usePlanning } from "@/lib/atelier/planning";
 import { useReglages } from "@/lib/atelier/reglages";
-import { aProposer, changer, chronometrer, CONTROLES_FIN, ETATS_POINT, messagePret, NB_POINTS, POINTS, pointsAVoir, pointsReleves, secondes, terminer, travauxFinis, useDossiers, visibles, type Dossier } from "@/lib/comptoir/dossiers";
+import { aProposer, changer, chronometrer, aCommander, enRoute, CONTROLES_FIN, ETATS_POINT, messagePret, NB_POINTS, POINTS, pointsAVoir, pointsReleves, secondes, terminer, travauxFinis, useDossiers, visibles, type Dossier } from "@/lib/comptoir/dossiers";
 import Cle from "./Cle";
 import Photos from "./Photos";
 import Remarques from "./Remarques";
@@ -36,6 +36,7 @@ export function MonTravail({ tech, id, retour }: { tech: string; id: string; ret
   // Celui qui scanne la clé prend la voiture, si personne ne l'a.
   useEffect(() => { if (d && !d.technicien && !fini) changer(d.id, { technicien: tech }); }, [d?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!d) return null;
+  const manque = [...aCommander(d), ...enRoute(d)];
   const autre = d.technicien && d.technicien !== tech ? prenom(d.technicien) : null;
   return (
     <div className={s.travail}>
@@ -52,6 +53,7 @@ export function MonTravail({ tech, id, retour }: { tech: string; id: string; ret
         <section className={s.partie}>
           <h2>Travaux</h2>
           {attente ? <p className={s.note}>{accepte.length ? "Un complément attend l’accord du client." : "Le client n’a pas encore accepté le devis. Vous pouvez déjà faire les points de contrôle."}</p> : null}
+          {manque.length ? <p className={s.note}>Pas encore arrivé : {manque.map((p) => p.nom.toLowerCase()).join(", ")}.</p> : null}
           <ul className={s.coches}>{accepte.map((x) => <Case key={x.id} nom={x.nom} oui={!!x.fait} clic={() => changer(d.id, { lignes: d.lignes.map((y) => (y.id === x.id ? { ...y, fait: !y.fait } : y)) })} />)}</ul>
         </section>
         <Points d={d} />

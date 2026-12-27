@@ -311,7 +311,7 @@ export default class Ecran extends Component {
                     {"91 %"}
                   </td>
                   <td style={{ "fontSize": "13px", "color": "var(--texte-2)" }}>
-                    {"Fournisseurs reliés très appréciés"}
+                    {"Commande des pièces très appréciée"}
                   </td>
                 </tr>
                 <tr>

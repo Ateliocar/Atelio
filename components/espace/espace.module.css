@@ -69,3 +69,51 @@
   .lignes .quoi { flex: 0 1 40%; font-size: 14px; }
   .sansCle { display: none; }
 }
+
+/* ---- Le stock de pièces ---- */
+.titre { margin: 34px 0 12px; font: 600 17px Archivo, sans-serif; }
+.ranger { display: grid; grid-template-columns: minmax(0, 1fr) 100px 110px auto; align-items: end; gap: 12px; }
+.ranger label { min-width: 0; display: grid; gap: 6px; font-size: 14px; color: var(--texte-2); }
+.ranger input, .cherche { padding: 0 14px; font-size: 16px; }
+.ranger input { width: 100%; min-height: 48px; box-sizing: border-box; }
+.ranger .fort:disabled { opacity: 0.45; }
+.liens[data-pres] { margin-top: 4px; }
+.cherche { width: 100%; max-width: 420px; min-height: 48px; margin-bottom: 14px; box-sizing: border-box; }
+.stock { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--trait); }
+.stock li { min-height: 64px; display: flex; align-items: center; gap: 14px; padding: 8px 0; border-bottom: 1px solid var(--trait); }
+.stock li > span { flex: 1; min-width: 0; }
+.stock b { display: block; font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
+.stock small { display: block; margin-top: 2px; font-size: 14px; color: var(--texte-3); }
+.stock small:empty { display: none; }
+.stock [data-bas="true"] :is(small, output) { color: var(--laiton); }
+.stock li > div { flex: none; display: flex; align-items: center; }
+.stock li > div button { width: 46px; height: 46px; border: 1px solid var(--trait-fort); border-radius: 10px; background: var(--creux); color: var(--texte); font-size: 21px; }
+.stock li > div button:disabled { opacity: 0.35; }
+.stock output { min-width: 56px; text-align: center; font: 600 21px Archivo, sans-serif; font-variant-numeric: tabular-nums; }
+.stock .oter { min-height: 44px; padding: 0 6px; border: 0; background: none; color: var(--texte-3); font-size: 14.5px; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 760px) { .ranger { grid-template-columns: 1fr 1fr; } .ranger label:first-child, .ranger .fort { grid-column: 1 / -1; } }
+
+/* ---- Les pièces, voiture par voiture ---- */
+.etroit { max-width: 760px; }
+.aide { margin: 0 0 14px; font-size: 15px; color: var(--texte-3); }
+.autres > div[data-plein] { display: block; }
+.parVoiture { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.parVoiture > li { padding: 16px 20px 18px; border: 1px solid var(--trait); border-radius: 12px; background: var(--carte); }
+.parVoiture header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.parVoiture header b { font: 600 18px Archivo, sans-serif; }
+.parVoiture header button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--vert); font-size: 15px; font-weight: 600; }
+.parVoiture ul { margin: 0; padding: 0; list-style: none; }
+
+/* ---- Déposer une facture de pièces ---- */
+.depot { width: 100%; margin: 20px 0 0; padding: 22px 20px; border: 1.5px dashed var(--trait-fort); border-radius: 12px; background: none; color: var(--texte-3); font-size: 14.5px; text-align: left; }
+.depot:hover { background: var(--carte); }
+.depot b { display: block; margin-bottom: 4px; font: 600 18px Archivo, sans-serif; color: var(--texte); }
+.question { margin-top: 14px; padding: 18px 20px; border-radius: 12px; background: var(--laiton-doux); }
+.question h2 { margin: 0 0 6px; font: 600 18px Archivo, sans-serif; }
+.question p { margin: 0 0 14px; font-size: 15px; color: var(--texte-2); overflow-wrap: anywhere; }
+.question p small { display: block; margin-top: 3px; font-size: 14px; }
+.question ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.question li button { width: 100%; min-height: 60px; padding: 8px 14px; border: 1px solid var(--trait-fort); border-radius: 10px; background: var(--carte); color: var(--texte); text-align: left; }
+.question li b { display: block; font-size: 15.5px; font-weight: 600; }
+.question li small { font-size: 13.5px; color: var(--texte-3); }
+.oter { min-height: 44px; margin-top: 6px; padding: 0; border: 0; background: none; color: var(--texte-2); font-size: 14.5px; text-decoration: underline; text-underline-offset: 3px; }

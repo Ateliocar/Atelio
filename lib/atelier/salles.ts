@@ -28,7 +28,7 @@ export const SALLES: Salle[] = [
   {
     id: "pieces", nom: "Pièces", role: "Tient le stock, les commandes et les sous-traitants", couleur: "#A5572F",
     icone: "M3 7l9-4 9 4-9 4zM3 7v10l9 4 9-4V7",
-    rubriques: [["stock", "Stock et commandes"], ["cat", "Catalogue pièces et barèmes"], ["fourn", "Fournisseurs"], ["st", "Sous-traitants"]],
+    rubriques: [["stock", "Pièces"], ["cat", "Barèmes de temps"], ["st", "Sous-traitants"]],
     questions: ["Que faut-il commander ?", "Où est la culasse de la 205 ?", "Quelle voiture attend des pièces ?"],
   },
   {

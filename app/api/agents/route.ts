@@ -34,6 +34,7 @@ function lireSuivi(v: unknown): Suivi {
   return {
     commandes: Object.fromEntries(Object.entries(objet(o.commandes)).slice(0, 40).filter(([, j]) => Number.isInteger(j))) as Record<string, number>,
     relances: vrais(o.relances), controles: vrais(o.controles), rappels: vrais(o.rappels),
+    pieces: Array.isArray(o.pieces) ? o.pieces.slice(0, 80).map(objet).filter((p) => texte(p.nom, 80) && [p.q, p.reserve, p.seuil].every(Number.isInteger)).map((p) => ({ nom: texte(p.nom, 80), q: p.q as number, reserve: p.reserve as number, seuil: p.seuil as number })) : undefined,
     conge: o.conge === "accepte" || o.conge === "refuse" ? o.conge : "attente",
   };
 }

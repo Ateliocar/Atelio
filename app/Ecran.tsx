@@ -17,7 +17,7 @@ const PUBLICS = [
 ];
 const FORMULES: [nom: string, mois: number, points: string[]][] = [
   ["Essentiel", 29, ["Planning de l’atelier", "Devis et factures, facture électronique incluse", "Compte client gratuit", "Rendez-vous en ligne"]],
-  ["Pro", 59, ["Tout Essentiel", "Stock, commandes et fournisseurs", "SMS et e-mails automatiques", "Téléphone des collaborateurs"]],
+  ["Pro", 59, ["Tout Essentiel", "Pièces à commander et stock", "SMS et e-mails automatiques", "Téléphone des collaborateurs"]],
   ["Atelier+", 99, ["Tout Pro", "Plusieurs garages sous un compte", "Variables de paie", "Support prioritaire et reprise de vos données"]],
 ];
 const QUESTIONS = [
