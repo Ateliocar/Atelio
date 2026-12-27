@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Direction from "../direction/Ecran";
 
-export const metadata: Metadata = { title: "Accueil" };
+export const metadata: Metadata = { title: "Comptoir" };
 
-/** Le poste de la secrétaire : l'espace du garage, ouvert directement sur l'accueil. */
+/** Le comptoir : l'espace du garage, ouvert côté accueil. */
 export default function Page() {
   return <Direction depart="accueil" />;
 }

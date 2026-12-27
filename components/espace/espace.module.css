@@ -2,6 +2,10 @@
 .menu { position: sticky; top: 0; flex: none; width: 244px; height: 100dvh; display: flex; flex-direction: column; padding: 22px 14px; border-right: 1px solid var(--trait); background: var(--carte); }
 .garage { display: flex; align-items: center; gap: 11px; padding: 0 10px 22px; }
 .garage b { font: 700 16px/1.25 Archivo, sans-serif; }
+.bascule { display: grid; grid-template-columns: 1fr 1fr; margin: 0 0 22px; padding: 4px; border-radius: 14px; background: var(--creux); }
+.menu .bascule button { justify-content: center; gap: 7px; padding: 0 6px; background: none; color: var(--texte-3); font-size: 14.5px; font-weight: 600; }
+.bascule i:not(:global(.pastille)) { min-width: 21px; height: 21px; display: grid; place-items: center; border-radius: 11px; background: var(--laiton-doux); color: var(--laiton); font: 700 13px Inter, sans-serif; }
+.menu em { font-style: normal; }
 .menu nav { flex: 1; display: flex; flex-direction: column; gap: 2px; }
 .menu button { min-height: 44px; display: flex; align-items: center; gap: 12px; padding: 0 12px; border: 0; border-radius: 12px; background: none; color: var(--texte-2); font-size: 15.5px; font-weight: 500; text-align: left; }
 .menu nav :global(.pastille) { background: var(--vert-doux); box-shadow: none; border-radius: 12px; }
@@ -28,14 +32,54 @@
 @keyframes pose { from { opacity: 0; translate: 0 16px; } }
 .jour h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; font: 700 20px Archivo, sans-serif; }
 
-/* Les quatre temps d'une voiture, dans l'ordre. */
-.phases { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 0 0 36px; padding: 0; list-style: none; }
-.phases button { width: 100%; height: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; align-items: center; gap: 0 11px; padding: 18px 20px; border: 0; border-radius: 18px; background: var(--carte); box-shadow: var(--ombre); color: var(--texte); text-align: left; }
-.phases button:hover, .ponts button:hover { box-shadow: var(--ombre-haute); }
-.phases i { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 12px; background: var(--vert-doux); color: var(--vert); }
-.phases button > span { font-size: 15px; font-weight: 600; color: var(--texte-2); }
-.phases b { grid-column: 1 / -1; margin: 14px 0 2px; font: 700 40px/1 Archivo, sans-serif; font-variant-numeric: tabular-nums; }
-.phases small { grid-column: 1 / -1; font-size: 14px; line-height: 1.4; color: var(--texte-3); }
+/* L'argent d'abord, puis six chiffres qui mènent chacun à leur page. */
+.argent { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 18px; margin-bottom: 18px; }
+.bloc > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.bloc > header h2 { margin: 0; }
+.bloc > header + ul { margin-top: 12px; }
+.bloc > header button, .suite { min-height: 44px; margin: -10px 0; padding: 0; border: 0; background: none; color: var(--vert); font-size: 15px; font-weight: 600; }
+.bloc > header button:hover, .suite:hover { text-decoration: underline; text-underline-offset: 4px; }
+.suite { margin: 0; }
+.grand { margin: 14px 0 18px; }
+.grand > b { display: block; font: 700 42px/1 Archivo, sans-serif; font-variant-numeric: tabular-nums; }
+.grand p { margin: 10px 0 0; font-size: 15px; color: var(--texte-2); }
+.grand p span { margin-left: 10px; padding: 3px 9px; border-radius: 9px; background: var(--vert-doux); color: var(--vert); font-size: 14px; font-weight: 600; white-space: nowrap; }
+.grand p span[data-baisse="true"] { background: var(--rouge-doux); color: var(--rouge); }
+.grand small { display: block; margin-top: 4px; font-size: 14px; color: var(--texte-3); }
+.ca { display: flex; flex-direction: column; }
+.mois { position: relative; flex: 1; min-height: 190px; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); margin-bottom: 12px; }
+.mois > i { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--trait-fort); }
+.mois > i span { position: absolute; right: 0; bottom: 3px; font: 500 13px Inter, sans-serif; color: var(--texte-3); }
+.mois button { display: flex; flex-direction: column; min-width: 0; padding: 0; border: 0; background: none; color: var(--texte-3); }
+.mois button > span { flex: 1; display: flex; align-items: flex-end; justify-content: center; border-bottom: 1px solid var(--trait-fort); }
+.mois button i { width: min(24px, 62%); border-radius: 4px 4px 0 0; background: #a9cfbf; transition: background-color 0.2s; animation: pousse 0.8s var(--souple) backwards; transform-origin: bottom; }
+@keyframes pousse { from { transform: scaleY(0); } }
+.mois button:hover i { background: var(--vert-trait); }
+.mois [aria-pressed="true"] i, .mois [aria-pressed="true"]:hover i { background: var(--plein); }
+.mois small { height: 23px; padding-top: 7px; box-sizing: border-box; font-size: 13px; line-height: 16px; }
+.mois [aria-pressed="true"] small { color: var(--texte); font-weight: 600; }
+.flux { margin: 0; padding: 0 0 8px; list-style: none; }
+.flux li { min-height: 46px; display: flex; align-items: center; gap: 12px; padding: 7px 0; border-top: 1px solid var(--trait); font-size: 15px; line-height: 1.35; }
+.flux li > small { flex: none; width: 54px; font-size: 14px; color: var(--texte-3); }
+.flux span { flex: 1; min-width: 0; }
+.flux span small { display: block; font-size: 14px; color: var(--texte-3); }
+.flux b { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.flux b[data-plus="true"] { color: var(--vert); }
+.chiffres { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin: 0 0 34px; padding: 0; list-style: none; }
+.chiffres button { width: 100%; height: 100%; display: flex; flex-direction: column; padding: 16px; border: 0; border-radius: 18px; background: var(--carte); box-shadow: var(--ombre); color: var(--texte); text-align: left; }
+.chiffres button:hover, .ponts button:hover { box-shadow: var(--ombre-haute); }
+.chiffres button > span { font-size: 14px; line-height: 1.35; color: var(--texte-2); }
+.chiffres b { margin: auto 0 4px; padding-top: 10px; font: 700 27px/1.1 Archivo, sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.chiffres small { font-size: 14px; color: var(--texte-3); }
+.chiffres [data-alerte="true"] { color: var(--rouge); }
+.marges { margin: 0; padding: 0 0 8px; list-style: none; }
+.marges li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 12px; padding: 11px 0 13px; border-top: 1px solid var(--trait); }
+.marges b { font-size: 15.5px; font-weight: 600; }
+.marges small { display: block; margin-top: 1px; font-size: 14px; color: var(--texte-3); }
+.marges strong { font: 700 18px Archivo, sans-serif; }
+.marges i { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: var(--creux); overflow: hidden; }
+.marges u { display: block; height: 100%; border-radius: 3px; background: var(--vert-trait); }
+.marges [data-faible="true"] u { background: var(--rouge); } .marges [data-faible="true"] strong { color: var(--rouge); }
 
 /* Les ponts, avec la voiture vue de dessus. */
 .ponts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 0 0 36px; padding: 0; list-style: none; }
@@ -93,21 +137,27 @@
 .liens { display: flex; flex-wrap: wrap; gap: 6px 28px; margin: 30px 0 0; }
 .liens :is(a, button) { min-height: 44px; display: inline-flex; align-items: center; padding: 0; border: 0; background: none; color: var(--texte-3); font-size: 14.5px; text-decoration: underline; text-underline-offset: 3px; }
 
-@media (max-width: 1100px) { .deux, .gestes, .pair { grid-template-columns: minmax(0, 1fr); } .phases, .ponts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 1100px) { .deux, .gestes, .pair, .argent { grid-template-columns: minmax(0, 1fr); } .ponts { grid-template-columns: repeat(2, minmax(0, 1fr)); } .chiffres { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 760px) {
-  .menu { position: fixed; z-index: 40; inset: auto 0 0; width: auto; height: auto; padding: 0 4px env(safe-area-inset-bottom); border: 0; border-top: 1px solid var(--trait); }
+  .menu { position: static; width: auto; height: auto; padding: 14px 16px 0; border: 0; }
   .garage { display: none; }
-  .menu nav { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0; }
-  .menu button { min-height: 62px; flex-direction: column; justify-content: center; gap: 4px; padding: 0; border-radius: 0; font-size: 11.5px; }
+  .bascule { margin: 0; }
+  .menu em { display: none; }
+  .menu nav { position: fixed; z-index: 40; inset: auto 0 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0; padding: 0 4px env(safe-area-inset-bottom); border-top: 1px solid var(--trait); background: var(--carte); }
+  .onglets { width: auto; max-width: none; margin: 0 -16px 20px; padding: 4px 16px; border-radius: 0; overflow-x: auto; scrollbar-width: none; }
+  .onglets button { flex: none; }
+  .menu nav button { min-height: 62px; flex-direction: column; justify-content: center; gap: 4px; padding: 0; border-radius: 0; font-size: 11.5px; }
   .menu nav :global(.pastille) { opacity: 0 !important; }
-  .phases { gap: 10px; margin-bottom: 28px; }
-  .phases button { padding: 14px; }
-  .phases b { margin-top: 10px; font-size: 32px; }
+  .chiffres { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 28px; }
+  .grand > b { font-size: 36px; }
+  .grand p span { display: inline-block; margin: 6px 0 0 8px; }
+  .mois { min-height: 200px; }
+  .mois button:nth-of-type(even) small { visibility: hidden; }
   .ponts { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 74%; gap: 12px; margin: 0 -16px 24px; padding: 4px 16px 14px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 16px; scrollbar-width: none; }
   .ponts li { scroll-snap-align: start; }
   .bloc { padding: 18px 16px 8px; }
   .geste { padding: 18px 16px; }
-  .entete .fort { width: 100%; }
+  .entete .fort { display: none; }
   .lignes .quoi { flex: 0 1 40%; font-size: 14px; }
   .sansCle { width: 44px; }
 }

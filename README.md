@@ -13,7 +13,7 @@ Tout suit un seul parcours : arrivée au comptoir, contrôle et travaux à l’a
 | `/inscription` | Créer mon compte (essai gratuit) |
 | `/creer-mon-garage` | Profil du garage et tarifs |
 | `/atelier` | L’atelier du responsable vu de dessus : 8 bureaux, un agent par bureau, rubriques, documents à déposer |
-| `/comptoir` | Le poste d’accueil (accueil, clés à rendre, facturation, factures reçues), puis une voiture de l’arrivée à la remise des clés, en quatre temps (Arrivée, Devis, Travaux, Départ) |
+| `/comptoir` | Le comptoir (accueil, clés à rendre, facturation, factures reçues), puis une voiture de l’arrivée à la remise des clés, en quatre temps (Arrivée, Devis, Travaux, Départ) |
 | `/direction` | Espace du garage : Aujourd’hui, Voitures, Planning, Clients, Factures, et Réglages |
 | `/collaborateur` | Téléphone du mécanicien. `/collaborateur?cle=3` (le QR code de la clé 3) ouvre la voiture qui porte cette clé |
 | `/suivi` | Espace client : suivi et accords. `/suivi?code=…` ouvre le compte d’un client du comptoir |

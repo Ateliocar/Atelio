@@ -9,7 +9,7 @@ import { notifier } from "@/lib/bulles";
 
 import ChoixActivite from "@/components/ChoixActivite";
 import Comptoir from "@/components/comptoir/Comptoir";
-import Planning from "@/components/Planning";
+import Planning, { TauxPostes } from "@/components/Planning";
 import Etiquettes from "@/components/comptoir/Etiquette";
 import Journee from "@/components/espace/Journee";
 import PosteAccueil from "@/components/espace/PosteAccueil";
@@ -36,15 +36,17 @@ if (rubriqueConnue(sec)) this.setState({ sec });
 }
 componentWillUnmount() { this.finSuivi?.(); }
 goSec(id, dossier = null) {
-this.setState({ sec: id, dossier, visite: (this.state.visite || 0) + 1 });
+// Le tableau de bord et les réglages sont à la direction, l'accueil au comptoir ; le reste s'ouvre là où l'on se trouve.
+const espace = id === 'accueil' ? 'comptoir' : id === 'dash' || id === 'reglages' ? 'direction' : this.state.espace;
+this.setState({ sec: id, espace, dossier, visite: (this.state.visite || 0) + 1 });
 if (this.props.seule) return;
-history.replaceState(null, '', id === 'dash' ? '/direction' : id === 'accueil' ? '/comptoir' : '/direction?sec=' + id);
+history.replaceState(null, '', (espace === 'comptoir' ? '/comptoir' : '/direction') + (id === 'dash' || id === 'accueil' ? '' : '?sec=' + id));
 const up = () => { try { window.scrollTo({ top: 0, behavior: 'smooth' }); document.querySelectorAll('*').forEach(el => { if (!el.closest('nav') && el.scrollTop > 0 && el.scrollHeight > el.clientHeight + 4) el.scrollTo({ top: 0, behavior: 'smooth' }); }); } catch (e) {} };
 up(); setTimeout(up, 60);
 }
 constructor(p) {
 super(p);
-this.state = { sec: p.seule || p.depart || 'dash', or: 0, adding: false, newCode: null, newFor: '', avis: false, stars: 4, dnps: 8, dcs: 4,
+this.state = { sec: p.seule || p.depart || 'dash', espace: p.depart === 'accueil' ? 'comptoir' : 'direction', or: 0, adding: false, newCode: null, newFor: '', avis: false, stars: 4, dnps: 8, dcs: 4,
 price: { 'Antoine R.': true, 'Karim B.': true }, codes: {},
 cli: 0, rel: {}, autoRel: true, exported: false, eqDone: {}, invite: {}, rdvOn: true, msgOff: {}, fecDone: false, paieDone: false, fraisOk: false, rgpdDone: false, site: 0, imp: 1 };
 }
@@ -83,14 +85,14 @@ togglePrice: () => this.setState({ price: Object.assign({}, s.price, { [m[0]]: !
 regen: () => { const c = mk(); this.setState({ codes: Object.assign({}, s.codes, { [m[0]]: c }), newCode: c, newFor: m[0] }); } }; });
 const pal = { ok: ['var(--vert-doux)', 'var(--vert)'], warn: ['var(--creux)', 'var(--vert)'], bad: ['var(--rouge-doux)', 'var(--rouge)'], info: ['var(--bleu-doux)', 'var(--bleu)'], mute: ['var(--creux)', 'var(--texte-2)'] };
 const kpiCards = [
-{ l: 'Taux d’occupation', v: '82 %', s: 'ponts et cabine · objectif 85 %', c: 'var(--texte-3)', bg: 'var(--vert-doux)', fg: 'var(--texte)' },
+{ l: 'Taux d’occupation', v: <TauxPostes />, s: 'ponts et cabine · objectif 85 %', c: 'var(--texte-3)', bg: 'var(--vert-doux)', fg: 'var(--texte)' },
 { l: 'Délai moyen par voiture', v: '23 j', s: 'objectif 20 j · +2 j sur novembre', c: 'var(--rouge)', bg: 'var(--carte)', fg: 'var(--texte)' },
 { l: 'Panier moyen HT', v: '4 870 €', s: '+9 % sur novembre', c: 'var(--vert)', bg: 'var(--carte)', fg: 'var(--texte)' },
 { l: 'NPS clients', v: '+61', s: 'CSAT 93 % · 22 réponses ce mois', c: 'var(--vert)', bg: 'var(--carte)', fg: 'var(--texte)' },
 { l: 'Devis acceptés', v: '68 %', s: '13 sur 19 en novembre', c: 'var(--texte-3)', bg: 'var(--carte)', fg: 'var(--texte)' },
 { l: 'Retours sous garantie', v: '1', s: 'sur 11 voitures livrées', c: 'var(--texte-3)', bg: 'var(--carte)', fg: 'var(--texte)' }
 ];
-const kpiRows = [['Taux d’occupation', '82 %', '79 %', '85 %', 'En hausse', 'ok'], ['Délai moyen par voiture', '23 j', '21 j', '20 j', 'À surveiller', 'bad'], ['Panier moyen HT', '4 870 €', '4 460 €', '4 500 €', 'Atteint', 'ok'], ['NPS clients', '+61', '+57', '+50', 'Atteint', 'ok'], ['CSAT', '93 %', '91 %', '90 %', 'Atteint', 'ok'], ['Heures facturées / pointées', '94 %', '97 %', '95 %', 'Stable', 'warn'], ['Devis acceptés', '68 %', '61 %', '65 %', 'En hausse', 'ok']].map(r => ({ n: r[0], a: r[1], b: r[2], o: r[3], t: r[4], bg: pal[r[5]][0], fg: pal[r[5]][1] }));
+const kpiRows = [['Taux d’occupation', <TauxPostes />, '79 %', '85 %', 'En hausse', 'ok'], ['Délai moyen par voiture', '23 j', '21 j', '20 j', 'À surveiller', 'bad'], ['Panier moyen HT', '4 870 €', '4 460 €', '4 500 €', 'Atteint', 'ok'], ['NPS clients', '+61', '+57', '+50', 'Atteint', 'ok'], ['CSAT', '93 %', '91 %', '90 %', 'Atteint', 'ok'], ['Heures facturées / pointées', '94 %', '97 %', '95 %', 'Stable', 'warn'], ['Devis acceptés', '68 %', '61 %', '65 %', 'En hausse', 'ok']].map(r => ({ n: r[0], a: r[1], b: r[2], o: r[3], t: r[4], bg: pal[r[5]][0], fg: pal[r[5]][1] }));
 const cliList = CL.map((c, i) => ({ ...c, n: c.hist.length, bg: s.cli === i ? 'var(--plein)' : 'transparent', fg: s.cli === i ? 'var(--sur-plein)' : 'var(--texte)', pick: () => this.setState({ cli: i }) }));
 const c0 = CL[s.cli];
 const MAIL = ['marin@exemple.fr', 'julien.r@exemple.fr', 'claire.m@exemple.fr', 'helene.d@exemple.fr', 'patrick.l@exemple.fr', 'sophie.t@exemple.fr'];
@@ -159,11 +161,11 @@ export default class Ecran extends Component {
         {" "}
         {this.props.seule || this.props.depart ? null : <Ouverture cle="garage" texte="On ouvre l’atelier" />}
         <div className="espace">
-          {this.props.seule ? null : <Menu rubrique={v.sec} aller={(r) => this.goSec(r)} />}
+          {this.props.seule ? null : <Menu rubrique={v.sec} espace={this.state.espace} aller={(r) => this.goSec(r)} />}
           <main>
             {" "}
-            {this.props.seule ? null : <Onglets rubrique={v.sec} aller={(r) => this.goSec(r)} />}
-            {v.is?.dash ? <Journee aller={(r, d) => this.goSec(r, d)} /> : null}
+            {this.props.seule ? null : <Onglets rubrique={v.sec} espace={this.state.espace} aller={(r) => this.goSec(r)} />}
+            {v.is?.dash ? <Journee marges={v.margins} paiements={v.payments} mouvements={v.flows} aller={(r, d) => this.goSec(r, d)} /> : null}
             {v.is?.accueil ? <PosteAccueil aller={(r, d) => this.goSec(r, d)} /> : null}
             {v.is?.reglages ? <Reglages aller={(r) => this.goSec(r)} avis={v.openAvis} /> : null}
             {v.is?.cles ? <div className="sec"><h1 style={{ "margin": "0 0 12px" }}>Étiquettes des clés</h1><Etiquettes /></div> : null}
@@ -523,7 +525,7 @@ export default class Ecran extends Component {
                       {"Occupation des ponts"}
                     </div>
                     <div style={{ "fontFamily": "Archivo", "fontStretch": "115%", "fontWeight": "800", "fontSize": "28px" }}>
-                      {"82 %"}
+                      <TauxPostes />
                     </div>
                   </div>
                   {" "}

@@ -23,7 +23,7 @@ export default function PosteAccueil({ aller }: { aller: (r: string, dossier?: s
   const bloc = (titre: string, vide: string, l: AFaire[]) => <section className={s.bloc}><h2>{titre}{l.length ? <i>{l.length}</i> : null}</h2>{l.length ? <Lignes l={l} aller={aller} /> : <p className={s.rien}>{vide}</p>}</section>;
   return (
     <div className={s.jour}>
-      <header className={s.entete}><div><h1><Mots>Accueil et facturation</Mots></h1><p>Accueillir, encaisser, rendre les clés</p></div></header>
+      <header className={s.entete}><div><h1><Mots>Comptoir</Mots></h1><p>Accueillir, encaisser, rendre les clés</p></div></header>
       <div className={s.gestes}>
         <section className={s.geste}>
           <h2><Icone d="M4 16v-4l2-6h12l2 6v4zM4 12h16M6 16v3M18 16v3" />Accueillir une voiture</h2>

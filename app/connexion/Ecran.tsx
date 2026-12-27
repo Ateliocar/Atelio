@@ -7,7 +7,7 @@ import Scene from "@/components/public/Scene";
 import s from "@/components/public/public.module.css";
 
 const ESPACES = {
-  garage: { nom: "Garage", href: "/direction", champs: [["E-mail", "direction@atelier-retro.fr", "email"], ["Mot de passe", "demonstration", "password"]], aide: "Chef d’atelier et secrétaire arrivent sur la même page, puis chacun ouvre son poste." },
+  garage: { nom: "Garage", href: "/direction", champs: [["E-mail", "direction@atelier-retro.fr", "email"], ["Mot de passe", "demonstration", "password"]], aide: "Vous arrivez sur le tableau de bord. L’accueil passe au comptoir en un clic." },
   collaborateur: { nom: "Mécanicien", href: "/collaborateur", champs: [["Code d’accès", "AT-4827-KQ", "text"]], aide: "Votre code vous est remis par votre responsable." },
   client: { nom: "Client", href: "/suivi", champs: [["Code de suivi", "7Q4K-29", "text"]], aide: "Le code est donné par votre garage quand vous déposez la voiture." },
 } as const;
