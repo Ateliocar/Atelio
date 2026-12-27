@@ -38,7 +38,7 @@ export function doute(d: DocLu): string | null {
   return vide.length ? `À compléter : ${vide.join(", ")}.` : null;
 }
 
-export const CONSIGNE_DOC = `Tu tries les papiers d'un atelier de restauration de voitures anciennes. Lis le document joint et réponds par un objet JSON, sans rien d'autre autour :
+export const CONSIGNE_DOC = `Tu tries les papiers d'un garage automobile (entretien courant et voitures de collection). Lis le document joint et réponds par un objet JSON, sans rien d'autre autour :
 {"type": "...", "resume": "une phrase courte en français, sans durée de travaux", "champs": [{"nom": "...", "valeur": "..."}]}
 Types possibles, avec les champs à relever :
 ${Object.entries(TYPES).map(([t, x]) => `- ${t} (${x.nom}) : ${x.champs.join(", ")}`).join("\n")}

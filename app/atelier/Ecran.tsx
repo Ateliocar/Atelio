@@ -15,7 +15,7 @@ import { EQUIPE, JOURS, LIEUX, situation, voiture, type PosteId } from "@/lib/at
 import { ICONES } from "@/lib/atelier/icones";
 import { AGENTS, BATIMENT, posteSous, voituresPosees, ZONES } from "@/lib/atelier/plan";
 import { affecter, usePlanning } from "@/lib/atelier/planning";
-import { regler, useReglages } from "@/lib/atelier/reglages";
+import { horsVue, regler, useReglages } from "@/lib/atelier/reglages";
 import { salle as trouverSalle, SALLES, type SalleId } from "@/lib/atelier/salles";
 import { suiviModifie, toutEffacer, useSuivi } from "@/lib/atelier/suivi";
 import { Parole } from "@/lib/atelier/voix";
@@ -58,9 +58,10 @@ export default function Ecran() {
   const echange = useRef<{ stop: AbortController; parole: Parole } | null>(null);
 
   const documents = useMemo(() => docs.filter((d) => !d.annule).slice(0, 20).map(enLigne), [docs]);
+  const cachees = useMemo(() => horsVue(reglages), [reglages]);
   const contexte = useMemo(() => ({ semaine, jour, suivi, documents }), [semaine, jour, suivi, documents]);
   const voir = useMemo(() => aVoir(contexte), [contexte]);
-  const signal = useMemo(() => signaux(Object.fromEntries(Object.entries(voir).filter(([id]) => !reglages.cachees.includes(id)))), [voir, reglages.cachees]);
+  const signal = useMemo(() => signaux(Object.fromEntries(Object.entries(voir).filter(([id]) => !cachees.includes(id)))), [voir, cachees]);
   const voitures = useMemo(() => voituresPosees(semaine, jour), [semaine, jour]);
   const vif = useRef({ contexte, ouverte, panneau, reponse, etat, lecture });
   vif.current = { contexte, ouverte, panneau, reponse, etat, lecture };
@@ -232,12 +233,13 @@ export default function Ecran() {
   };
 
   const salle = ouverte ? trouverSalle(ouverte) : null;
-  const rubriques = salle?.rubriques.filter(([id]) => !reglages.cachees.includes(id)) ?? [];
+  const rubriques = salle?.rubriques.filter(([id]) => !cachees.includes(id)) ?? [];
   const rangees = ouverte ? docs.filter((d) => d.salle === ouverte && !d.annule).length : 0;
   const place = (x: number, y: number): React.CSSProperties => { const [a, b] = projeter(camera, x, y); return { transform: `translate(${a}px, ${b}px)` }; };
   const fil = fils[chez] ?? [];
   const sit = situation(semaine, jour);
   const choixMenu = [
+    { nom: "Comptoir", icone: ICONES.recep, faire: () => location.assign("/comptoir") },
     { nom: "Déposer un document", icone: "M12 16V4M7 9l5-5 5 5M4 16v4h16v-4", faire: () => fichier.current?.click() },
     { nom: "Documents rangés", icone: DOC, faire: () => ouvrirPanneau({ type: "documents" }) },
     { nom: "Personnaliser", icone: "M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4", faire: () => ouvrirPanneau({ type: "perso" }) },

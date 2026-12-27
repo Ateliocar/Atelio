@@ -2,7 +2,7 @@
   "name": "atelio",
   "version": "0.1.0",
   "private": true,
-  "description": "Atelio : le logiciel d'atelier pour la restauration de voitures de collection",
+  "description": "Atelio : le logiciel des garages, de la voiture de collection à l'entretien courant",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

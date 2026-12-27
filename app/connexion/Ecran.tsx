@@ -74,7 +74,7 @@ export default class Ecran extends Component {
             <img className="image-atelier" src="/atelier/plan/apercu.webp" alt="" style={{ "right": "-60px", "top": "-34px", "width": "min(660px, 56vw)" }} />
             {" "}
             <p style={{ "margin": "0 0 12px", "fontFamily": "'IBM Plex Mono', monospace", "fontSize": "13px", "letterSpacing": ".14em", "textTransform": "uppercase", "color": "var(--laiton)" }}>
-              {"Logiciel de gestion d'atelier · voitures de collection"}
+              {"Logiciel de gestion d'atelier · collection et entretien courant"}
             </p>
             {" "}
             <h1 style={{ "margin": "0", "fontFamily": "Archivo", "fontStretch": "118%", "fontWeight": "800", "fontSize": "54px", "lineHeight": "1.04", "maxWidth": "860px" }}>

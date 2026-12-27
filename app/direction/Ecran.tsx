@@ -8,9 +8,12 @@ import { BoutonBarre, Compteur, Mots, Pastille } from "@/components/anime";
 import { notifier } from "@/lib/bulles";
 
 import BandeauSalle from "@/components/BandeauSalle";
+import ChoixActivite from "@/components/ChoixActivite";
+import Comptoir from "@/components/comptoir/Comptoir";
 import Planning, { TauxPostes } from "@/components/Planning";
 import PlanVitrine from "@/components/PlanVitrine";
-import { ARTICLES } from "@/lib/atelier/donnees";
+import { ARTICLES, CODES } from "@/lib/atelier/donnees";
+import { CLIENTS as CL } from "@/lib/atelier/clients";
 import { ICONES } from "@/lib/atelier/icones";
 import { lireReglages } from "@/lib/atelier/reglages";
 import { salleDeRubrique, SALLES } from "@/lib/atelier/salles";
@@ -40,7 +43,7 @@ constructor(p) {
 super(p);
 this.state = { sec: p.seule || 'dash', or: 0, adding: false, newCode: null, newFor: '', avis: false, stars: 4, dnps: 8, dcs: 4,
 price: { 'Antoine R.': true, 'Karim B.': true }, codes: {},
-rec: 'in', inSigned: false, outSigned: false, cli: 0, rel: {}, autoRel: true, part: 0, exported: false, eqDone: {}, stab: 'items', addArt: false, artAdded: false, ordered: {}, invDone: false, invite: {}, allAlerts: false, rdvOn: true, msgOff: {}, lmode: 'api', apiOn: false, fileOn: false, manOn: false, partAdded: false, fecDone: false, paieDone: false, fraisOk: false, rgpdDone: false, site: 0, imp: 1 };
+cli: 0, rel: {}, autoRel: true, part: 0, exported: false, eqDone: {}, stab: 'items', addArt: false, artAdded: false, ordered: {}, invDone: false, invite: {}, allAlerts: false, rdvOn: true, msgOff: {}, lmode: 'api', apiOn: false, fileOn: false, manOn: false, partAdded: false, fecDone: false, paieDone: false, fraisOk: false, rgpdDone: false, site: 0, imp: 1 };
 }
 renderVals() {
 const s = this.state;
@@ -109,7 +112,7 @@ const subs = [
 { n: 'Sableur partenaire', w: 'Sablage jantes', car: 'Golf GTI I', out: '25 nov.', back: '2 déc.', cost: '160 €', bill: '176 €', s: 'back' }
 ].map(u => ({ ...u, st: SS[u.s][0], bg: SS[u.s][1], fg: SS[u.s][2] }));
 const margins = [['2CV 6 Spécial', '9 800 €', '5 290 €', 46], ['Golf GTI I', '11 200 €', '6 500 €', 42], ['Super 5 Baccara', '4 027 €', '2 420 €', 40], ['4L GTL', '2 500 €', '1 600 €', 36], ['205 GTI', '2 600 €', '2 010 €', 23]].map(m => ({ car: m[0], ca: m[1], cost: m[2], pct: m[3], col: m[3] < 30 ? 'var(--rouge)' : 'var(--vert)' }));
-const TM = [['Antoine R.', 'Direction', 'Mécanique M2, diagnostic', 'Compte direction'], ['Karim B.', 'Chef d’atelier', 'Tôlerie T3, soudure, marbre', 'AT-2291-TR'], ['Léa M.', 'Collaboratrice', 'Peinture, teintes d’origine', 'AT-7730-LP'], ['Samir T.', 'Collaborateur', 'Mécanique M2, moteurs anciens', 'AT-4827-KQ'], ['Hugo P.', 'Apprenti', 'Mécanique M1', 'AT-1154-HA']];
+const TM = [['Antoine R.', 'Direction', 'Mécanique M2, diagnostic', 'Compte direction'], ['Karim B.', 'Chef d’atelier', 'Tôlerie T3, soudure, marbre', CODES.karim], ['Léa M.', 'Collaboratrice', 'Peinture, teintes d’origine', CODES.lea], ['Samir T.', 'Collaborateur', 'Mécanique M2, moteurs anciens', CODES.samir], ['Hugo P.', 'Apprenti', 'Mécanique M1', CODES.hugo]];
 const mk = () => 'AT-' + (1000 + Math.floor(Math.random() * 8999)) + '-' + 'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random() * 24)] + 'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random() * 24)];
 const teamList = s.added ? TM.concat([['Nadia K.', 'Collaboratrice', 'Sellerie, cuir', s.added]]) : TM;
 const team = teamList.map(m => { const pr = !!s.price[m[0]], code = s.codes[m[0]] || m[3];
@@ -140,16 +143,6 @@ const stockTabs = [['items', 'Fournitures'], ['order', 'À commander (' + nOrder
 const inv = [['Liquide de frein DOT 4 (1 L)', 2, 2], ['Huile 20W50 (5 L)', 9, 8], ['Bougies (lot de 4)', 14, 14], ['Cire corps creux (aérosol)', 5, 4], ['Joints spi assortis', 22, 19], ['Disques abrasifs P180 (× 50)', 1, 1]].map(i => { const e = i[2] - i[1]; return { n: i[0], th: i[1], c: i[2], e: e === 0 ? '0' : String(e), col: e < 0 ? 'var(--rouge)' : 'var(--vert)' }; });
 const topUsed = [['Huile 20W50 (5 L)', 11], ['Disques abrasifs P180', 9], ['Liquide de frein DOT 4', 7], ['Bougies (lot de 4)', 5], ['Cire corps creux', 4]].map(u => ({ n: u[0], q: u[1], w: Math.round(u[1] / 11 * 100) }));
 const moves = [['Aujourd’hui 11 h 20', 'Huile 20W50 (5 L)', '− 1', 'Consommable utilisé par Samir T. · OR-121', 0], ['Aujourd’hui 9 h 05', 'Kit roulements bras AR', '+ 1', 'Commande reçue · Spécialiste Renault', 1], ['Hier 17 h 40', 'Plaquettes AV 4L', '2 réservées', 'Devis D-122 signé en ligne par le client', 2], ['Hier 16 h 10', 'Joints spi assortis', '− 3', 'OR-109 terminé · 4L GTL', 0], ['5 déc.', 'Bougies (lot de 4)', '4 réservées', 'Devis D-121 signé · 205 GTI', 2], ['5 déc.', 'Liquide de frein DOT 4 (1 L)', '− 2', 'Consommable utilisé par Karim B. · OR-118', 0], ['4 déc.', 'Disques abrasifs P180 (× 50)', '− 1', 'Consommable utilisé par Léa M. · OR-112', 0]].map(m => ({ d: m[0], n: m[1], q: m[2], o: m[3], c: m[4] === 1 ? 'var(--vert)' : m[4] === 2 ? 'var(--bleu)' : 'var(--rouge)' }));
-const recTabs = [['in', 'Réception'], ['out', 'Restitution']].map(([id, l]) => ({ l, on: s.rec === id, style: pill(s.rec === id), go: () => this.setState({ rec: id }) }));
-const outChecks = [['Essai routier de 20 km', 'Antoine R.', 1], ['Lavage intérieur et extérieur', 'Hugo P.', 1], ['Objets rendus au client', '3 objets', 1], ['Facture soldée en ligne', '2 500 € · 7 déc.', 1], ['Explication des travaux et photos', 'avec le client', 0], ['Prochain entretien conseillé', 'avril 2027', 0], ['Questionnaire de satisfaction', 'envoyé automatiquement à J+3', 0]].map(c => ({ t: c[0], i: c[1], bg: c[2] ? 'var(--plein)' : 'var(--carte)', m: c[2] ? '✓' : '' }));
-const CL = [
-{ car: 'Super 5 Baccara', cl: 'Marin B.', plate: 'AB-123-CD', tel: '06 •• •• •• 12', km: '142 300 km', since: '2023', ca: '6 150 €', eng: '1.4 essence', hist: [['2 déc. 2026', 'Rénovation : train AR, bas de caisse, plancher', 'en cours'], ['16 nov. 2026', 'Pneumatiques', '420 €'], ['19 oct. 2026', 'Entretien moteur et freins AR', '1 270 €'], ['mars 2023', 'Révision et courroie de distribution', '540 €']] },
-{ car: '205 GTI 1.6', cl: 'Julien R.', plate: 'EF-456-GH', tel: '06 •• •• •• 48', km: '187 900 km', since: '2025', ca: '3 900 €', eng: '1.6 XU5J', hist: [['28 nov. 2026', 'Réfection culasse et joint', 'en cours'], ['juin 2025', 'Embrayage', '1 300 €']] },
-{ car: '2CV 6 Spécial', cl: 'Claire M.', plate: 'IJ-789-KL', tel: '07 •• •• •• 03', km: '61 200 km', since: '2024', ca: '12 400 €', eng: '602 cm³', hist: [['oct. 2026', 'Peinture complète vert Bambou', 'en cours'], ['mai 2024', 'Châssis galvanisé', '2 600 €']] },
-{ car: 'Golf GTI I', cl: 'Hélène D.', plate: 'MN-012-OP', tel: '06 •• •• •• 77', km: '203 400 km', since: '2026', ca: '11 200 €', eng: '1.6 EG', hist: [['nov. 2026', 'Réfection moteur complète', 'attente pièces']] },
-{ car: '4L GTL', cl: 'Patrick L.', plate: 'QR-345-ST', tel: '06 •• •• •• 90', km: '84 312 km', since: '2022', ca: '7 800 €', eng: '1.1 Cléon', hist: [['7 déc. 2026', 'Remise en route, livrée aujourd’hui', '2 500 €'], ['2024', 'Freins et amortisseurs', '980 €'], ['2022', 'Achat conseillé par l’atelier', '–']] },
-{ car: 'Supercinq GT Turbo', cl: 'Sophie T.', plate: 'UV-678-WX', tel: '07 •• •• •• 25', km: '128 450 km', since: 'déc. 2026', ca: '–', eng: '1.4 Turbo', hist: [['8 déc. 2026', 'Réception prévue, devis initial en brouillon', '4 150 €']] }
-];
 const cliList = CL.map((c, i) => ({ ...c, n: c.hist.length, bg: s.cli === i ? 'var(--plein)' : 'transparent', fg: s.cli === i ? 'var(--sur-plein)' : 'var(--texte)', pick: () => this.setState({ cli: i }) }));
 const c0 = CL[s.cli];
 const MAIL = ['marin@exemple.fr', 'julien.r@exemple.fr', 'claire.m@exemple.fr', 'helene.d@exemple.fr', 'patrick.l@exemple.fr', 'sophie.t@exemple.fr'];
@@ -201,9 +194,8 @@ alertsMore: s.allAlerts ? 'Réduire' : 'Voir les ' + (ALERTS.length - 4) + ' aut
 kpiCards, kpiRows, arts, toOrder, stockKpis, stockTabs, inv, topUsed, moves,
 st_items: s.stab === 'items', st_order: s.stab === 'order', st_inv: s.stab === 'inv', st_moves: s.stab === 'moves',
 addArt: s.addArt, toggleArt: () => this.setState({ addArt: !s.addArt }), addArticle: () => this.setState({ artAdded: true, addArt: false, stab: 'items' }),
-invDone: s.invDone, invOpen: !s.invDone, validateInv: () => dire('pieces', 'L’inventaire du mois est validé.') || this.setState({ invDone: true }), recTabs, recIn: s.rec === 'in', recOut: s.rec === 'out', inSigned: s.inSigned, inOpen: !s.inSigned, outSigned: s.outSigned, outOpen: !s.outSigned,
-signIn: () => dire('atelier', 'La réception est signée.') || this.setState({ inSigned: true }), signOut: () => dire('atelier', 'La restitution est signée.') || this.setState({ outSigned: true }),
-angles: ['Avant', 'Arrière', 'Gauche', 'Droite', '3/4 AVG', '3/4 ARD', 'Intérieur', 'Compteur'], outChecks, cliList, cliSel, relGroups,
+invDone: s.invDone, invOpen: !s.invDone, validateInv: () => dire('pieces', 'L’inventaire du mois est validé.') || this.setState({ invDone: true }),
+cliList, cliSel, relGroups,
 autoRel: s.autoRel, autoBg: s.autoRel ? 'var(--vert)' : 'var(--texte)', autoX: s.autoRel ? '19px' : '3px', toggleAuto: () => this.setState({ autoRel: !s.autoRel }),
 suppliers, compare, pickPart: (e) => this.setState({ part: Number(e.target.value) || 0 }), payments, flows,
 exported: s.exported, notExported: !s.exported, doExport: () => dire('facturation', 'L’export est parti chez votre comptable.') || this.setState({ exported: true }), habs, prod, equip, wastes, safety, stored, spots,
@@ -281,6 +273,7 @@ export default class Ecran extends Component {
           {" "}
           {this.props.seule ? null : <nav aria-label="Sections" style={{ "flex": "1 1 230px", "maxWidth": "100%", "background": "transparent", "borderRight": "1px solid var(--trait)", "padding": "16px 12px", "boxSizing": "border-box", "alignSelf": "stretch" }}>
             <a className="vers-atelier" href="/atelier">Mon atelier</a>
+            <a className="vers-comptoir" href="/comptoir">Comptoir</a>
             {" "}
             {list(v.nav).map((n: any, __i: number) => (
               <Fragment key={__i}>
@@ -1603,6 +1596,7 @@ export default class Ecran extends Component {
                 <h1 style={{ "margin": "0 0 16px", "fontFamily": "Archivo", "fontStretch": "115%", "fontWeight": "800", "fontSize": "34px" }}>
                   {"Profil du garage et tarifs"}
                 </h1>
+                <div style={{ "marginBottom": "18px" }}><ChoixActivite /></div>
                 {" "}
                 <div style={{ "display": "grid", "gridTemplateColumns": "repeat(auto-fit, minmax(min(100%, 280px), 1fr))", "gap": "14px" }}>
                   {" "}
@@ -1730,242 +1724,7 @@ export default class Ecran extends Component {
               </>
             ) : null}
             {" "}
-            {v.is?.recep ? (
-              <>
-              {" "}
-              <div className="sec">
-                {" "}
-                <div style={{ "display": "flex", "flexWrap": "wrap", "justifyContent": "space-between", "alignItems": "center", "gap": "12px", "marginBottom": "6px" }}>
-                  {" "}
-                  <h1 style={{ "margin": "0", "fontFamily": "Archivo", "fontStretch": "115%", "fontWeight": "800", "fontSize": "34px" }}>
-                    {"Réception et restitution"}
-                  </h1>
-                  {" "}
-                  <div data-onglets style={{ "display": "inline-flex", "background": "var(--creux)", "borderRadius": "22px", "padding": "4px" }}>
-                    {list(v.recTabs).map((t: any, __i: number) => (
-                      <Fragment key={__i}>
-                      <button type="button" onClick={t?.go} aria-pressed={t?.on} style={sx(t?.style)}>
-                        {t?.l}
-                      </button>
-                      </Fragment>
-                    ))}<Pastille />
-                  </div>
-                  {" "}
-                </div>
-                {" "}
-                <p style={{ "margin": "0 0 16px", "fontSize": "15px", "color": "var(--texte-2)" }}>
-                  {"L'état des lieux est fait sur tablette avec le client, signé sur place, puis rangé dans le fichier du véhicule."}
-                </p>
-                {" "}
-                {v.recIn ? (
-                  <>
-                  {" "}
-                  <div style={{ "display": "grid", "gridTemplateColumns": "repeat(auto-fit, minmax(min(100%, 340px), 1fr))", "gap": "16px" }}>
-                    {" "}
-                    <div style={{ "background": "var(--carte)", "border": "1px solid var(--trait)", "borderRadius": "18px", "padding": "20px", "boxShadow": "0 14px 34px -20px rgba(0,0,0,.14)" }}>
-                      {" "}
-                      <div style={{ "fontFamily": "'IBM Plex Mono', monospace", "fontSize": "12px", "color": "var(--vert)", "letterSpacing": ".1em" }}>
-                        {"ARRIVÉE · MAR. 8 DÉC. · 9 H"}
-                      </div>
-                      {" "}
-                      <h2 style={{ "margin": "4px 0 14px", "fontSize": "20px", "fontWeight": "600" }}>
-                        {"Supercinq GT Turbo · Sophie T."}
-                      </h2>
-                      {" "}
-                      <div style={{ "display": "grid", "gridTemplateColumns": "repeat(auto-fit, minmax(min(100%, 140px), 1fr))", "gap": "10px", "marginBottom": "14px" }}>
-                        {" "}
-                        <label style={{ "display": "flex", "flexDirection": "column", "gap": "6px", "fontSize": "13px", "fontWeight": "500" }}>
-                          {"Kilométrage"}
-                          <input type="text" defaultValue="128 450 km" style={{ "minHeight": "44px", "border": "1px solid var(--trait-fort)", "borderRadius": "12px", "padding": "0 10px", "fontSize": "15px", "boxSizing": "border-box" }} />
-                        </label>
-                        {" "}
-                        <label style={{ "display": "flex", "flexDirection": "column", "gap": "6px", "fontSize": "13px", "fontWeight": "500" }}>
-                          {"Carburant"}
-                          <select style={{ "minHeight": "44px", "border": "1px solid var(--trait-fort)", "borderRadius": "12px", "padding": "0 10px", "fontSize": "15px", "background": "var(--carte)" }}>
-                            <option>
-                              {"1/4"}
-                            </option>
-                            <option>
-                              {"1/2"}
-                            </option>
-                            <option>
-                              {"3/4"}
-                            </option>
-                            <option>
-                              {"Plein"}
-                            </option>
-                          </select>
-                        </label>
-                        {" "}
-                        <label style={{ "display": "flex", "flexDirection": "column", "gap": "6px", "fontSize": "13px", "fontWeight": "500" }}>
-                          {"Clés remises"}
-                          <input type="text" defaultValue="2 + télécommande" style={{ "minHeight": "44px", "border": "1px solid var(--trait-fort)", "borderRadius": "12px", "padding": "0 10px", "fontSize": "15px", "boxSizing": "border-box" }} />
-                        </label>
-                        {" "}
-                      </div>
-                      {" "}
-                      <div style={{ "fontSize": "14px", "fontWeight": "600", "marginBottom": "8px" }}>
-                        {"Photos des 8 angles"}
-                      </div>
-                      {" "}
-                      <div style={{ "display": "grid", "gridTemplateColumns": "repeat(4, 1fr)", "gap": "6px", "marginBottom": "14px" }}>
-                        {" "}
-                        {list(v.angles).map((a: any, __i: number) => (
-                          <Fragment key={__i}>
-                          <div style={{ "aspectRatio": "4 / 3", "borderRadius": "12px", "background": "linear-gradient(135deg,var(--creux),var(--trait-fort))", "display": "flex", "alignItems": "flex-end", "padding": "5px", "boxSizing": "border-box", "fontSize": "11px", "color": "var(--texte-2)" }}>
-                            {a}
-                          </div>
-                          </Fragment>
-                        ))}
-                        {" "}
-                      </div>
-                      {" "}
-                      <div style={{ "fontSize": "14px", "fontWeight": "600", "marginBottom": "6px" }}>
-                        {"Dommages constatés"}
-                      </div>
-                      {" "}
-                      <ul style={{ "margin": "0 0 14px", "paddingLeft": "18px", "fontSize": "14px", "lineHeight": "1.7", "color": "var(--texte-2)" }}>
-                        <li>
-                          {"Rayure 15 cm sur l'aile avant droite"}
-                        </li>
-                        <li>
-                          {"Éclat au pare-brise, côté passager"}
-                        </li>
-                        <li>
-                          {"Siège conducteur : déchirure du bourrelet"}
-                        </li>
-                      </ul>
-                      {" "}
-                      <div style={{ "fontSize": "14px", "fontWeight": "600", "marginBottom": "6px" }}>
-                        {"Objets laissés dans la voiture"}
-                      </div>
-                      {" "}
-                      <div style={{ "display": "flex", "flexWrap": "wrap", "gap": "6px" }}>
-                        <span style={{ "background": "var(--creux)", "borderRadius": "14px", "padding": "5px 11px", "fontSize": "13px" }}>
-                          {"Façade d'autoradio"}
-                        </span>
-                        <span style={{ "background": "var(--creux)", "borderRadius": "14px", "padding": "5px 11px", "fontSize": "13px" }}>
-                          {"Carnet d'entretien"}
-                        </span>
-                        <span style={{ "background": "var(--creux)", "borderRadius": "14px", "padding": "5px 11px", "fontSize": "13px" }}>
-                          {"Triangle et gilet"}
-                        </span>
-                        <span style={{ "background": "var(--creux)", "borderRadius": "14px", "padding": "5px 11px", "fontSize": "13px" }}>
-                          {"Roue de secours"}
-                        </span>
-                      </div>
-                      {" "}
-                    </div>
-                    {" "}
-                    <div style={{ "background": "var(--vert-doux)", "color": "var(--texte)", "borderRadius": "18px", "padding": "20px", "alignSelf": "start" }}>
-                      {" "}
-                      <h2 style={{ "margin": "0 0 8px", "fontSize": "18px", "fontWeight": "600" }}>
-                        {"Signature du client"}
-                      </h2>
-                      {" "}
-                      <p style={{ "margin": "0 0 14px", "fontSize": "14px", "color": "var(--texte-3)", "lineHeight": "1.5" }}>
-                        {"Le client relit l'état des lieux et signe. Une copie PDF lui est envoyée et apparaît dans son espace de suivi."}
-                      </p>
-                      {" "}
-                      {v.inSigned ? (
-                        <>
-                        <div style={{ "background": "var(--vert-doux)", "borderRadius": "16px", "padding": "14px", "fontSize": "14px" }}>
-                          {"✓ Signé par Sophie T. à 9 h 12 · PDF envoyé"}
-                        </div>
-                        </>
-                      ) : null}
-                      {" "}
-                      {v.inOpen ? (
-                        <>
-                        <div style={{ "height": "90px", "border": "1.5px dashed var(--trait)", "borderRadius": "12px", "display": "flex", "alignItems": "center", "justifyContent": "center", "fontSize": "13px", "color": "var(--texte-3)", "marginBottom": "12px" }}>
-                          {"Zone de signature"}
-                        </div>
-                        <button type="button" onClick={v.signIn} style={{ "width": "100%", "minHeight": "46px", "borderRadius": "12px", "border": "0", "background": "var(--laiton)", "color": "var(--sur-plein)", "fontSize": "15px", "fontWeight": "700" }}>
-                          {"Faire signer et créer l'OR"}
-                        </button>
-                        </>
-                      ) : null}
-                      {" "}
-                    </div>
-                    {" "}
-                  </div>
-                  {" "}
-                  </>
-                ) : null}
-                {" "}
-                {v.recOut ? (
-                  <>
-                  {" "}
-                  <div style={{ "display": "grid", "gridTemplateColumns": "repeat(auto-fit, minmax(min(100%, 340px), 1fr))", "gap": "16px" }}>
-                    {" "}
-                    <div style={{ "background": "var(--carte)", "border": "1px solid var(--trait)", "borderRadius": "18px", "padding": "20px", "boxShadow": "0 14px 34px -20px rgba(0,0,0,.14)" }}>
-                      {" "}
-                      <div style={{ "fontFamily": "'IBM Plex Mono', monospace", "fontSize": "12px", "color": "var(--vert)", "letterSpacing": ".1em" }}>
-                        {"LIVRAISON · LUN. 7 DÉC. · 16 H"}
-                      </div>
-                      {" "}
-                      <h2 style={{ "margin": "4px 0 14px", "fontSize": "20px", "fontWeight": "600" }}>
-                        {"4L GTL · Patrick L."}
-                      </h2>
-                      {" "}
-                      {list(v.outChecks).map((c: any, __i: number) => (
-                        <Fragment key={__i}>
-                        {" "}
-                        <div style={{ "display": "flex", "alignItems": "center", "gap": "12px", "padding": "10px 0", "borderTop": "1px solid var(--trait)", "fontSize": "14px" }}>
-                          <span style={sx(`width: 22px; height: 22px; border-radius: 10px; background: ${c?.bg ?? ""}; border: 2px solid var(--vert-trait); color: var(--texte); display: flex; align-items: center; justify-content: center; font-size: 13px; flex: none`)}>
-                            {c?.m}
-                          </span>
-                          <span style={{ "flex": "1" }}>
-                            {c?.t}
-                          </span>
-                          <span style={{ "fontSize": "13px", "color": "var(--texte-3)" }}>
-                            {c?.i}
-                          </span>
-                        </div>
-                        {" "}
-                        </Fragment>
-                      ))}
-                      {" "}
-                    </div>
-                    {" "}
-                    <div style={{ "background": "var(--vert-doux)", "color": "var(--texte)", "borderRadius": "18px", "padding": "20px", "alignSelf": "start" }}>
-                      {" "}
-                      <h2 style={{ "margin": "0 0 8px", "fontSize": "18px", "fontWeight": "600" }}>
-                        {"Restitution signée"}
-                      </h2>
-                      {" "}
-                      <p style={{ "margin": "0 0 14px", "fontSize": "14px", "color": "var(--texte-3)", "lineHeight": "1.5" }}>
-                        {"Kilométrage de sortie 84 312 km. Le client signe la restitution, la voiture passe en « Livrée » et la garantie démarre."}
-                      </p>
-                      {" "}
-                      {v.outSigned ? (
-                        <>
-                        <div style={{ "background": "var(--vert-doux)", "borderRadius": "16px", "padding": "14px", "fontSize": "14px" }}>
-                          {"✓ Restituée le 7 déc. à 16 h 20 · garantie 12 mois activée"}
-                        </div>
-                        </>
-                      ) : null}
-                      {" "}
-                      {v.outOpen ? (
-                        <>
-                        <button type="button" onClick={v.signOut} style={{ "width": "100%", "minHeight": "46px", "borderRadius": "12px", "border": "0", "background": "var(--laiton)", "color": "var(--sur-plein)", "fontSize": "15px", "fontWeight": "700" }}>
-                          {"Faire signer la restitution"}
-                        </button>
-                        </>
-                      ) : null}
-                      {" "}
-                    </div>
-                    {" "}
-                  </div>
-                  {" "}
-                  </>
-                ) : null}
-                {" "}
-              </div>
-              {" "}
-              </>
-            ) : null}
-            {" "}
+            {v.is?.recep ? <div className="sec"><Comptoir integre /></div> : null}
             {v.is?.clients ? (
               <>
               {" "}

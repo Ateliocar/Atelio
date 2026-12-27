@@ -13,3 +13,4 @@
 .ligne { display: flex; flex-wrap: wrap; gap: 8px; }
 .ligne button { min-height: 46px; padding: 0 18px; border: 0; border-radius: 23px; background: var(--creux); color: var(--texte-2); font-size: 15px; font-weight: 600; }
 .ligne button[aria-pressed="true"] { background: var(--plein); color: var(--sur-plein); }
+.changer { min-height: 44px; padding: 0; border: 0; background: none; color: var(--vert); font-size: 15px; font-weight: 600; }

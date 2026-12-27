@@ -1097,7 +1097,7 @@ export default class Ecran extends Component {
                 </strong>
               </div>
               <p style={{ "margin": "12px 0 0", "fontSize": "14px", "color": "var(--texte-3)", "maxWidth": "260px" }}>
-                {"Le logiciel de gestion des ateliers de voitures de collection."}
+                {"Le logiciel de gestion des garages, de la voiture de collection à l’entretien courant."}
               </p>
             </div>
             <div style={{ "flex": "1 1 160px" }}>

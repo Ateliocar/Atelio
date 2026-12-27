@@ -158,6 +158,7 @@ html body [data-onglets="doux"] > :is([aria-pressed="true"], [aria-current]) { c
 .entete-atelier > p { max-width: 520px; }
 .entete-atelier .fond-entete { position: absolute; z-index: -1; right: 0; top: 0; width: 56%; height: 170px; object-fit: cover; mask: linear-gradient(90deg, transparent, #000 60%); opacity: 0.8; }
 .vers-atelier { display: flex; align-items: flex-end; min-height: 104px; margin: 0 0 14px; padding: 0 16px 13px; border-radius: 20px; background: linear-gradient(180deg, rgba(8, 14, 12, 0) 30%, rgba(8, 14, 12, 0.92)), url(/atelier/plan/apercu.webp) 50% 40% / 150%; box-shadow: var(--ombre); font-size: 15px; font-weight: 600; text-decoration: none; color: var(--texte) !important; transition: background-size 1s var(--souple); }
+.vers-comptoir { display: flex; align-items: center; justify-content: center; min-height: 50px; margin: 0 0 14px; border-radius: 20px; background: var(--vert-doux); color: var(--vert) !important; font-size: 15px; font-weight: 600; text-decoration: none; }
 .vers-atelier:hover { background-size: auto, 175%; }
 .vue-atelier { position: relative; height: clamp(260px, 38vw, 460px); margin: 0 0 22px; border-radius: 28px; overflow: hidden; background: radial-gradient(closest-side, #0c1a15, #0a1210); box-shadow: var(--ombre); }
 .vue-atelier .plan-vitrine { height: 100%; }
@@ -172,6 +173,7 @@ html body [data-onglets="doux"] > :is([aria-pressed="true"], [aria-current]) { c
   .pg nav[aria-label="Sections"] { display: flex; align-items: center; gap: 6px; overflow-x: auto; flex: 1 1 100% !important; border: 0 !important; padding: 10px 12px !important; scrollbar-width: none; }
   .pg nav[aria-label="Sections"] > button { width: auto !important; flex: none; margin: 0 !important; min-height: 44px !important; white-space: nowrap; }
   .pg nav[aria-label="Sections"] > .vers-atelier { flex: none; min-height: 60px; margin: 0; width: 150px; }
+  .pg nav[aria-label="Sections"] > .vers-comptoir { flex: none; min-height: 60px; margin: 0; padding: 0 20px; }
   .pg nav[aria-label="Publics"] { flex-wrap: nowrap !important; }
   .pg nav[aria-label="Publics"] > button { padding: 0 13px !important; }
   .pg nav[aria-label="Publics"] > button > span:first-child { display: none !important; }

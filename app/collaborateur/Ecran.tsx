@@ -4,35 +4,26 @@
 // On peut maintenant le modifier à la main : c'est du React normal.
 import { Fragment } from "react";
 import { DCLogic, sx, list } from "@/lib/dc";
-import { Mots } from "@/components/anime";
+import { MaSemaine, MesVoitures, MonTravail, prenom } from "@/components/comptoir/MesTravaux";
+import { CODES } from "@/lib/atelier/donnees";
+import { lireReglages } from "@/lib/atelier/reglages";
 
 
 class Component extends DCLogic {
-constructor(p) { super(p); this.state = { screen: 'code', tab: 'day', clock: 0, running: false, sec: 4920, done: { 0: true, 1: true }, avis: false }; }
-componentWillUnmount() { clearInterval(this.iv); }
+constructor(p) { super(p); this.state = { screen: 'code', tab: 'day', clock: 0, code: CODES.samir, erreur: false, tech: 'samir', dossier: null, garage: '', avis: false }; }
+componentDidMount() { this.setState({ garage: lireReglages().garage }); }
 renderVals() {
 const s = this.state;
-const fmt = (n) => { const h = Math.floor(n / 3600), m = Math.floor(n / 60) % 60, x = n % 60; return h + ' h ' + String(m).padStart(2, '0') + ' ' + String(x).padStart(2, '0'); };
 const CL = [['Pointer mon arrivée', 'var(--laiton)', 'var(--sur-plein)', 'Non pointé'], ['Partir en pause', 'var(--plein)', 'var(--sur-plein)', 'Arrivé à 8 h 12'], ['Reprendre', 'var(--laiton)', 'var(--sur-plein)', 'En pause depuis 12 h'], ['Pointer mon départ', 'var(--plein)', 'var(--sur-plein)', 'Repris à 13 h 30'], ['Journée terminée', 'var(--creux)', 'var(--texte-2)', 'Départ 17 h 30 · 7 h 48']];
 const c = CL[s.clock];
-const tasks = [
-{ or: 'OR-121', pont: 'Pont 2', car: '205 GTI 1.6', task: 'Remontage moteur', time: '5 h', bar: 'var(--rouge)' },
-{ or: 'OR-119', pont: 'Pont 2', car: 'Golf GTI I', task: 'Réfection bas moteur', time: '3 h', bar: 'var(--vert)' },
-{ or: 'OR-109', pont: 'Pont 3', car: '4L GTL', task: 'Contrôle avant livraison', time: '30 min', bar: 'var(--laiton)' }
-].map(t => ({ ...t, open: () => this.setState({ tab: 'or' }) }));
-const ST = ['Nettoyer plan de joint et bloc', 'Poser joint de culasse neuf', 'Reposer la culasse rectifiée, serrage au couple', 'Caler la distribution, courroie neuve', 'Remettre les fluides et faire tourner'];
-const steps = ST.map((t, i) => { const on = !!s.done[i];
-return { t, on, box: on ? 'var(--vert)' : 'var(--carte)', mark: on ? '✓' : '', deco: on ? 'line-through' : 'none', col: on ? 'var(--texte-3)' : 'var(--texte)', toggle: () => this.setState({ done: Object.assign({}, s.done, { [i]: !on }) }) }; });
-const tabs = [['day', 'Aujourd’hui'], ['or', 'Ordre en cours'], ['week', 'Ma semaine']].map(([id, l]) => { const on = s.tab === id; return { l, on, col: on ? 'var(--texte)' : 'var(--texte-3)', line: on ? 'var(--laiton)' : 'transparent', go: () => this.setState({ tab: id }) }; });
+const tabs = [['day', 'Aujourd’hui'], ['or', 'Mes travaux'], ['week', 'Ma semaine']].map(([id, l]) => { const on = s.tab === id; return { l, on, col: on ? 'var(--texte)' : 'var(--texte-3)', line: on ? 'var(--laiton)' : 'transparent', go: () => this.setState({ tab: id }) }; });
 return {
-isCode: s.screen === 'code', isApp: s.screen === 'app', login: () => this.setState({ screen: 'app' }),
+isCode: s.screen === 'code', isApp: s.screen === 'app', code: s.code, erreur: s.erreur, garage: s.garage, tech: s.tech, dossier: s.dossier, prenom: prenom(s.tech), typeCode: (e) => this.setState({ code: e.target.value.toUpperCase(), erreur: false }),
+login: () => { const t = Object.keys(CODES).find((k) => CODES[k] === s.code.trim()); this.setState(t ? { screen: 'app', tech: t, dossier: null } : { erreur: true }); },
+openCar: (id) => this.setState({ tab: 'or', dossier: id }),
 tab: { day: s.tab === 'day', or: s.tab === 'or', week: s.tab === 'week' }, tabs, back: () => this.setState({ tab: 'day' }),
 clockLabel: c[0], clockBg: c[1], clockFg: c[2], clockInfo: c[3], clockCls: s.clock === 0 ? 'live' : '',
 clock: () => this.setState({ clock: Math.min(4, s.clock + 1) }),
-tasks, steps, doneCount: steps.filter(x => x.on).length, stepCount: steps.length,
-taskTime: fmt(s.sec), taskLabel: s.running ? 'Pause' : 'Démarrer', taskCls: s.running ? 'live' : '',
-toggleTask: () => { if (s.running) { clearInterval(this.iv); this.setState({ running: false }); } else { this.iv = setInterval(() => this.setState({ sec: this.state.sec + 1 }), 1000); this.setState({ running: true }); } },
-week: [{ d: 'Lundi 7', t: '205 GTI, Golf GTI I', h: 'en cours' }, { d: 'Mardi 8', t: '205 GTI', h: '7 h 30' }, { d: 'Mercredi 9', t: 'Golf GTI I', h: '7 h 30' }, { d: 'Jeudi 10', t: 'Golf GTI I', h: '7 h 30' }, { d: 'Vendredi 11', t: 'Golf GTI I', h: '7 h' }],
 avis: s.avis, openAvis: () => this.setState({ avis: true }), closeAvis: () => this.setState({ avis: false })
 };
 }
@@ -59,7 +50,7 @@ export default class Ecran extends Component {
             {" "}
             <div>
               <div style={{ "fontFamily": "Archivo", "fontStretch": "115%", "fontWeight": "800", "fontSize": "30px", "lineHeight": "1.1" }}>
-                {"Atelier Rétro Mécanique"}
+                {v.garage}
               </div>
               <div style={{ "fontSize": "15px", "color": "var(--texte)", "marginTop": "8px" }}>
                 {"Entrez le code remis par votre chef d'atelier."}
@@ -68,7 +59,8 @@ export default class Ecran extends Component {
             {" "}
             <label style={{ "display": "flex", "flexDirection": "column", "gap": "8px", "fontSize": "13px", "fontWeight": "500", "color": "var(--texte)" }}>
               {"Code d'accès"}
-              <input type="text" defaultValue="AT-4827-KQ" style={{ "minHeight": "58px", "border": "1.5px solid var(--vert-trait)", "borderRadius": "10px", "padding": "0 16px", "fontSize": "22px", "letterSpacing": ".12em", "background": "var(--panneau)", "color": "var(--texte)", "fontFamily": "'IBM Plex Mono', monospace", "boxSizing": "border-box" }} />
+              <input type="text" value={v.code} onChange={v.typeCode} autoComplete="off" style={{ "minHeight": "58px", "border": "1.5px solid var(--vert-trait)", "borderRadius": "10px", "padding": "0 16px", "fontSize": "22px", "letterSpacing": ".12em", "background": "var(--panneau)", "color": "var(--texte)", "fontFamily": "'IBM Plex Mono', monospace", "boxSizing": "border-box" }} />
+              {v.erreur ? <span role="alert" style={{ "color": "var(--rouge)", "fontSize": "14px" }}>{"Ce code n’existe pas. Vérifiez-le avec votre chef d’atelier."}</span> : null}
             </label>
             {" "}
             <button type="button" onClick={v.login} style={{ "minHeight": "56px", "borderRadius": "10px", "border": "0", "background": "var(--laiton)", "color": "var(--sur-plein)", "fontSize": "17px", "fontWeight": "700" }}>
@@ -97,7 +89,7 @@ export default class Ecran extends Component {
                 {"LUNDI 7 DÉC."}
               </div>
               <div style={{ "fontFamily": "Archivo", "fontStretch": "112%", "fontWeight": "800", "fontSize": "22px" }}>
-                {"Bonjour Samir"}
+                {"Bonjour "}{v.prenom}
               </div>
             </div>
             {" "}
@@ -131,165 +123,21 @@ export default class Ecran extends Component {
                   {" "}
                 </div>
                 {" "}
-                <h2 style={{ "margin": "0 0 10px", "fontSize": "16px", "fontWeight": "600" }}>
-                  {"Mes tâches du jour"}
-                </h2>
-                {" "}
-                {list(v.tasks).map((t: any, __i: number) => (
-                  <Fragment key={__i}>
-                  {" "}
-                  <button type="button" onClick={t?.open} style={{ "width": "100%", "textAlign": "left", "background": "var(--carte)", "border": "1px solid var(--trait-fort)", "borderRadius": "14px", "padding": "14px 16px", "marginBottom": "10px", "color": "var(--texte)", "display": "flex", "gap": "12px", "alignItems": "center" }}>
-                    {" "}
-                    <span style={sx(`width: 6px; align-self: stretch; border-radius: 3px; background: ${t?.bar ?? ""}`)}></span>
-                    {" "}
-                    <span style={{ "flex": "1" }}>
-                      <span style={{ "display": "block", "fontFamily": "'IBM Plex Mono', monospace", "fontSize": "11px", "color": "var(--vert)" }}>
-                        {t?.or}{" · "}{t?.pont}
-                      </span>
-                      <strong style={{ "display": "block", "fontSize": "16px", "margin": "2px 0" }}>
-                        {t?.car}
-                      </strong>
-                      <span style={{ "fontSize": "13px", "color": "var(--texte-2)" }}>
-                        {t?.task}{" · "}{t?.time}
-                      </span>
-                    </span>
-                    {" "}
-                    <span style={{ "fontSize": "20px", "color": "var(--texte-4)" }} aria-hidden="true">
-                      {"›"}
-                    </span>
-                    {" "}
-                  </button>
-                  {" "}
-                  </Fragment>
-                ))}
+                <MesVoitures tech={v.tech} ouvrir={v.openCar} />
                 {" "}
               </div>
               {" "}
               </>
             ) : null}
             {" "}
-            {v.tab?.or ? (
-              <>
-              {" "}
-              <div className="scr" style={{ "padding": "18px 18px 24px" }}>
-                {" "}
-                <button type="button" onClick={v.back} style={{ "background": "none", "border": "0", "padding": "0", "minHeight": "40px", "color": "var(--vert)", "fontWeight": "600", "fontSize": "14px" }}>
-                  {"‹ Mes tâches"}
-                </button>
-                {" "}
-                <div style={{ "fontFamily": "'IBM Plex Mono', monospace", "fontSize": "12px", "color": "var(--vert)", "marginTop": "4px" }}>
-                  {"OR-121 · Pont 2"}
-                </div>
-                {" "}
-                <h1 style={{ "margin": "2px 0 4px", "fontFamily": "Archivo", "fontStretch": "112%", "fontWeight": "800", "fontSize": "26px" }}>
-                  <Mots>{"205 GTI 1.6"}</Mots>
-                </h1>
-                {" "}
-                <div style={{ "fontSize": "13px", "color": "var(--texte-2)", "marginBottom": "14px" }}>
-                  {"Remontage moteur · prévu 5 h"}
-                </div>
-                {" "}
-                <div style={{ "background": "var(--panneau)", "color": "var(--texte)", "borderRadius": "14px", "padding": "14px 16px", "display": "flex", "alignItems": "center", "justifyContent": "space-between", "marginBottom": "16px" }}>
-                  {" "}
-                  <div>
-                    <div style={{ "fontSize": "12px", "color": "var(--texte)" }}>
-                      {"Temps sur cette tâche"}
-                    </div>
-                    <div style={{ "fontFamily": "'IBM Plex Mono', monospace", "fontSize": "24px", "color": "var(--laiton)" }}>
-                      {v.taskTime}
-                    </div>
-                  </div>
-                  {" "}
-                  <button type="button" onClick={v.toggleTask} className={v.taskCls} style={{ "minHeight": "48px", "padding": "0 18px", "borderRadius": "24px", "border": "0", "background": "var(--laiton)", "color": "var(--sur-plein)", "fontWeight": "700", "fontSize": "15px" }}>
-                    {v.taskLabel}
-                  </button>
-                  {" "}
-                </div>
-                {" "}
-                <h2 style={{ "margin": "0 0 8px", "fontSize": "15px", "fontWeight": "600" }}>
-                  {"Étapes · "}{v.doneCount}{"/"}{v.stepCount}
-                </h2>
-                {" "}
-                {list(v.steps).map((s: any, __i: number) => (
-                  <Fragment key={__i}>
-                  {" "}
-                  <button type="button" onClick={s?.toggle} aria-pressed={s?.on} style={{ "width": "100%", "minHeight": "52px", "display": "flex", "alignItems": "center", "gap": "12px", "padding": "10px 12px", "marginBottom": "6px", "borderRadius": "10px", "border": "1px solid var(--trait-fort)", "background": "var(--carte)", "textAlign": "left", "color": "var(--texte)", "fontSize": "14px" }}>
-                    {" "}
-                    <span style={sx(`width: 24px; height: 24px; border-radius: 6px; border: 2px solid var(--vert-trait); background: ${s?.box ?? ""}; color: var(--texte); display: flex; align-items: center; justify-content: center; font-size: 14px; flex: none`)}>
-                      {s?.mark}
-                    </span>
-                    {" "}
-                    <span style={sx(`text-decoration: ${s?.deco ?? ""}; color: ${s?.col ?? ""}`)}>
-                      {s?.t}
-                    </span>
-                    {" "}
-                  </button>
-                  {" "}
-                  </Fragment>
-                ))}
-                {" "}
-                <h2 style={{ "margin": "16px 0 8px", "fontSize": "15px", "fontWeight": "600" }}>
-                  {"Photos"}
-                </h2>
-                {" "}
-                <div style={{ "display": "grid", "gridTemplateColumns": "repeat(3, minmax(0, 1fr))", "gap": "8px" }}>
-                  {" "}
-                  <div className="ph" style={{ "aspectRatio": "1", "borderRadius": "8px", "fontSize": "10px", "display": "flex", "alignItems": "flex-end", "padding": "5px", "boxSizing": "border-box" }}>
-                    {"Bloc nettoyé"}
-                  </div>
-                  {" "}
-                  <div className="ph" style={{ "aspectRatio": "1", "borderRadius": "8px", "fontSize": "10px", "display": "flex", "alignItems": "flex-end", "padding": "5px", "boxSizing": "border-box" }}>
-                    {"Repères calage"}
-                  </div>
-                  {" "}
-                  <button type="button" style={{ "aspectRatio": "1", "borderRadius": "8px", "border": "1.5px dashed var(--trait-fort)", "background": "var(--creux)", "fontSize": "12px", "color": "var(--texte-2)" }}>
-                    {"+ Photo"}
-                  </button>
-                  {" "}
-                </div>
-                {" "}
-                <label style={{ "display": "flex", "flexDirection": "column", "gap": "6px", "fontSize": "13px", "fontWeight": "500", "marginTop": "14px" }}>
-                  {"Note pour le chef d'atelier"}
-                  <textarea rows="2" style={{ "border": "1.5px solid var(--trait-fort)", "borderRadius": "8px", "padding": "10px", "fontSize": "14px" }} defaultValue={"Pompe à eau suintante, à changer ? Pièce à prévoir."} />
-                </label>
-                {" "}
-                <div style={{ "marginTop": "12px", "fontSize": "12px", "color": "var(--texte-3)" }}>
-                  {"Vous ne voyez ni les prix ni les coordonnées du client."}
-                </div>
-                {" "}
-              </div>
-              {" "}
-              </>
-            ) : null}
+            {v.tab?.or ? <div className="scr"><MonTravail tech={v.tech} id={v.dossier} retour={v.back} /></div> : null}
             {" "}
             {v.tab?.week ? (
               <>
               {" "}
               <div className="scr" style={{ "padding": "18px" }}>
                 {" "}
-                <h2 style={{ "margin": "0 0 12px", "fontSize": "16px", "fontWeight": "600" }}>
-                  {"Ma semaine"}
-                </h2>
-                {" "}
-                {list(v.week).map((w: any, __i: number) => (
-                  <Fragment key={__i}>
-                  {" "}
-                  <div style={{ "display": "flex", "justifyContent": "space-between", "alignItems": "center", "background": "var(--carte)", "border": "1px solid var(--trait-fort)", "borderRadius": "12px", "padding": "12px 14px", "marginBottom": "8px", "fontSize": "14px" }}>
-                    <span>
-                      <strong style={{ "fontWeight": "600" }}>
-                        {w?.d}
-                      </strong>
-                      <span style={{ "display": "block", "fontSize": "12px", "color": "var(--texte-3)" }}>
-                        {w?.t}
-                      </span>
-                    </span>
-                    <span style={{ "fontFamily": "'IBM Plex Mono', monospace", "fontSize": "13px" }}>
-                      {w?.h}
-                    </span>
-                  </div>
-                  {" "}
-                  </Fragment>
-                ))}
+                <MaSemaine tech={v.tech} />
                 {" "}
                 <button type="button" style={{ "width": "100%", "minHeight": "50px", "marginTop": "8px", "borderRadius": "12px", "border": "1.5px solid var(--vert-trait)", "background": "transparent", "color": "var(--texte)", "fontSize": "15px", "fontWeight": "600" }}>
                   {"Demander un congé"}
