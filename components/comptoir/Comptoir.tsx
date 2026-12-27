@@ -1,26 +1,29 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Icone, Mots, Pastille } from "@/components/anime";
+import { Icone, Pastille } from "@/components/anime";
 import { EQUIPE } from "@/lib/atelier/donnees";
 import { useReglages, type Activite } from "@/lib/atelier/reglages";
 import { notifier } from "@/lib/bulles";
-import { aAccepter, accepter, accueillir, ANGLES, APRES, aRappeler, attendus, changer, CONTROLES_FIN, ETAPES, euros, FORFAITS, lireEuros, memeCle, plaqueLisible, pointsAVoir, pointsReleves, reste, secondes, supprimer, total, useDossiers, visibles, type Dossier, type EtapeId, type Metier } from "@/lib/comptoir/dossiers";
+import { aAccepter, accepter, accueillir, ANGLES, APRES, aProposer, aRappeler, attendus, changer, CONTROLES_FIN, ETAPES, euros, FORFAITS, FINI, lireEuros, memeCle, messagePret, phase, PHASES, plaqueLisible, pointsAVoir, pointsReleves, reste, secondes, supprimer, terminer, total, travauxFinis, useDossiers, visibles, type Dossier, type EtapeId, type Metier } from "@/lib/comptoir/dossiers";
 import Cle from "./Cle";
+import { EtiquetteCle } from "./Etiquette";
 import { Papier } from "./Papier";
 import Photos from "./Photos";
 import Remarques from "./Remarques";
 import Signature from "./Signature";
 import s from "./comptoir.module.css";
 
+/** Une touche pour les signes les plus courants, le client précise ensuite. */
+const SIGNES = ["Bruit", "Vibration", "Voyant allumé", "Freinage", "Démarrage", "Fuite", "Fumée", "Odeur"];
 const COCHE = "M5 12.5l4.6 4.5L19 7.5";
 const CROIX = "M6 6l12 12M18 6L6 18";
 const rang = (e: Dossier["etape"]) => (e === "rendue" ? ETAPES.length : ETAPES.findIndex((x) => x.id === e));
 
 /** Le comptoir : une plaque, les voitures présentes, et pour chacune une seule chose à faire à la fois. */
-export default function Comptoir({ integre }: { integre?: boolean }) {
+export default function Comptoir({ integre, depart = null }: { integre?: boolean; depart?: string | null }) {
   const dossiers = useDossiers(), { activite, garage } = useReglages();
-  const [ouvert, setOuvert] = useState<string | null>(null);
+  const [ouvert, setOuvert] = useState(depart);
   const dossier = dossiers.find((d) => d.id === ouvert);
   const haut = useRef<HTMLDivElement>(null);
   const aller = (id: string | null) => { setOuvert(id); haut.current?.scrollIntoView({ block: "start" }); };
@@ -44,7 +47,7 @@ function Accueil({ dossiers, activite, ouvrir }: { dossiers: Dossier[]; activite
   };
   return (
     <div className={s.accueil}>
-      <h1><Mots>Comptoir</Mots></h1>
+      <h1>Voitures</h1>
       <form className={s.plaque} onSubmit={(e) => { e.preventDefault(); entrer(plaque); }}>
         <span aria-hidden="true">F</span>
         <input value={plaque} onChange={(e) => setPlaque(e.target.value.toUpperCase())} onBlur={() => setPlaque((p) => plaqueLisible(p))} placeholder="AB-123-CD" aria-label="Plaque d’immatriculation" maxLength={12} autoComplete="off" autoCapitalize="characters" spellCheck={false} enterKeyHint="go" />
@@ -77,7 +80,7 @@ function Rangee({ d, ouvrir }: { d: Dossier; ouvrir: () => void }) {
       <button type="button" onClick={ouvrir} data-pret={d.etape === "paiement" || d.etape === "cles"}>
         {d.etape === "rendue" ? null : <Cle n={d.cle} />}
         <span className={s.qui}><b>{d.voiture || d.plaque}</b><small>{d.client || "Client à renseigner"}</small></span>
-        <span className={s.etat}>{ETAPES[n]?.aFaire ?? "Rendue"}<i aria-hidden="true">{ETAPES.map((e, i) => <u key={e.id} data-fait={i < n} />)}</i></span>
+        <span className={s.etat}>{aProposer(d).length && d.etape === "travaux" ? <em>À proposer au client</em> : ETAPES[n]?.aFaire ?? "Rendue"}<i aria-hidden="true">{PHASES.map((p, i) => <u key={p.id} data-fait={i < phase(d.etape)} data-ici={i === phase(d.etape)} />)}</i></span>
         <Icone d="M9 5l7 7-7 7" />
       </button>
     </li>
@@ -86,41 +89,46 @@ function Rangee({ d, ouvrir }: { d: Dossier; ouvrir: () => void }) {
 
 function Fiche({ d, activite, garage, fermer }: { d: Dossier; activite: Activite; garage: string; fermer: () => void }) {
   const [vue, setVue] = useState<EtapeId | null>(null);
-  const [papier, setPapier] = useState(0), [acces, setAcces] = useState(false);
+  const [papier, setPapier] = useState(0), [acces, setAcces] = useState(false), [etiquette, setEtiquette] = useState(false);
   const titre = useRef<HTMLHeadingElement>(null), avant = useRef(d.etape);
   const finImpression = useCallback(() => setPapier(0), []);
   const n = rang(d.etape), montree = vue ?? (d.etape === "rendue" ? null : d.etape), i = montree ? rang(montree) : n;
-  const passee = i < n;
+  const passee = i < n, iciVrai = phase(d.etape), ici = montree ? phase(montree) : iciVrai;
+  const voisines = montree ? PHASES[ici].etapes.filter((e) => rang(e) <= n) : [];
   // La fiche se corrige tant que les clés ne sont pas rendues ; l'état, tant que rien n'est signé.
   const fige = passee && (d.etape === "rendue" || !(montree === "arrivee" || (montree === "etat" && !d.signatureEtat && !d.accords.length)));
   useEffect(() => {
     if (avant.current === d.etape && !vue) return;
     avant.current = d.etape;
+    setEtiquette(false);
     titre.current?.focus({ preventScroll: true });
     titre.current?.closest(`.${s.comptoir}`)?.scrollIntoView({ block: "start" });
   }, [d.etape, vue]);
   const maj = (x: Partial<Dossier>) => changer(d.id, x);
   const suite = (etape: Dossier["etape"], x: Partial<Dossier> = {}) => { setVue(null); maj({ ...x, etape }); };
   const props = { d, maj, suite, garage };
-  const TITRES: Record<EtapeId, string> = { arrivee: "Qui arrive ?", etat: "L’état de la voiture", devis: d.accords.length ? "Le complément de devis" : "Le devis", travaux: "Les travaux", controle: "Le contrôle final", paiement: "Le paiement", cles: "La remise des clés" };
+  const SOUS: Record<EtapeId, string> = { arrivee: "Fiche", etat: "État", devis: "Devis", travaux: "Travaux", controle: "Fin des travaux", paiement: "Paiement", cles: "Clés" };
+  const TITRES: Record<EtapeId, string> = { arrivee: "Qui arrive ?", etat: "L’état de la voiture", devis: d.accords.length ? "Le complément de devis" : "Le devis", travaux: "Les travaux", controle: "La fin des travaux", paiement: "Le paiement", cles: "La remise des clés" };
   return (
     <div className={s.fiche}>
       <header>
         <button type="button" className={s.retour} onClick={fermer} aria-label="Revenir au comptoir"><Icone d="M15 5l-7 7 7 7" /></button>
         <div><b>{d.voiture || "Nouvelle voiture"}</b><small>{d.plaque}{d.client ? ` · ${d.client}` : ""}</small></div>
         <button type="button" className={`${s.discret} ${s.acces}`} aria-expanded={acces} onClick={() => setAcces(!acces)}>Compte client</button>
-        {d.etape === "rendue" ? null : <Cle n={d.cle} />}
+        {d.etape === "rendue" ? null : <button type="button" className={s.voirCle} aria-expanded={etiquette} title="Voir le QR code de la clé" onClick={() => setEtiquette(!etiquette)}><Cle n={d.cle} /></button>}
       </header>
       {acces ? <Acces d={d} /> : null}
+      {etiquette && d.etape !== "rendue" ? <EtiquetteCle n={d.cle} /> : null}
       <ol className={s.etapes} aria-label="Étapes">
-        {ETAPES.map((e, k) => (
-          <li key={e.id} data-fait={k < n} data-ici={k === i}>
-            <button type="button" disabled={k > n} aria-current={k === i ? "step" : undefined} onClick={() => setVue(k === n ? null : e.id)}><i>{k < n ? <Icone d={COCHE} taille={14} /> : k + 1}</i><span>{e.nom}</span></button>
+        {PHASES.map((p, k) => (
+          <li key={p.id} data-fait={k < iciVrai} data-ici={k === ici}>
+            <button type="button" disabled={k > iciVrai} aria-current={k === ici ? "step" : undefined} onClick={() => setVue(k === iciVrai ? null : p.etapes[0])}><i>{k < iciVrai ? <Icone d={COCHE} taille={14} /> : k + 1}</i><span>{p.nom}</span></button>
           </li>
         ))}
       </ol>
       <section key={montree ?? "rendue"} className={s.carte}>
         <h1 ref={titre} tabIndex={-1}>{montree ? TITRES[montree] : "Clés rendues"}</h1>
+        {voisines.length > 1 ? <Choix nom="Partie" valeurs={voisines.map((e): [EtapeId, string] => [e, SOUS[e]])} valeur={montree!} choisir={(e) => setVue(e === d.etape ? null : e)} /> : null}
         <fieldset disabled={fige}>
           {montree === "arrivee" ? <Arrivee {...props} passee={passee} choix={activite === "deux"} annuler={() => { fermer(); supprimer(d.id); }} /> : null}
           {montree === "etat" ? <Etat {...props} passee={passee} /> : null}
@@ -164,9 +172,15 @@ function Arrivee({ d, maj, suite, passee, choix, annuler }: P & { choix: boolean
         <label className="f">Plaque<input value={d.plaque} onChange={(e) => maj({ plaque: e.target.value.toUpperCase() })} maxLength={12} /></label>
         <label className="f">Client<input value={d.client} onChange={(e) => maj({ client: e.target.value })} placeholder="Nom" autoComplete="off" maxLength={60} /></label>
         <label className="f">Téléphone<input type="tel" value={d.tel} onChange={(e) => maj({ tel: e.target.value })} autoComplete="off" maxLength={24} /></label>
+        <label className="f">E-mail<input type="email" value={d.mail ?? ""} onChange={(e) => maj({ mail: e.target.value })} autoComplete="off" maxLength={80} /></label>
         <label className="f">Numéro de clé<input value={d.cle || ""} inputMode="numeric" onChange={(e) => maj({ cle: +e.target.value.replace(/\D/g, "").slice(0, 3) })} aria-describedby={prise ? "cle-prise" : undefined} />{prise ? <span id="cle-prise" className={s.alerte} role="alert">Déjà pris par la {prise.voiture || prise.plaque}</span> : null}</label>
       </div>
-      <label className="f">Que faut-il faire ?<input value={d.demande} onChange={(e) => maj({ demande: e.target.value })} placeholder={d.metier === "collection" ? "Restaurer les bas de caisse" : "Vidange, bruit au freinage"} maxLength={160} /></label>
+      <label className="f">Que faut-il faire ?<input value={d.demande} onChange={(e) => maj({ demande: e.target.value })} placeholder={d.metier === "collection" ? "Restaurer les bas de caisse" : "Vidange, diagnostic"} maxLength={160} /></label>
+      <div className="f">
+        <label htmlFor="ressenti">Ce que le client a remarqué</label>
+        <div className={s.signes}>{SIGNES.map((x) => <button key={x} type="button" onClick={() => maj({ ressenti: [d.ressenti?.trim(), x].filter(Boolean).join(", ") })}>{x}</button>)}</div>
+        <textarea id="ressenti" rows={2} value={d.ressenti ?? ""} onChange={(e) => maj({ ressenti: e.target.value })} placeholder="Avec ses mots : quand, où, depuis combien de temps" maxLength={400} />
+      </div>
       {passee ? null : <div className={s.actions}><button type="submit" className={s.fort} disabled={!pret}>Continuer</button><button type="button" className={s.discret} onClick={annuler}>Annuler l’arrivée</button></div>}
     </form>
   );
@@ -176,7 +190,7 @@ function Etat({ d, maj, suite, passee }: P) {
   const collection = d.metier === "collection";
   return (
     <div className={s.corps}>
-      {passee ? null : <p className={s.note}>Accrochez la clé au numéro <b>{d.cle}</b>.</p>}
+      {passee ? null : <p className={s.note}>Attachez l’étiquette <b>{d.cle}</b> aux clés, puis déposez-les au tableau.</p>}
       <Photos dossier={d.id} angles={ANGLES[d.metier]} />
       <div className={s.champs}>
         <label className="f">Kilométrage<input value={d.km} inputMode="numeric" onChange={(e) => maj({ km: e.target.value })} placeholder="km" maxLength={14} /></label>
@@ -239,6 +253,7 @@ function Travaux({ d, maj, suite, passee }: P) {
   const reste = d.lignes.filter((l) => !l.fait).length;
   return (
     <div className={s.corps}>
+      {d.ressenti ? <p className={s.note}>Le client a remarqué : {d.ressenti}</p> : null}
       <Coches liste={d.lignes} oui={(id) => !!d.lignes.find((l) => l.id === id)?.fait} basculer={(id) => maj({ lignes: d.lignes.map((l) => (l.id === id ? { ...l, fait: !l.fait } : l)) })} />
       <div className="f"><span>Qui s’en occupe ?</span><Choix nom="Technicien" valeurs={EQUIPE.filter((t) => t.metier !== "direction").map((t): [string, string] => [t.id, t.nom.split(" ")[0]])} valeur={d.technicien} choisir={(technicien) => maj({ technicien })} /></div>
       <Releves d={d} fige={passee} chiffrer={(p) => suite("devis", { points: { ...d.points, [p]: { ...d.points[p], devis: true } }, lignes: [...d.lignes, { id: `p${Date.now().toString(36)}`, nom: p, eur: FORFAITS.find(([n]) => n === p)?.[1] ?? 0 }] })} />
@@ -256,7 +271,7 @@ function Releves({ d, chiffrer, fige }: { d: Dossier; chiffrer: (point: string) 
   return <ul className={s.remarques}>{l.map((p) => {
     const x = d.points[p];
     // eslint-disable-next-line @next/next/no-img-element
-    return <li key={p} data-etat={x.etat}>{d.photos[p] ? <img src={d.photos[p]} alt="" /> : null}<p>{p}<small>{x.etat === "changer" ? "À changer" : "À surveiller"}{x.note ? ` · ${x.note}` : ""}</small></p>{x.devis ? <small>Dans le devis</small> : fige ? null : <button type="button" onClick={() => chiffrer(p)}>Ajouter au devis</button>}</li>;
+    return <li key={p} data-etat={x.etat}>{d.photos[p] ? <img src={d.photos[p]} alt="" /> : null}<p>{p}<small>{x.etat === "changer" ? "À faire" : "À surveiller"}{x.note ? ` · ${x.note}` : ""}</small></p>{x.devis ? <small>Dans le devis</small> : fige ? null : <button type="button" onClick={() => chiffrer(p)}>Ajouter au devis</button>}</li>;
   })}</ul>;
 }
 
@@ -264,20 +279,21 @@ function Controle({ d, maj, suite, passee }: P) {
   const l = CONTROLES_FIN[d.metier];
   return (
     <div className={s.corps}>
-      <Coches liste={l.map((c) => ({ id: c, nom: c }))} oui={(id) => !!d.controles[id]} basculer={(id) => maj({ controles: { ...d.controles, [id]: !d.controles[id] } })} />
+      <Coches liste={l.map((c) => ({ id: c, nom: c }))} oui={(id) => !!d.controles[id]} basculer={(id) => { if (id !== FINI || travauxFinis(d)) maj({ controles: { ...d.controles, [id]: !d.controles[id] } }); }} />
       {d.metier === "collection" ? <Photos dossier={d.id} angles={APRES} /> : null}
-      {passee ? null : <div className={s.actions}><button type="button" className={s.fort} disabled={!l.every((c) => d.controles[c])} onClick={() => suite("paiement")}>La voiture est prête</button><button type="button" className={s.discret} onClick={() => suite("travaux")}>Retour aux travaux</button></div>}
+      {passee ? null : <div className={s.actions}><button type="button" className={s.fort} disabled={!l.every((c) => d.controles[c])} onClick={() => terminer(d)}>Prévenir le client</button><button type="button" className={s.discret} onClick={() => suite("travaux")}>Retour aux travaux</button></div>}
     </div>
   );
 }
 
 function Paiement({ d, suite, garage, passee }: P) {
   const du = reste(d), [mode, setMode] = useState<string>();
-  const texte = `Bonjour, votre ${d.voiture} est prête. À bientôt, ${garage}.`, numero = d.tel.replace(/[^\d+]/g, "");
+  const texte = messagePret(d, garage), numero = d.tel.replace(/[^\d+]/g, "");
   const copier = async () => { try { await navigator.clipboard.writeText(texte); notifier({ titre: "Atelio", texte: "Message copié." }); } catch { notifier({ titre: "Atelio", texte }); } };
   if (passee) return <div className={s.corps}><Lignes d={d} />{d.paiement ? <p className={s.note}>{euros(d.paiement.eur)} réglés, {d.paiement.mode.toLowerCase()}</p> : null}</div>;
   return (
     <div className={s.corps}>
+      {d.prevenu && (d.prevenu.sms || d.prevenu.mail) ? <p className={s.note}>Client prévenu par {[d.prevenu.sms && "SMS", d.prevenu.mail && "e-mail"].filter(Boolean).join(" et ")} à {new Date(d.prevenu.le).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}. <b>Simulation : aucun message n’est parti.</b></p> : null}
       <div className={s.message}><p>{texte}</p>{numero.length >= 10 ? <a href={`sms:${numero}?body=${encodeURIComponent(texte)}`}>Ouvrir le SMS</a> : null}<button type="button" onClick={copier}>Copier</button></div>
       <Lignes d={d} />
       {d.acompte ? <p className={s.note}>Acompte déjà reçu : {euros(d.acompte)}</p> : null}
@@ -289,13 +305,15 @@ function Paiement({ d, suite, garage, passee }: P) {
 }
 
 function Cles({ d, maj, suite, passee }: P) {
+  const [retiree, setRetiree] = useState(false);
   return (
     <div className={s.corps}>
-      {passee ? null : <p className={s.note}>Reprenez la clé au numéro <b>{d.cle}</b>.</p>}
+      {passee ? null : <p className={s.note}>Reprenez les clés numéro <b>{d.cle}</b>.</p>}
       {d.objets ? <p className={s.note}>À rendre aussi : {d.objets}</p> : null}
       <div className={s.champs}><label className="f">Kilométrage au départ<input value={d.kmSortie} inputMode="numeric" onChange={(e) => maj({ kmSortie: e.target.value })} placeholder={d.km || "km"} maxLength={14} /></label></div>
       <Signature nom={d.client} valeur={d.signatureCles} signer={(signatureCles) => maj({ signatureCles })} />
-      {passee ? null : <div className={s.actions}><button type="button" className={s.fort} disabled={!d.signatureCles} onClick={() => {
+      {passee ? null : <Coches liste={[{ id: "etiquette", nom: `J’ai retiré l’étiquette QR numéro ${d.cle}` }]} oui={() => retiree} basculer={() => setRetiree(!retiree)} />}
+      {passee ? null : <div className={s.actions}><button type="button" className={s.fort} disabled={!d.signatureCles || !retiree} onClick={() => {
         const an = new Date(); an.setFullYear(an.getFullYear() + 1);
         suite("rendue", { rendue: Date.now(), ...(d.metier === "generaliste" ? { entretien: an.toLocaleDateString("sv") } : {}) });
       }}>Rendre les clés</button></div>}

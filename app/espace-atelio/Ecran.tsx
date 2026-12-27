@@ -4,7 +4,7 @@
 // On peut maintenant le modifier à la main : c'est du React normal.
 import { Fragment } from "react";
 import { DCLogic, sx, list } from "@/lib/dc";
-import { Mots } from "@/components/anime";
+
 
 
 class Component extends DCLogic {
@@ -46,7 +46,7 @@ export default class Ecran extends Component {
         <main style={{ "maxWidth": "1240px", "margin": "0 auto", "padding": "36px 32px 80px" }}>
           {" "}
           <h1 style={{ "margin": "0 0 6px", "fontFamily": "Archivo", "fontWeight": "800", "fontSize": "38px" }}>
-            <Mots>{"Satisfaction des garages abonnés"}</Mots>
+            {"Satisfaction des garages abonnés"}
           </h1>
           {" "}
           <p style={{ "margin": "0 0 22px", "fontSize": "16px", "color": "var(--texte-2)", "maxWidth": "820px", "lineHeight": "1.55" }}>

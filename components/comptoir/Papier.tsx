@@ -1,21 +1,27 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
-import { APRES, aAccepter, CONTROLES_FIN, euros, reste, total, type Dossier, type Passage } from "@/lib/comptoir/dossiers";
+import { APRES, aAccepter, CONTROLES_FIN, euros, NOM_ETAT, reste, total, type Dossier, type Passage } from "@/lib/comptoir/dossiers";
 import s from "./comptoir.module.css";
 
 const jour = (t?: number) => (t ? new Date(t).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "");
 
-/** Une feuille invisible à l'écran, seule visible à l'impression. La fenêtre d'impression s'ouvre toute seule. */
-function Feuille({ fini, children }: { fini: () => void; children: React.ReactNode }) {
+/** Une feuille montrée par-dessus la page, à imprimer ou à enregistrer en PDF. À l'impression, elle seule reste. */
+export function Feuille({ fini, children }: { fini: () => void; children: React.ReactNode }) {
+  const fermer = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    addEventListener("afterprint", fini);
-    // Laisse le temps aux photos et signatures de s'afficher.
-    const t = setTimeout(() => window.print(), 150);
-    return () => { clearTimeout(t); removeEventListener("afterprint", fini); };
+    const avant = document.activeElement as HTMLElement | null;
+    fermer.current?.focus();
+    const touche = (e: KeyboardEvent) => { if (e.key === "Escape") fini(); };
+    addEventListener("keydown", touche);
+    return () => { removeEventListener("keydown", touche); avant?.focus?.(); };
   }, [fini]);
-  return createPortal(<article className={s.papier}>{children}</article>, document.body);
+  return createPortal(
+    <div className={s.papier} role="dialog" aria-modal="true" aria-label="Document">
+      <div className={s.outils}><button type="button" ref={fermer} onClick={fini}>Fermer</button><button type="button" data-fort="true" onClick={() => window.print()}>Imprimer ou enregistrer en PDF</button></div>
+      <article>{children}</article>
+    </div>, document.body);
 }
 
 /** Le dossier d'un passage au garage. */
@@ -49,16 +55,53 @@ export function Papier({ d, garage, fini }: { d: Dossier; garage: string; fini: 
   );
 }
 
-/** Le justificatif d'entretien, à montrer quand on revend sa voiture : ni prix, ni nom du propriétaire. */
+/**
+ * Le dossier de revente : l'état relevé au dernier contrôle, puis tous les entretiens. Ni prix, ni nom du propriétaire.
+ * Un état est toujours daté : c'est ce que le garage a constaté ce jour-là, pas une garantie.
+ */
 export function Justificatif({ voiture, plaque, garage, liste, fini }: { voiture: string; plaque: string; garage: string; liste: Passage[]; fini: () => void }) {
+  const controles = liste.filter((x) => x.points), dernier = controles[0];
   return (
     <Feuille fini={fini}>
       <header><b>{garage}</b><span>Établi le {jour(Date.now())}</span></header>
-      <h1>Justificatif d’entretien</h1>
+      <h1>Dossier d’entretien</h1>
       <p>{voiture} · {plaque}</p>
-      <h2>Travaux réalisés</h2>
+      {dernier ? <>
+        <h2>État constaté au dernier contrôle</h2>
+        <p>Le {dernier.quand}{dernier.km ? `, à ${dernier.km}` : ""}, par {garage}</p>
+        <table><tbody>{dernier.points!.map((p) => <tr key={p.nom}><td>{p.nom}</td><td>{NOM_ETAT[p.etat]}</td></tr>)}</tbody></table>
+      </> : null}
+      <h2>Entretiens et réparations</h2>
       <table><tbody>{liste.map((x, i) => <tr key={i}><td>{x.quand}</td><td>{x.quoi}</td><td>{x.km}</td></tr>)}</tbody></table>
-      <p className={s.mention}>Ce document liste les travaux enregistrés par {garage} dans Atelio. Il ne garantit pas l’état général du véhicule et ne remplace pas le contrôle technique.</p>
+      {controles.length > 1 ? <>
+        <h2>Contrôles précédents</h2>
+        <table><tbody>{controles.slice(1).map((x, i) => {
+          const e = x.points!, noms = (etat: string) => e.filter((p) => p.etat === etat).map((p) => p.nom).join(", ");
+          return <tr key={i}><td>{x.quand}</td><td>{[`${e.length} points vérifiés`, noms("fait") && `faits ce jour : ${noms("fait")}`, noms("changer") && `à faire : ${noms("changer")}`, noms("surveiller") && `à surveiller : ${noms("surveiller")}`].filter(Boolean).join(" ; ")}</td><td>{x.km}</td></tr>;
+        })}</tbody></table>
+      </> : null}
+      <p className={s.mention}>Ce document reprend ce que {garage} a enregistré dans Atelio à chaque passage. Il décrit la voiture aux dates indiquées : il ne garantit pas son état aujourd’hui et ne remplace pas le contrôle technique.</p>
+    </Feuille>
+  );
+}
+
+/** La facture que le client retrouve sur son compte. Un modèle : il y manque ce que seul le vrai compte du garage apportera. */
+export function Facture({ d, garage, fini }: { d: Dossier; garage: string; fini: () => void }) {
+  const ttc = total(d), ht = Math.round((ttc / 1.2) * 100) / 100, recu = d.acompte + (d.paiement?.eur ?? 0);
+  return (
+    <Feuille fini={fini}>
+      <header><b>{garage}</b><span>Modèle de facture, sans valeur comptable</span></header>
+      <h1>Facture</h1>
+      <p>{d.voiture} · {d.plaque} · {d.client}</p>
+      <table><tbody>
+        {d.lignes.filter((l) => l.ok).map((l) => <tr key={l.id}><td>{l.nom}</td><td>{euros(l.eur)}</td></tr>)}
+        <tr><td>Total HT</td><td>{euros(ht)}</td></tr>
+        <tr><td>TVA 20 %</td><td>{euros(Math.round((ttc - ht) * 100) / 100)}</td></tr>
+        <tr><th>Total TTC</th><th>{euros(ttc)}</th></tr>
+        <tr><td>Déjà réglé</td><td>{euros(recu)}</td></tr>
+        <tr><th>Reste à régler</th><th>{euros(reste(d))}</th></tr>
+      </tbody></table>
+      <p className={s.mention}>À compléter avant la mise en service : numéro de facture, SIRET, adresse, numéro de TVA et mentions obligatoires du garage.</p>
     </Feuille>
   );
 }

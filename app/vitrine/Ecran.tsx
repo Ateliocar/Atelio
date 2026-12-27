@@ -4,7 +4,7 @@
 // On peut maintenant le modifier à la main : c'est du React normal.
 import { Fragment } from "react";
 import { DCLogic, sx, list } from "@/lib/dc";
-import { CoeurLiquide, Mots, Pastille } from "@/components/anime";
+import { CoeurLiquide, Pastille } from "@/components/anime";
 import { notifier } from "@/lib/bulles";
 
 
@@ -157,7 +157,7 @@ export default class Ecran extends Component {
               </p>
               {" "}
               <h1 style={{ "margin": "0", "fontFamily": "Archivo", "fontWeight": "640", "fontSize": "52px", "lineHeight": "1.05", "color": "var(--texte)" }}>
-                <Mots>{"Les voitures françaises d’hier, remises en route avec soin."}</Mots>
+                {"Les voitures françaises d’hier, remises en route avec soin."}
               </h1>
               {" "}
               <p style={{ "margin": "16px 0 0", "fontSize": "17px", "lineHeight": "1.55", "color": "var(--texte)" }}>

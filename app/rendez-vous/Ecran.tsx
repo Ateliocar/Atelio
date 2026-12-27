@@ -4,11 +4,13 @@
 // On peut maintenant le modifier à la main : c'est du React normal.
 import { Fragment } from "react";
 import { DCLogic, sx, list } from "@/lib/dc";
-import { Mots } from "@/components/anime";
+
 import { notifier } from "@/lib/bulles";
 
 
 class Component extends DCLogic {
+// Les deux questions de satisfaction ne s'ouvrent que depuis le message envoyé après la restitution (`?avis`).
+componentDidMount() { if (new URLSearchParams(location.search).has('avis')) this.setState({ avecAvis: true }); }
 constructor(p) { super(p); this.state = { motif: 0, day: 1, slot: 2, mk: false, done: false, nps: 9, cs: 5, avisSent: false, src: 'lien', gid: 0, pick: false, q: '' }; }
 renderVals() {
 const s = this.state;
@@ -58,7 +60,7 @@ export default class Ecran extends Component {
         {" "}
         <header style={{ "background": "var(--vert-doux)", "color": "var(--texte)" }}>
           {" "}
-          <div style={{ "maxWidth": "1300px", "margin": "0 auto", "padding": "14px 32px", "display": "flex", "flexWrap": "wrap", "alignItems": "center", "justifyContent": "space-between", "gap": "16px" }}>
+          <div style={{ "maxWidth": "860px", "margin": "0 auto", "padding": "14px 32px", "display": "flex", "flexWrap": "wrap", "alignItems": "center", "justifyContent": "space-between", "gap": "16px" }}>
             {" "}
             <a href="/connexion" style={{ "display": "flex", "alignItems": "center", "gap": "12px", "color": "var(--texte)", "textDecoration": "none" }}>
               {" "}
@@ -88,43 +90,23 @@ export default class Ecran extends Component {
           {" "}
         </header>
         {" "}
-        <section style={{ "maxWidth": "1300px", "margin": "0 auto", "padding": "36px 32px 0" }}>
+        <section style={{ "maxWidth": "860px", "margin": "0 auto", "padding": "36px 32px 0" }}>
           {" "}
           <p style={{ "margin": "0 0 8px", "fontFamily": "'IBM Plex Mono', monospace", "fontSize": "12px", "letterSpacing": ".12em", "textTransform": "uppercase", "color": "var(--vert)" }}>
             {v.heroTag}
           </p>
           {" "}
           <h1 style={{ "margin": "0", "fontFamily": "Archivo", "fontStretch": "118%", "fontWeight": "800", "fontSize": "44px" }}>
-            <Mots>{v.heroTitle}</Mots>
+            {v.heroTitle}
           </h1>
           {" "}
           <p style={{ "margin": "8px 0 0", "fontSize": "16px", "color": "var(--texte-2)" }}>
             {v.heroSub}
           </p>
           {" "}
-          <div role="group" aria-label="Simulation de l’arrivée sur la page" style={{ "marginTop": "16px", "display": "inline-flex", "flexWrap": "wrap", "gap": "6px", "background": "var(--carte)", "border": "1px dashed var(--trait-fort)", "borderRadius": "14px", "padding": "6px", "fontSize": "13px" }}>
-            {" "}
-            <span style={{ "alignSelf": "center", "padding": "0 8px", "color": "var(--texte-4)", "fontFamily": "'IBM Plex Mono', monospace", "fontSize": "11px", "letterSpacing": ".08em", "textTransform": "uppercase" }}>
-              {"Maquette · le client arrive"}
-            </span>
-            {" "}
-            <button type="button" onClick={v.viaLien} aria-pressed={v.srcLien} style={sx(`min-height: 36px; padding: 0 12px; border-radius: 10px; border: 0; background: ${v.bgLien ?? ""}; color: ${v.fgLien ?? ""}; font-size: 13px; font-weight: 600`)}>
-              {"par le lien de l’atelier"}
-            </button>
-            {" "}
-            <button type="button" onClick={v.viaAtelio} aria-pressed={v.srcAtelio} style={sx(`min-height: 36px; padding: 0 12px; border-radius: 10px; border: 0; background: ${v.bgAtelio ?? ""}; color: ${v.fgAtelio ?? ""}; font-size: 13px; font-weight: 600`)}>
-              {"depuis atelio.fr (sans atelier choisi)"}
-            </button>
-            {" "}
-          </div>
-          {" "}
-          <p style={{ "margin": "10px 0 0", "fontSize": "13px", "color": "var(--texte-3)" }}>
-            {"Page ouverte depuis le site de l’atelier, sa fiche Google, l’annuaire Atelio, un SMS de rappel ou l’espace client · "}{v.g?.url}
-          </p>
-          {" "}
         </section>
         {" "}
-        <main style={{ "maxWidth": "1300px", "margin": "0 auto", "padding": "24px 32px 80px", "display": "flex", "flexWrap": "wrap", "gap": "24px", "alignItems": "flex-start" }}>
+        <main style={{ "maxWidth": "860px", "margin": "0 auto", "padding": "24px 32px 80px", "display": "flex", "flexWrap": "wrap", "gap": "24px", "alignItems": "flex-start" }}>
           {" "}
           <div style={{ "flex": "999 1 640px", "minWidth": "0", "display": "flex", "flexDirection": "column", "gap": "18px" }}>
             {" "}
@@ -510,7 +492,7 @@ export default class Ecran extends Component {
             {" "}
           </div>
           {" "}
-          <aside style={{ "flex": "1 1 360px", "minWidth": "0", "display": "flex", "flexDirection": "column", "gap": "18px" }}>
+          {this.state.avecAvis ? <aside style={{ "flex": "1 1 360px", "minWidth": "0", "display": "flex", "flexDirection": "column", "gap": "18px" }}>
             {" "}
             <section style={{ "background": "var(--carte)", "border": "1px solid var(--trait)", "borderRadius": "18px", "padding": "24px", "boxShadow": "0 14px 34px -20px rgba(0,0,0,.14)" }}>
               {" "}
@@ -646,7 +628,7 @@ export default class Ecran extends Component {
               {" "}
             </section>
             {" "}
-          </aside>
+          </aside> : null}
           {" "}
         </main>
         {" "}

@@ -4,23 +4,24 @@
 // On peut maintenant le modifier à la main : c'est du React normal.
 import { Fragment } from "react";
 import { DCLogic, sx, list } from "@/lib/dc";
-import { BoutonBarre, Compteur, Mots, Pastille } from "@/components/anime";
+import { BoutonBarre, Pastille } from "@/components/anime";
 import { notifier } from "@/lib/bulles";
 
-import BandeauSalle from "@/components/BandeauSalle";
 import ChoixActivite from "@/components/ChoixActivite";
 import Comptoir from "@/components/comptoir/Comptoir";
-import Planning, { TauxPostes } from "@/components/Planning";
-import PlanVitrine from "@/components/PlanVitrine";
+import Planning from "@/components/Planning";
+import Etiquettes from "@/components/comptoir/Etiquette";
+import Journee from "@/components/espace/Journee";
+import Menu, { Onglets } from "@/components/espace/Menu";
+import Reglages from "@/components/espace/Reglages";
 import { ARTICLES, CODES } from "@/lib/atelier/donnees";
 import { CLIENTS as CL } from "@/lib/atelier/clients";
-import { ICONES } from "@/lib/atelier/icones";
-import { lireReglages } from "@/lib/atelier/reglages";
-import { salleDeRubrique, SALLES } from "@/lib/atelier/salles";
+import { salle as salleDe } from "@/lib/atelier/salles";
+import { rubriqueConnue } from "@/lib/menu";
 import { abonnerSuivi, commander, lireSuivi, noter } from "@/lib/atelier/suivi";
 
-/** Un retour de l'agent concerné, en bulle. */
-const dire = (salle, texte) => void notifier({ salle, titre: lireReglages().noms[salle], texte });
+/** Une confirmation courte. `salle` donne le sujet, affiché en titre. */
+const dire = (salle, texte) => void notifier({ titre: salleDe(salle).nom, texte });
 
 class Component extends DCLogic {
 componentDidMount() {
@@ -29,67 +30,26 @@ relire();
 this.finSuivi = abonnerSuivi(relire);
 if (this.props.seule) return;
 const sec = new URLSearchParams(location.search).get('sec');
-if (sec && salleDeRubrique(sec).rubriques.some(([r]) => r === sec)) this.setState({ sec });
+if (rubriqueConnue(sec)) this.setState({ sec });
 }
 componentWillUnmount() { this.finSuivi?.(); }
-goSec(id) {
-this.setState({ sec: id, bureau: undefined });
+goSec(id, dossier = null) {
+this.setState({ sec: id, dossier, visite: (this.state.visite || 0) + 1 });
 if (this.props.seule) return;
-history.replaceState(null, '', id === 'dash' ? location.pathname : '?sec=' + id);
+history.replaceState(null, '', id === 'dash' ? '/direction' : id === 'recep' ? '/comptoir' : '/direction?sec=' + id);
 const up = () => { try { window.scrollTo({ top: 0, behavior: 'smooth' }); document.querySelectorAll('*').forEach(el => { if (!el.closest('nav') && el.scrollTop > 0 && el.scrollHeight > el.clientHeight + 4) el.scrollTo({ top: 0, behavior: 'smooth' }); }); } catch (e) {} };
 up(); setTimeout(up, 60);
 }
 constructor(p) {
 super(p);
-this.state = { sec: p.seule || 'dash', or: 0, adding: false, newCode: null, newFor: '', avis: false, stars: 4, dnps: 8, dcs: 4,
+this.state = { sec: p.seule || p.depart || 'dash', or: 0, adding: false, newCode: null, newFor: '', avis: false, stars: 4, dnps: 8, dcs: 4,
 price: { 'Antoine R.': true, 'Karim B.': true }, codes: {},
-cli: 0, rel: {}, autoRel: true, part: 0, exported: false, eqDone: {}, stab: 'items', addArt: false, artAdded: false, ordered: {}, invDone: false, invite: {}, allAlerts: false, rdvOn: true, msgOff: {}, lmode: 'api', apiOn: false, fileOn: false, manOn: false, partAdded: false, fecDone: false, paieDone: false, fraisOk: false, rgpdDone: false, site: 0, imp: 1 };
+cli: 0, rel: {}, autoRel: true, part: 0, exported: false, eqDone: {}, stab: 'items', addArt: false, artAdded: false, ordered: {}, invDone: false, invite: {}, rdvOn: true, msgOff: {}, lmode: 'api', apiOn: false, fileOn: false, manOn: false, partAdded: false, fecDone: false, paieDone: false, fraisOk: false, rgpdDone: false, site: 0, imp: 1 };
 }
 renderVals() {
 const s = this.state;
-const GR = [['Pilotage', [['dash', 'Tableau de bord'], ['kpi', 'Indicateurs clés']]],
-['Production', [['plan', 'Planning'], ['recep', 'Réception et restitution', 1], ['or', 'Ordres de réparation', 2], ['time', 'Pointage et temps']]],
-['Commercial', [['clients', 'Clients et véhicules'], ['rdv', 'Rendez-vous en ligne', 1], ['vitrine', 'Ma page vitrine'], ['docs', 'Devis et factures'], ['relances', 'Relances', 2], ['autom', 'SMS et e-mails automatiques'], ['reviews', 'Avis clients', 1]]],
-['Achats', [['stock', 'Stock et commandes', 3], ['cat', 'Catalogue pièces et barèmes'], ['fourn', 'Fournisseurs'], ['st', 'Sous-traitants', 1]]],
-['Finances', [['pay', 'Paiements en ligne'], ['einv', 'Facture électronique et FEC'], ['treso', 'Trésorerie et export'], ['money', 'Rentabilité']]],
-['Équipe', [['team', 'Collaborateurs et accès'], ['skills', 'Habilitations et productivité', 1], ['paie', 'Variables de paie'], ['rh', 'Frais, entretiens, documents', 1]]],
-['Atelier et conformité', [['equip', 'Entretien des équipements', 1], ['waste', 'Déchets et sécurité'], ['duerp', 'Document unique (DUERP)'], ['rgpd', 'RGPD et données clients', 1], ['gard', 'Gardiennage']]],
-['Réglages', [['profile', 'Profil et tarifs'], ['sites', 'Mes ateliers'], ['import', 'Import de données'], ['help', 'Aide et support']]]];
-const N = []; GR.forEach(g => g[1].forEach(x => N.push(x)));
-// Le menu suit les bureaux de l'atelier : un seul est déplié, celui où l'on se trouve.
-const nav = [], ici = s.bureau === undefined ? salleDeRubrique(s.sec).id : s.bureau;
-SALLES.forEach((x) => { const items = x.rubriques.map(([id]) => N.find((y) => y[0] === id)), ouvert = ici === x.id;
-nav.push({ head: x.nom, item: false, ic: x.icone, ouvert, badge: ouvert ? 0 : items.reduce((a, y) => a + (y[2] || 0), 0), go: () => this.setState({ bureau: ouvert ? null : x.id }) });
-if (ouvert) items.forEach(([id, t, b]) => { const on = s.sec === id;
-nav.push({ head: false, item: true, t, on, ic: ICONES[id] || '', badge: b || 0, go: () => this.goSec(id),
-style: 'width: 100%; min-height: 40px; display: flex; transition: background-color .3s, color .3s, transform .3s cubic-bezier(.2,.8,.2,1); transform: translateX(' + (on ? '4px' : '0') + '); justify-content: space-between; align-items: center; gap: 8px; padding: 0 14px; margin-bottom: 2px; border: 0; border-radius: 16px; font-size: 14px; font-weight: 600; text-align: left; background: ' + (on ? 'var(--vert-doux)' : 'transparent') + '; color: ' + (on ? 'var(--vert)' : 'var(--texte-2)') }); }); });
-const is = {}; N.forEach(([id]) => { is[id] = s.sec === id; });
+const is = { [s.sec]: true };
 const go = (id) => () => this.goSec(id);
-const kpis = [
-{ l: 'Voitures en atelier', v: '7', s: '2 livraisons cette semaine', c: 'var(--texte-3)' },
-{ l: 'CA du mois', v: '38 420 €', s: '+12 % sur novembre', c: 'var(--vert)' },
-{ l: 'Occupation des postes', v: <TauxPostes />, s: 'ponts et cabine, cette semaine', c: 'var(--texte-3)' },
-{ l: 'Temps pointé / prévu', v: '104 %', s: '2 OR en dépassement', c: 'var(--rouge)' }
-];
-const ALERTS = [
-{ k: 'Dépassement', t: 'OR-121 · 205 GTI : 11 h pointées pour 8 h prévues', go: go('time') },
-{ k: 'Sous-traitant', t: 'Culasse 205 GTI : retour prévu hier, pas encore reçue', go: go('st') },
-{ k: 'Stock', t: 'Liquide de frein DOT 4 et plaquettes 4L sous le seuil', go: go('stock') },
-{ k: 'Devis', t: 'Super 5 Baccara : devis plancher en attente de signature', go: go('docs') },
-{ k: 'Paiement', t: 'Patrick L. a réglé en ligne le solde de la 4L : 2 500 €', go: go('pay') },
-{ k: 'Relance', t: 'Golf GTI I : facture F-079 en retard de 9 jours', go: go('relances') },
-{ k: 'Habilitation', t: 'Attestation clim de Samir T. : expire le 14 janv.', go: go('skills') },
-{ k: 'Congés', t: 'Léa M. demande les 21 et 22 décembre', go: go('plan') },
-{ k: 'Satisfaction', t: 'Bernard F. a noté 5/10 : à rappeler', go: go('reviews') }
-];
-const alerts = s.allAlerts ? ALERTS : ALERTS.slice(0, 4);
-const teamToday = [
-{ ini: 'KB', n: 'Karim B.', on: 'OR-118 · Super 5 · soudure bas de caisse', st: 'Pointé 7 h 58', bg: 'var(--vert-doux)', fg: 'var(--vert)' },
-{ ini: 'LM', n: 'Léa M.', on: 'OR-112 · 2CV · peinture', st: 'Pointé 8 h 05', bg: 'var(--vert-doux)', fg: 'var(--vert)' },
-{ ini: 'ST', n: 'Samir T.', on: 'OR-121 · 205 GTI · remontage moteur', st: 'Pointé 8 h 12', bg: 'var(--vert-doux)', fg: 'var(--vert)' },
-{ ini: 'HP', n: 'Hugo P.', on: 'Alternance', st: 'Au CFA', bg: 'var(--creux)', fg: 'var(--texte-2)' },
-{ ini: 'AR', n: 'Antoine R.', on: 'Direction · essais 4L à 16 h', st: 'Présent', bg: 'var(--vert-doux)', fg: 'var(--vert)' }
-];
 const pill = (on) => 'min-height: 40px; padding: 0 16px; border-radius: 20px; border: 0; font-size: 14px; font-weight: 600; background: ' + (on ? 'var(--carte)' : 'transparent') + '; color: ' + (on ? 'var(--vert)' : 'var(--texte-3)') + '; box-shadow: ' + (on ? '0 2px 8px rgba(0,0,0,.10)' : 'none');
 const ST = { run: ['En cours', 'var(--bleu-doux)', 'var(--bleu)'], wait: ['Attente pièce', 'var(--creux)', 'var(--vert)'], over: ['Dépassement', 'var(--rouge-doux)', 'var(--rouge)'], done: ['Terminé', 'var(--vert-doux)', 'var(--vert)'] };
 const O = [
@@ -186,11 +146,10 @@ const npsL = (cur, set) => Array.from({ length: 11 }, (_, v) => { const on = cur
 const csL = (cur, set) => [['1', 'Très déçu'], ['2', 'Déçu'], ['3', 'Moyen'], ['4', 'Satisfait'], ['5', 'Ravi']].map(([v, l]) => { const n = Number(v), on = cur === n; return { v, l, on, bd: on ? 'var(--vert-trait)' : 'var(--trait)', bg: on ? 'var(--plein)' : 'var(--carte)', fg: on ? 'var(--sur-plein)' : 'var(--texte-2)', pick: () => set(n) }; });
 const dNps = npsL(s.dnps, (v) => this.setState({ dnps: v })), dCsat = csL(s.dcs, (v) => this.setState({ dcs: v }));
 const stars = [1, 2, 3, 4, 5].map(n => ({ l: n + ' étoiles', bg: n <= s.stars ? 'var(--laiton)' : 'var(--carte)', fg: n <= s.stars ? 'var(--sur-plein)' : 'var(--texte)', pick: () => this.setState({ stars: n }) }));
-return { sec: s.sec, nav, is, kpis, alerts, teamToday, ors, orSel, times, subs, margins, team,
+return { sec: s.sec, is, ors, orSel, times, subs, margins, team,
 adding: s.adding, toggleAdd: () => this.setState({ adding: !s.adding }),
 createCode: () => { const c = mk(); this.setState({ added: c, adding: false, newCode: c, newFor: 'Nadia K.' }); },
 newCode: s.newCode, newFor: s.newFor,
-alertsMore: s.allAlerts ? 'Réduire' : 'Voir les ' + (ALERTS.length - 4) + ' autres', toggleAlerts: () => this.setState({ allAlerts: !s.allAlerts }),
 kpiCards, kpiRows, arts, toOrder, stockKpis, stockTabs, inv, topUsed, moves,
 st_items: s.stab === 'items', st_order: s.stab === 'order', st_inv: s.stab === 'inv', st_moves: s.stab === 'moves',
 addArt: s.addArt, toggleArt: () => this.setState({ addArt: !s.addArt }), addArticle: () => this.setState({ artAdded: true, addArt: false, stab: 'items' }),
@@ -223,205 +182,14 @@ export default class Ecran extends Component {
       <>
       <div className="pg" data-seule={!!this.props.seule} style={{ "fontFamily": "Inter, system-ui, sans-serif", "color": "var(--texte)", "background": "var(--creux)", "minHeight": this.props.seule ? 0 : "100vh" }}>
         {" "}
-        {this.props.seule ? null : <header style={{ "background": "var(--vert-doux)", "color": "var(--texte)" }}>
-          {" "}
-          <div style={{ "padding": "12px 24px", "display": "flex", "flexWrap": "wrap", "alignItems": "center", "justifyContent": "space-between", "gap": "14px" }}>
+        <div className="espace">
+          {this.props.seule ? null : <Menu rubrique={v.sec} aller={(r) => this.goSec(r)} />}
+          <main>
             {" "}
-            <a href="/connexion" style={{ "display": "flex", "alignItems": "center", "gap": "12px", "color": "var(--texte)", "textDecoration": "none" }}>
-              {" "}
-              <svg width="38" height="38" viewBox="0 0 40 40" role="img" aria-label="Atelio" style={{ "flex": "none", "display": "block" }}>
-                <circle cx="20" cy="20" r="18" fill="none" stroke="var(--laiton)" strokeWidth="2"></circle>
-                <path d="M12.5 29 L20 11.5 L27.5 29" fill="none" stroke="var(--laiton)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"></path>
-                <path d="M15.6 23.4 Q20 20.6 24.4 23.4" fill="none" stroke="var(--vert)" strokeWidth="2" strokeLinecap="round"></path>
-                <circle cx="20" cy="22" r="1.4" fill="var(--vert)"></circle>
-              </svg>
-              {" "}
-              <span style={{ "fontFamily": "Archivo", "fontStretch": "112%", "fontWeight": "700", "fontSize": "17px", "letterSpacing": ".04em", "textTransform": "uppercase" }}>
-                {"Atelier Rétro Mécanique"}
-              </span>
-              {" "}
-              <span style={{ "background": "var(--laiton)", "color": "var(--sur-plein)", "fontWeight": "600", "fontSize": "12px", "padding": "3px 9px", "borderRadius": "20px" }}>
-                {"Direction"}
-              </span>
-              {" "}
-            </a>
-            {" "}
-            <div style={{ "display": "flex", "flexWrap": "wrap", "alignItems": "center", "gap": "14px", "fontSize": "14px", "color": "var(--texte-3)" }}>
-              {" "}
-              <span>
-                {"Lundi 7 décembre"}
-              </span>
-              {" "}
-              <button type="button" onClick={v.openAvis} style={{ "minHeight": "40px", "padding": "0 14px", "borderRadius": "20px", "border": "1px solid var(--trait)", "background": "transparent", "color": "var(--texte)", "fontSize": "13px", "fontWeight": "600" }}>
-                {"Donner mon avis"}
-              </button>
-              {" "}
-              <span style={{ "display": "flex", "alignItems": "center", "gap": "8px" }}>
-                <span style={{ "width": "34px", "height": "34px", "borderRadius": "50%", "background": "var(--vert-doux)", "color": "var(--texte)", "display": "flex", "alignItems": "center", "justifyContent": "center", "fontWeight": "600" }}>
-                  {"AR"}
-                </span>
-                {"Antoine R."}
-              </span>
-              {" "}
-            </div>
-            {" "}
-          </div>
-          {" "}
-        </header>}
-        {" "}
-        <div style={{ "display": "flex", "flexWrap": "wrap", "alignItems": "flex-start" }}>
-          {" "}
-          {this.props.seule ? null : <nav aria-label="Sections" style={{ "flex": "1 1 230px", "maxWidth": "100%", "background": "transparent", "borderRight": "1px solid var(--trait)", "padding": "16px 12px", "boxSizing": "border-box", "alignSelf": "stretch" }}>
-            <a className="vers-atelier" href="/atelier">Mon atelier</a>
-            <a className="vers-comptoir" href="/comptoir">Comptoir</a>
-            {" "}
-            {list(v.nav).map((n: any, __i: number) => (
-              <Fragment key={__i}>
-              {" "}
-              {n?.head ? (
-                <button type="button" className="bureau-menu" onClick={n.go} aria-expanded={n.ouvert}>
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={n.ic} /></svg>
-                  <span>{n.head}</span>
-                  {n.badge ? <i>{n.badge}</i> : null}
-                </button>
-              ) : null}
-              {" "}
-              {n?.item ? (
-                <>
-                <button type="button" onClick={n?.go} aria-current={n?.on} style={sx(n?.style)}>
-                  <span style={{ "display": "flex", "alignItems": "center", "gap": "10px", "minWidth": "0" }}>
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ "flex": "none", "opacity": ".8" }}>
-                      <path d={n?.ic}></path>
-                    </svg>
-                    <span>
-                      {n?.t}
-                    </span>
-                  </span>
-                  {n?.badge ? (
-                    <>
-                    <span style={{ "background": "var(--rouge-plein)", "color": "var(--texte)", "fontSize": "11px", "fontWeight": "700", "borderRadius": "9px", "padding": "1px 7px" }}>
-                      {n?.badge}
-                    </span>
-                    </>
-                  ) : null}
-                </button>
-                </>
-              ) : null}
-              {" "}
-              </Fragment>
-            ))}
-            {" "}
-          </nav>}
-          {" "}
-          <main style={{ "flex": "999 1 760px", "minWidth": "0", "padding": "28px 28px 80px", "boxSizing": "border-box" }}>
-            {" "}
-            {v.sec !== "dash" && !this.props.seule ? <BandeauSalle rubrique={v.sec} /> : null}
-            {v.is?.dash ? (
-              <>
-              {" "}
-              <div className="sec">
-                {" "}
-                <h1 style={{ "margin": "0 0 18px", "fontFamily": "Archivo", "fontStretch": "115%", "fontWeight": "800", "fontSize": "34px" }}>
-                  <Mots>{"Bonjour Antoine"}</Mots>
-                </h1>
-                <div className="vue-atelier">
-                  <PlanVitrine />
-                  <a href="/atelier">Entrer dans l’atelier</a>
-                </div>
-                {" "}
-                <div style={{ "display": "grid", "gridTemplateColumns": "repeat(auto-fit, minmax(min(100%, 190px), 1fr))", "gap": "12px", "marginBottom": "20px" }}>
-                  {" "}
-                  {list(v.kpis).map((k: any, __i: number) => (
-                    <Fragment key={__i}>
-                    {" "}
-                    <div style={{ "background": "var(--carte)", "border": "1px solid var(--trait)", "borderRadius": "18px", "padding": "16px 18px", "boxShadow": "0 14px 34px -20px rgba(0,0,0,.14)" }}>
-                      <div style={{ "fontSize": "13px", "color": "var(--texte-3)" }}>
-                        {k?.l}
-                      </div>
-                      <div style={{ "fontFamily": "Archivo", "fontStretch": "115%", "fontWeight": "800", "fontSize": "28px", "marginTop": "2px" }}>
-                        {typeof k?.v === "string" ? <Compteur>{k.v}</Compteur> : k?.v}
-                      </div>
-                      <div style={sx(`font-size: 12px; color: ${k?.c ?? ""}; margin-top: 2px`)}>
-                        {k?.s}
-                      </div>
-                    </div>
-                    {" "}
-                    </Fragment>
-                  ))}
-                  {" "}
-                </div>
-                {" "}
-                <div style={{ "display": "grid", "gridTemplateColumns": "repeat(auto-fit, minmax(min(100%, 340px), 1fr))", "gap": "16px" }}>
-                  {" "}
-                  <div style={{ "background": "var(--vert-doux)", "color": "var(--texte)", "borderRadius": "18px", "padding": "20px" }}>
-                    {" "}
-                    <h2 style={{ "margin": "0 0 10px", "fontSize": "17px", "fontWeight": "600" }}>
-                      {"À traiter"}
-                    </h2>
-                    {" "}
-                    {list(v.alerts).map((a: any, __i: number) => (
-                      <Fragment key={__i}>
-                      {" "}
-                      <button type="button" onClick={a?.go} style={{ "width": "100%", "display": "flex", "gap": "12px", "padding": "11px 0", "border": "0", "borderTop": "1px solid var(--trait)", "background": "none", "color": "var(--texte)", "textAlign": "left", "fontSize": "14px", "lineHeight": "1.4", "minHeight": "44px" }}>
-                        <span style={{ "fontFamily": "'IBM Plex Mono', monospace", "fontSize": "11px", "color": "var(--laiton)", "width": "92px", "flex": "none", "paddingTop": "2px" }}>
-                          {a?.k}
-                        </span>
-                        <span>
-                          {a?.t}
-                        </span>
-                      </button>
-                      {" "}
-                      </Fragment>
-                    ))}
-                    {" "}
-                    <button type="button" onClick={v.toggleAlerts} style={{ "marginTop": "6px", "minHeight": "40px", "padding": "0", "border": "0", "background": "none", "color": "var(--vert)", "fontSize": "13px", "fontWeight": "600" }}>
-                      {v.alertsMore}
-                    </button>
-                    {" "}
-                  </div>
-                  {" "}
-                  <div style={{ "background": "var(--carte)", "border": "1px solid var(--trait)", "borderRadius": "18px", "padding": "20px", "boxShadow": "0 14px 34px -20px rgba(0,0,0,.14)" }}>
-                    {" "}
-                    <h2 style={{ "margin": "0 0 10px", "fontSize": "17px", "fontWeight": "600" }}>
-                      {"Équipe aujourd'hui"}
-                    </h2>
-                    {" "}
-                    {list(v.teamToday).map((p: any, __i: number) => (
-                      <Fragment key={__i}>
-                      {" "}
-                      <div style={{ "display": "flex", "alignItems": "center", "gap": "12px", "padding": "9px 0", "borderTop": "1px solid var(--trait)", "fontSize": "14px" }}>
-                        {" "}
-                        <span style={{ "width": "32px", "height": "32px", "borderRadius": "50%", "background": "var(--creux)", "color": "var(--vert)", "display": "flex", "alignItems": "center", "justifyContent": "center", "fontWeight": "600", "fontSize": "12px", "flex": "none" }}>
-                          {p?.ini}
-                        </span>
-                        {" "}
-                        <span style={{ "flex": "1" }}>
-                          <strong style={{ "fontWeight": "600" }}>
-                            {p?.n}
-                          </strong>
-                          <span style={{ "display": "block", "fontSize": "12px", "color": "var(--texte-3)" }}>
-                            {p?.on}
-                          </span>
-                        </span>
-                        {" "}
-                        <span style={sx(`font-size: 12px; font-weight: 600; padding: 4px 9px; border-radius: 20px; background: ${p?.bg ?? ""}; color: ${p?.fg ?? ""}`)}>
-                          {p?.st}
-                        </span>
-                        {" "}
-                      </div>
-                      {" "}
-                      </Fragment>
-                    ))}
-                    {" "}
-                  </div>
-                  {" "}
-                </div>
-                {" "}
-              </div>
-              {" "}
-              </>
-            ) : null}
-            {" "}
+            {this.props.seule ? null : <Onglets rubrique={v.sec} aller={(r) => this.goSec(r)} />}
+            {v.is?.dash ? <Journee aller={(r, d) => this.goSec(r, d)} /> : null}
+            {v.is?.reglages ? <Reglages aller={(r) => this.goSec(r)} avis={v.openAvis} /> : null}
+            {v.is?.cles ? <div className="sec"><h1 style={{ "margin": "0 0 12px" }}>Étiquettes des clés</h1><Etiquettes /></div> : null}
             {v.is?.plan ? (
               <div className="sec">
                 <h1 style={{ "margin": "0 0 16px", "fontFamily": "Archivo", "fontWeight": "800", "fontSize": "34px" }}>
@@ -769,7 +537,7 @@ export default class Ecran extends Component {
                         {k?.l}
                       </div>
                       <div style={sx(`font-family: Archivo; font-stretch: 115%; font-weight: 800; font-size: 24px; color: ${k?.c ?? ""}`)}>
-                        {typeof k?.v === "string" ? <Compteur>{k.v}</Compteur> : k?.v}
+                        {k?.v}
                       </div>
                     </div>
                     </Fragment>
@@ -1422,7 +1190,7 @@ export default class Ecran extends Component {
                 {" "}
                 <p style={{ "margin": "12px 0 0", "fontSize": "14px", "color": "var(--texte-2)" }}>
                   {"Les devis sont chiffrés avec "}
-                  <a href="/creer-mon-garage">
+                  <a href="/creer-mon-garage?complet">
                     {"votre profil et vos tarifs"}
                   </a>
                   {", modifiables ligne par ligne."}
@@ -1600,7 +1368,7 @@ export default class Ecran extends Component {
                 {" "}
                 <div style={{ "display": "grid", "gridTemplateColumns": "repeat(auto-fit, minmax(min(100%, 280px), 1fr))", "gap": "14px" }}>
                   {" "}
-                  <a href="/creer-mon-garage" style={{ "display": "block", "background": "var(--carte)", "border": "1px solid var(--trait)", "borderRadius": "18px", "padding": "22px", "textDecoration": "none", "color": "var(--texte)", "boxShadow": "0 14px 34px -20px rgba(0,0,0,.14)" }}>
+                  <a href="/creer-mon-garage?complet" style={{ "display": "block", "background": "var(--carte)", "border": "1px solid var(--trait)", "borderRadius": "18px", "padding": "22px", "textDecoration": "none", "color": "var(--texte)", "boxShadow": "0 14px 34px -20px rgba(0,0,0,.14)" }}>
                     <strong style={{ "fontSize": "17px" }}>
                       {"Profil complet"}
                     </strong>
@@ -1612,7 +1380,7 @@ export default class Ecran extends Component {
                     </span>
                   </a>
                   {" "}
-                  <a href="/creer-mon-garage" style={{ "display": "block", "background": "var(--carte)", "border": "1px solid var(--trait)", "borderRadius": "18px", "padding": "22px", "textDecoration": "none", "color": "var(--texte)", "boxShadow": "0 14px 34px -20px rgba(0,0,0,.14)" }}>
+                  <a href="/creer-mon-garage?complet" style={{ "display": "block", "background": "var(--carte)", "border": "1px solid var(--trait)", "borderRadius": "18px", "padding": "22px", "textDecoration": "none", "color": "var(--texte)", "boxShadow": "0 14px 34px -20px rgba(0,0,0,.14)" }}>
                     <strong style={{ "fontSize": "17px" }}>
                       {"Grille de tarifs"}
                     </strong>
@@ -1654,7 +1422,7 @@ export default class Ecran extends Component {
                         {k?.l}
                       </div>
                       <div style={{ "fontFamily": "Archivo", "fontStretch": "115%", "fontWeight": "800", "fontSize": "30px", "marginTop": "2px" }}>
-                        {typeof k?.v === "string" ? <Compteur>{k.v}</Compteur> : k?.v}
+                        {k?.v}
                       </div>
                       <div style={sx(`font-size: 12px; margin-top: 4px; color: ${k?.c ?? ""}`)}>
                         {k?.s}
@@ -1724,7 +1492,7 @@ export default class Ecran extends Component {
               </>
             ) : null}
             {" "}
-            {v.is?.recep ? <div className="sec"><Comptoir integre /></div> : null}
+            {v.is?.recep ? <div className="sec"><Comptoir key={this.state.visite} integre depart={this.state.dossier} /></div> : null}
             {v.is?.clients ? (
               <>
               {" "}

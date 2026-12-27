@@ -1,8 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import Vivant from "@/components/anime/Vivant";
 import Bulles from "@/components/Bulles";
 import "./theme.css";
-import "./icones.css";
 
 export const metadata: Metadata = {
   title: { default: "Atelio – Le logiciel d’atelier", template: "%s · Atelio" },
@@ -30,7 +28,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         {children}
         <Bulles />
-        <Vivant />
       </body>
     </html>
   );

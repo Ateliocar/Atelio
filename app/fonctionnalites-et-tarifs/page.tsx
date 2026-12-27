@@ -1,10 +1,6 @@
-import type { Metadata } from "next";
-import Ecran from "./Ecran";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = {
-  title: "Fonctionnalités et tarifs",
-};
-
+/** Tout est sur la page d'accueil. L'adresse reste valable pour les liens déjà donnés. */
 export default function Page() {
-  return <Ecran />;
+  redirect("/#tarifs");
 }

@@ -6,7 +6,7 @@ const { build } = await import(process.env.ESBUILD || "esbuild");
 const racine = path.resolve(import.meta.dirname, "../.."), sortie = path.resolve(process.argv[2] || "out");
 const adapter = (t) => t
   .replaceAll("location.search", "window.__recherche").replaceAll("history.replaceState(", "window.__rien(").replaceAll("location.assign(", "window.__aller(")
-  .replace(/(["'`])\/(atelier\/(?:plan|portraits)|video)\//g, "$1$2/");
+  .replace(/(["'`])\/(atelier\/(?:plan|portraits|captures))\//g, "$1$2/");
 await build({
   entryPoints: { app: path.join(racine, "scripts/apercu/entree.tsx") }, outdir: sortie, bundle: true, minify: true, format: "esm", splitting: false, target: "es2022", jsx: "automatic",
   define: { "process.env.NODE_ENV": '"production"' }, alias: { "@": racine }, nodePaths: [path.join(racine, "node_modules")], external: ["atelier/*"],

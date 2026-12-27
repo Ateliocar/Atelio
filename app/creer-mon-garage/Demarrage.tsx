@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import AppelDemarrage from "@/components/AppelDemarrage";
-import { Compteur } from "@/components/anime";
+
 import { notifier } from "@/lib/bulles";
 import s from "./demarrage.module.css";
 
@@ -41,7 +41,7 @@ export default function Demarrage() {
         <p>Déposez l’export de votre logiciel actuel (CSV) ou vos factures en PDF.</p>
         <input ref={champ} type="file" hidden multiple accept=".csv,application/pdf" onChange={(e) => { lire([...(e.target.files ?? [])]); e.target.value = ""; }} />
         <button type="button" className={s.depot} onClick={() => champ.current?.click()} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); lire([...e.dataTransfer.files].filter((f) => /\.(csv|pdf)$/i.test(f.name))); }}>
-          {factures ? <span><b><Compteur key={factures}>{`${factures} factures`}</Compteur></b>{total ? `${total.toLocaleString("fr", { maximumFractionDigits: 0 })} € au total. ` : ""}Ajouter un autre fichier</span> : <span><b>Déposer mes factures</b>Vous pourrez aussi le faire plus tard</span>}
+          {factures ? <span><b>{factures} factures</b>{total ? `${total.toLocaleString("fr", { maximumFractionDigits: 0 })} € au total. ` : ""}Ajouter un autre fichier</span> : <span><b>Déposer mes factures</b>Vous pourrez aussi le faire plus tard</span>}
         </button>
       </section>
       <section>

@@ -9,21 +9,18 @@ import Connexion from "@/app/connexion/Ecran";
 import CreerGarage from "@/app/creer-mon-garage/Ecran";
 import Direction from "@/app/direction/Ecran";
 import EspaceAtelio from "@/app/espace-atelio/Ecran";
-import Tarifs from "@/app/fonctionnalites-et-tarifs/Ecran";
 import Inscription from "@/app/inscription/Ecran";
 import RendezVous from "@/app/rendez-vous/Ecran";
 import Suivi from "@/app/suivi/Entree";
 import Vitrine from "@/app/vitrine/Ecran";
 import "@/app/theme.css";
-import "@/app/icones.css";
-import Vivant from "@/components/anime/Vivant";
 import Bulles from "@/components/Bulles";
 import { brancherIA } from "@/lib/atelier/cerveau";
 import { brancherLecteur } from "@/lib/atelier/documents";
 import { CONSIGNE_DOC } from "@/lib/atelier/documents-regles";
 import { brancherVoix } from "@/lib/atelier/voix";
 
-const PAGES: Record<string, any> = { accueil: Accueil, "fonctionnalites-et-tarifs": Tarifs, connexion: Connexion, inscription: Inscription, "creer-mon-garage": CreerGarage, direction: Direction, collaborateur: Collaborateur, suivi: Suivi, "rendez-vous": RendezVous, vitrine: Vitrine, "espace-atelio": EspaceAtelio, atelier: Atelier, comptoir: Comptoir };
+const PAGES: Record<string, any> = { accueil: Accueil, "fonctionnalites-et-tarifs": Accueil, connexion: Connexion, inscription: Inscription, "creer-mon-garage": CreerGarage, direction: Direction, collaborateur: Collaborateur, suivi: Suivi, "rendez-vous": RendezVous, vitrine: Vitrine, "espace-atelio": EspaceAtelio, atelier: Atelier, comptoir: Comptoir };
 const w = window as any;
 
 /* ---- L'IA et la voix passent par le compte Claude du visiteur, après son accord ---- */
@@ -83,6 +80,6 @@ function Site() {
     return () => { removeEventListener("click", clic); removeEventListener("hashchange", retour); removeEventListener("popstate", retour); };
   }, []);
   useEffect(() => { if (ancre) document.querySelector(ancre)?.scrollIntoView(); }, [vue]);
-  return h(Fragment, null, h(PAGES[vue.p], { key: vue.k }), h(Bulles), h(Vivant));
+  return h(Fragment, null, h(PAGES[vue.p], { key: vue.k }), h(Bulles));
 }
 createRoot(document.getElementById("app")!).render(h(Site));
