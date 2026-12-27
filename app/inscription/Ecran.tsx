@@ -4,7 +4,7 @@
 // On peut maintenant le modifier à la main : c'est du React normal.
 import { Fragment } from "react";
 import { DCLogic, sx, list } from "@/lib/dc";
-import { Mots, Pastille } from "@/components/anime";
+import { Pastille } from "@/components/anime";
 import AppelDemarrage from "@/components/AppelDemarrage";
 import ChoixActivite from "@/components/ChoixActivite";
 
@@ -30,7 +30,7 @@ export default class Ecran extends Component {
         {" "}
         <div style={{ "flex": "1 1 560px", "minWidth": "0", "padding": "32px 56px 48px", "boxSizing": "border-box", "display": "flex", "flexDirection": "column" }}>
           {" "}
-          <a href="/fonctionnalites-et-tarifs" style={{ "display": "flex", "alignItems": "center", "gap": "12px", "color": "var(--texte)", "textDecoration": "none", "alignSelf": "flex-start" }}>
+          <a href="/" style={{ "display": "flex", "alignItems": "center", "gap": "12px", "color": "var(--texte)", "textDecoration": "none", "alignSelf": "flex-start" }}>
             <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Atelio" style={{ "flex": "none", "display": "block" }}>
               <circle cx="20" cy="20" r="18" fill="none" stroke="var(--laiton)" strokeWidth="2"></circle>
               <path d="M12.5 29 L20 11.5 L27.5 29" fill="none" stroke="var(--laiton)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"></path>
@@ -58,7 +58,7 @@ export default class Ecran extends Component {
               </div>
               {" "}
               <h1 style={{ "margin": "0 0 8px", "fontFamily": "Archivo", "fontWeight": "800", "fontSize": "38px", "lineHeight": "1.08" }}>
-                <Mots>{v.title}</Mots>
+                {v.title}
               </h1>
               {" "}
               <p style={{ "margin": "0 0 24px", "fontSize": "16px", "color": "var(--texte-2)" }}>
@@ -193,7 +193,7 @@ export default class Ecran extends Component {
               </div>
               {" "}
               <h1 style={{ "margin": "0 0 8px", "fontFamily": "Archivo", "fontWeight": "800", "fontSize": "36px" }}>
-                <Mots>{"Bienvenue dans Atelio"}</Mots>
+                {"Bienvenue dans Atelio"}
               </h1>
               {" "}
               <p style={{ "margin": "0 0 22px", "fontSize": "16px", "color": "var(--texte-2)" }}>
@@ -213,92 +213,6 @@ export default class Ecran extends Component {
           {" "}
         </div>
         {" "}
-        <aside style={{ "flex": "1 1 520px", "minWidth": "0", "margin": "16px", "borderRadius": "32px", "background": "linear-gradient(160deg,var(--vert-doux) 0%,var(--vert-doux) 45%,var(--laiton-doux) 100%)", "position": "relative", "overflow": "hidden", "minHeight": "860px", "padding": "56px 48px", "boxSizing": "border-box" }}>
-          {" "}
-          <p style={{ "margin": "0 0 10px", "fontFamily": "'IBM Plex Mono', monospace", "fontSize": "12px", "letterSpacing": ".14em", "textTransform": "uppercase", "color": "var(--vert)" }}>
-            {"Ce qui vous attend"}
-          </p>
-          {" "}
-          <h2 style={{ "margin": "0", "fontFamily": "Archivo", "fontWeight": "800", "fontSize": "36px", "lineHeight": "1.1", "maxWidth": "460px" }}>
-            {"Moins de téléphone, plus de mécanique."}
-          </h2>
-          {" "}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className="image-atelier" src="/atelier/plan/apercu.webp" alt="" style={{ "left": "-6%", "top": "190px", "width": "118%" }} />
-          {" "}
-          <div style={{ "position": "absolute", "left": "0", "right": "0", "top": "470px", "height": "330px" }}>
-            {" "}
-            <div className="notif" style={{ "position": "absolute", "left": "48px", "top": "0", "display": "flex", "alignItems": "center", "gap": "12px", "background": "var(--carte)", "border": "1px solid var(--trait)", "borderRadius": "16px", "padding": "12px 16px", "boxShadow": "0 20px 40px -18px rgba(0,0,0,.28)", "minWidth": "230px" }}>
-              <span style={{ "width": "38px", "height": "38px", "borderRadius": "12px", "background": "var(--carte)", "color": "var(--texte)", "display": "flex", "alignItems": "center", "justifyContent": "center", "flex": "none" }}>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M17 6.5a6 6 0 1 0 0 11"></path>
-                  <path d="M4 10h9M4 14h9"></path>
-                </svg>
-              </span>
-              <span>
-                <strong style={{ "display": "block", "fontSize": "14px", "fontWeight": "600" }}>
-                  {"Facture payée"}
-                </strong>
-                <span style={{ "fontSize": "12px", "color": "var(--texte-3)" }}>
-                  {"2 500 € par carte · reçu envoyé"}
-                </span>
-              </span>
-            </div>
-            {" "}
-            <div className="notif" style={{ "position": "absolute", "right": "48px", "top": "70px", "display": "flex", "alignItems": "center", "gap": "12px", "background": "var(--carte)", "border": "1px solid var(--trait)", "borderRadius": "16px", "padding": "12px 16px", "boxShadow": "0 20px 40px -18px rgba(0,0,0,.28)", "minWidth": "230px" }}>
-              <span style={{ "width": "38px", "height": "38px", "borderRadius": "12px", "background": "var(--carte)", "color": "var(--texte)", "display": "flex", "alignItems": "center", "justifyContent": "center", "flex": "none" }}>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M5 16l1.5-5h11L19 16"></path>
-                  <rect x="3" y="16" width="18" height="4" rx="1"></rect>
-                  <circle cx="7" cy="20" r="1.4"></circle>
-                  <circle cx="17" cy="20" r="1.4"></circle>
-                </svg>
-              </span>
-              <span>
-                <strong style={{ "display": "block", "fontSize": "14px", "fontWeight": "600" }}>
-                  {"Voiture prête"}
-                </strong>
-                <span style={{ "fontSize": "12px", "color": "var(--texte-3)" }}>
-                  {"SMS envoyé au client"}
-                </span>
-              </span>
-            </div>
-            {" "}
-            <div className="notif" style={{ "position": "absolute", "left": "80px", "top": "160px", "display": "flex", "alignItems": "center", "gap": "12px", "background": "var(--carte)", "border": "1px solid var(--trait)", "borderRadius": "16px", "padding": "12px 16px", "boxShadow": "0 20px 40px -18px rgba(0,0,0,.28)", "minWidth": "230px" }}>
-              <span style={{ "width": "38px", "height": "38px", "borderRadius": "12px", "background": "var(--carte)", "color": "var(--texte)", "display": "flex", "alignItems": "center", "justifyContent": "center", "flex": "none" }}>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M4 20l4-1 11-11-3-3L5 16z"></path>
-                </svg>
-              </span>
-              <span>
-                <strong style={{ "display": "block", "fontSize": "14px", "fontWeight": "600" }}>
-                  {"Devis signé"}
-                </strong>
-                <span style={{ "fontSize": "12px", "color": "var(--texte-3)" }}>
-                  {"acompte reçu en ligne"}
-                </span>
-              </span>
-            </div>
-            {" "}
-            <div className="notif" style={{ "position": "absolute", "right": "60px", "top": "240px", "display": "flex", "alignItems": "center", "gap": "12px", "background": "var(--carte)", "border": "1px solid var(--trait)", "borderRadius": "16px", "padding": "12px 16px", "boxShadow": "0 20px 40px -18px rgba(0,0,0,.28)", "minWidth": "230px" }}>
-              <span style={{ "width": "38px", "height": "38px", "borderRadius": "12px", "background": "var(--carte)", "color": "var(--texte)", "display": "flex", "alignItems": "center", "justifyContent": "center", "flex": "none" }}>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"></path>
-                </svg>
-              </span>
-              <span>
-                <strong style={{ "display": "block", "fontSize": "14px", "fontWeight": "600" }}>
-                  {"Nouvel avis 5 étoiles"}
-                </strong>
-                <span style={{ "fontSize": "12px", "color": "var(--texte-3)" }}>
-                  {"« Suivi parfait, photos à chaque étape »"}
-                </span>
-              </span>
-            </div>
-            {" "}
-          </div>
-          {" "}
-        </aside>
         {" "}
       </div>
       </>

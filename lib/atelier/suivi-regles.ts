@@ -1,5 +1,8 @@
 import { ARTICLES, JOURS } from "./donnees";
 
+/** `q` : ce qui est sur l'étagère, `reserve` : la part gardée pour un devis signé, `seuil` : alerte en dessous. */
+export type Piece = { nom: string; q: number; reserve: number; seuil: number };
+
 /**
  * Les actions faites par le responsable (commandes, relances, contrôles…), communes
  * à l'atelier et à l'espace Direction. Gardées dans ce navigateur, comme le planning.
@@ -10,27 +13,27 @@ export type Suivi = {
   relances: Record<string, boolean>;
   controles: Record<string, boolean>;
   rappels: Record<string, boolean>;
+  /** Le stock du garage. Absent : le stock d'exemple est affiché. */
+  pieces?: Piece[];
   conge: "attente" | "accepte" | "refuse";
 };
 
-/** Délai de livraison en jours et quantité à commander, par article. */
-export const REAPPRO: Record<string, [fournisseur: string, delai: number, quantite: number]> = {
-  "Liquide de frein DOT 4 (1 L)": ["Site de pièces", 2, 6],
-  "Plaquettes AV 4L": ["Spécialiste Renault", 3, 4],
-  "Disques abrasifs P180 (× 50)": ["Fournisseur peinture", 1, 3],
-};
-export type EtatArticle = { nom: string; prix: string; dispo: number; seuil: number; etat: "ok" | "bas" | "commande" | "recu"; livraison: number | null };
+/** Quantité à commander quand un article d'exemple est bas. Le magasin livre à la prochaine tournée : le lendemain. */
+const REAPPRO: Record<string, number> = { "Liquide de frein DOT 4 (1 L)": 6, "Plaquettes AV 4L": 4, "Disques abrasifs P180 (× 50)": 3 };
+const TOURNEE = 1;
+export const aReprendre = (nom: string, seuil: number) => REAPPRO[nom] ?? Math.max(seuil, 1);
+export const piecesDe = (s: Suivi): Piece[] => s.pieces ?? ARTICLES.map(([nom, , , q, reserve, seuil]) => ({ nom, q, reserve, seuil }));
+export type EtatArticle = { nom: string; dispo: number; reserve: number; seuil: number; etat: "ok" | "bas" | "commande" | "recu"; livraison: number | null };
 
-/** Le stock tel qu'il sera le jour affiché : une commande arrive après le délai du fournisseur. */
+/** Le stock tel qu'il sera le jour affiché : une commande arrive à la tournée suivante. */
 export function stock(s: Suivi, jour: number): EtatArticle[] {
-  return ARTICLES.map(([nom, , prix, q, reserve, seuil]) => {
+  return piecesDe(s).map(({ nom, q, reserve, seuil }) => {
     const libre = q - reserve;
     const cmd = s.commandes[nom];
-    const [, delai, quantite] = REAPPRO[nom] ?? ["", 2, seuil];
-    if (cmd === undefined) return { nom, prix, dispo: libre, seuil, etat: libre < seuil ? "bas" : "ok", livraison: null };
-    const livraison = cmd + delai;
-    if (livraison <= jour) return { nom, prix, dispo: libre + quantite, seuil, etat: "recu", livraison };
-    return { nom, prix, dispo: libre, seuil, etat: jour < cmd ? "bas" : "commande", livraison };
+    if (cmd === undefined) return { nom, reserve, dispo: libre, seuil, etat: libre < seuil ? "bas" : "ok", livraison: null };
+    const livraison = cmd + TOURNEE;
+    if (livraison <= jour) return { nom, reserve, dispo: libre + aReprendre(nom, seuil), seuil, etat: "recu", livraison };
+    return { nom, reserve, dispo: libre, seuil, etat: jour < cmd ? "bas" : "commande", livraison };
   });
 }
 export const livraisonsDuJour = (s: Suivi, jour: number) => stock(s, jour).filter((a) => a.livraison === jour).map((a) => a.nom);
@@ -55,6 +58,18 @@ export const RAPPELS: { id: string; nom: string; pourquoi: string }[] = [
   { id: "bernard", nom: "Bernard F.", pourquoi: "A noté 5 sur 10" },
   { id: "helene", nom: "Hélène D.", pourquoi: "Facture en retard, Golf en attente de pièces" },
 ];
+
+/** Lit une liste « nom ; quantité », une pièce par ligne (un tableur enregistré en CSV). La ligne de titres n'a pas de quantité : elle est ignorée. */
+export function lireListe(texte: string): { nom: string; q: number }[] {
+  const lignes = texte.replace(/^\uFEFF/, "").split(/\r?\n/).filter((x) => x.trim()).slice(0, 5000);
+  const sep = [";", "\t", ","].find((x) => lignes[0]?.includes(x));
+  if (!sep) return [];
+  return lignes.flatMap((x) => {
+    const c = [...x.matchAll(new RegExp(`(?:^|${sep})("(?:[^"]|"")*"|[^${sep}]*)`, "g"))].map((m) => m[1].replace(/^"|"$/g, "").replaceAll('""', '"').trim());
+    const q = c.slice(1).find((v) => /^\d{1,5}([.,]0+)?$/.test(v));
+    return c[0] && q ? [{ nom: c[0].slice(0, 80), q: parseInt(q, 10) }] : [];
+  });
+}
 
 /* ---- Horaires de la journée ---- */
 export const OUVERTURE = 7.5;

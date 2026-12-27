@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Ouverture } from "@/components/anime";
 import CompteClient from "./CompteClient";
 import Ecran from "./Ecran";
 
@@ -8,5 +9,5 @@ import Ecran from "./Ecran";
 export default function Entree() {
   const [code, setCode] = useState<string | null>();
   useEffect(() => setCode(new URLSearchParams(location.search).get("code")), []);
-  return code === undefined ? null : code === null ? <Ecran /> : <CompteClient code={code} />;
+  return <><Ouverture cle="client" texte="On retrouve votre voiture" />{code === undefined ? null : code === null ? <Ecran /> : <CompteClient code={code} />}</>;
 }

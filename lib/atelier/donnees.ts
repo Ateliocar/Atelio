@@ -199,4 +199,3 @@ export const ARTICLES: [string, string, string, number, number, number, string][
   ["Apprêt garnissant (1 L)", "Peinture", "38,00 €", 3, 0, 2, "or"],
   ["Disques abrasifs P180 (× 50)", "Consommable", "19,00 €", 1, 0, 2, "direct"],
 ];
-export const aCommander = () => ARTICLES.filter((a) => a[3] - a[4] < a[5]);

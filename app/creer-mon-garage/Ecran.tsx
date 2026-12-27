@@ -4,11 +4,12 @@
 // On peut maintenant le modifier à la main : c'est du React normal.
 import { Fragment } from "react";
 import { DCLogic, sx, list } from "@/lib/dc";
-import { Mots } from "@/components/anime";
+
 import Demarrage from "./Demarrage";
 
 
 class Component extends DCLogic {
+componentDidMount() { if (new URLSearchParams(location.search).has('complet')) this.setState({ complet: true }); }
 goStep(n) {
 this.setState({ step: n });
 const up = () => { try { window.scrollTo({ top: 0, behavior: 'smooth' }); document.querySelectorAll('*').forEach(el => { if (!el.closest('nav') && el.scrollTop > 0 && el.scrollHeight > el.clientHeight + 4) el.scrollTo({ top: 0, behavior: 'smooth' }); }); } catch (e) {} };
@@ -16,15 +17,17 @@ up(); setTimeout(up, 60);
 }
 constructor(p) {
 super(p);
-this.state = { step: 1, ponts: 3, cabines: 1, marbre: 1, places: 8, extra: 0,
+this.state = { step: 1, complet: false, ponts: 3, cabines: 1, marbre: 1, places: 8, extra: 0,
 br: { Renault: true, Citroën: true, Peugeot: true }, eq: { 'Poste à souder MIG': true, 'Soudure par points': true, 'Sableuse': true, 'Banc de géométrie': true, 'Four de cabine': true, 'Pistolets HVLP': true, 'Banc moteur': true, 'Valise de diagnostic': true, 'Pont élévateur 2 colonnes': true, 'Pont élévateur 4 colonnes': true, 'Machine à pneus': true, 'Équilibreuse': true, 'Chargeur-mainteneur de batteries': true, 'Fontaine de dégraissage': true, 'Presse hydraulique': true, 'Grue d’atelier': true }, eqCustom: [], eqDraft: '' };
 }
 renderVals() {
 const s = this.state;
 const T = ['Entreprise', 'Équipe', 'Atelier', 'Sous-traitants', 'Tarifs', 'Démarrage', 'Récapitulatif'];
 const TT = ['Votre entreprise', 'Votre équipe et ses compétences', 'Votre atelier et ses équipements', 'Vos sous-traitants', 'Vos tarifs et conditions', 'Votre démarrage', 'Récapitulatif'];
-const steps = T.map((t, i) => { const on = s.step === i + 1, done = s.step > i + 1;
-return { n: (done ? '✓ ' : '') + '0' + (i + 1), t, on, go: () => this.goStep(i + 1),
+// Quatre étapes suffisent pour commencer ; les trois autres s'ajoutent à la demande.
+const ordre = s.complet ? [1, 2, 3, 4, 5, 6, 7] : [1, 2, 5, 6], rang = Math.max(0, ordre.indexOf(s.step)), fin = ordre.length - 1;
+const steps = ordre.map((num, k) => { const i = num - 1, t = T[i]; const on = s.step === i + 1, done = k < rang;
+return { n: String(k + 1), t, on, go: () => this.goStep(i + 1),
 style: 'min-height: 52px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 2px; padding: 6px 12px; border-radius: 12px; font-size: 14px; font-weight: 600; text-align: left; border: 1.5px solid ' + (on ? 'var(--vert-trait)' : 'var(--trait)') + '; background: ' + (on ? 'var(--vert-doux)' : (done ? 'var(--creux)' : 'var(--carte)')) + '; color: ' + (on ? 'var(--vert)' : 'var(--texte)') }; });
 const chip = (on) => 'min-height: 44px; padding: 0 14px; border-radius: 22px; font-size: 14px; font-weight: 600; border: 1.5px solid ' + (on ? 'var(--vert-trait)' : 'var(--trait)') + '; background: ' + (on ? 'var(--vert-doux)' : 'var(--carte)') + '; color: ' + (on ? 'var(--vert)' : 'var(--texte-2)');
 const tog = (key, l) => ({ l, on: !!s[key][l], style: chip(!!s[key][l]), t: () => this.setState({ [key]: Object.assign({}, s[key], { [l]: !s[key][l] }) }) });
@@ -71,12 +74,11 @@ const demo = [
 { t: 'Peinture zone', how: '1,5 h × 65 € + ingrédients 32 € / h (Léa)', eur: '146 €' },
 { t: 'Pièces', how: 'joints, tôle, cire · 180 € + 15 %', eur: '207 €' }
 ];
-const pct = [30, 45, 60, 75, 88, 95, 100][s.step - 1];
-return { steps, stepNo: s.step, stepTitle: TT[s.step - 1], s1: s.step === 1, s2: s.step === 2, s3: s.step === 3, s4: s.step === 4, s5: s.step === 5, s6: s.step === 6, s7: s.step === 7,
-last: s.step === 7, notLast: s.step < 7, prev: () => this.goStep(Math.max(1, s.step - 1)), next: () => this.goStep(Math.min(7, s.step + 1)),
+return { steps, stepNo: rang + 1, stepNb: ordre.length, complet: s.complet, toutVoir: () => { this.setState({ complet: true }); this.goStep(3); }, stepTitle: TT[s.step - 1], s1: s.step === 1, s2: s.step === 2, s3: s.step === 3, s4: s.step === 4, s5: s.step === 5, s6: s.step === 6, s7: s.step === 7,
+last: rang === fin, notLast: rang < fin, first: rang === 0, prev: () => this.goStep(ordre[Math.max(0, rang - 1)]), next: () => this.goStep(ordre[Math.min(fin, rang + 1)]),
 brands, equip, eqGroups, neTxt: ne + ' équipements déclarés', eqDraft: s.eqDraft, eqType: (e) => this.setState({ eqDraft: e.target.value }),
 eqAdd: () => { const v = (s.eqDraft || '').trim(); if (!v) return; this.setState({ eqCustom: s.eqCustom.concat([v]), eq: Object.assign({}, s.eq, { [v]: true }), eqDraft: '' }); },
-staff, hours, addStaff: () => this.setState({ extra: s.extra + 1 }), counters, subs, recap, demo, pct };
+staff, hours, addStaff: () => this.setState({ extra: s.extra + 1 }), counters, subs, recap, demo };
 }
 }
 
@@ -91,7 +93,7 @@ export default class Ecran extends Component {
           {" "}
           <div style={{ "maxWidth": "1240px", "margin": "0 auto", "padding": "18px 32px", "display": "flex", "flexWrap": "wrap", "alignItems": "center", "justifyContent": "space-between", "gap": "16px" }}>
             {" "}
-            <a href="/fonctionnalites-et-tarifs" style={{ "display": "flex", "alignItems": "center", "gap": "12px", "color": "var(--texte)", "textDecoration": "none" }}>
+            <a href="/" style={{ "display": "flex", "alignItems": "center", "gap": "12px", "color": "var(--texte)", "textDecoration": "none" }}>
               {" "}
               <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Atelio" style={{ "flex": "none", "display": "block" }}>
                 <circle cx="20" cy="20" r="18" fill="none" stroke="var(--laiton)" strokeWidth="2"></circle>
@@ -118,20 +120,18 @@ export default class Ecran extends Component {
           {" "}
         </header>
         {" "}
-        <section className="entete-atelier" style={{ "maxWidth": "1240px", "margin": "0 auto", "padding": "32px 32px 0" }}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="fond-entete" src="/atelier/plan/apercu.webp" alt="" />
+        <section style={{ "maxWidth": "1240px", "margin": "0 auto", "padding": "32px 32px 0" }}>
           {" "}
           <p style={{ "margin": "0 0 8px", "fontFamily": "'IBM Plex Mono', monospace", "fontSize": "13px", "letterSpacing": ".14em", "textTransform": "uppercase", "color": "var(--vert)" }}>
-            {"Créer mon garage · étape "}{v.stepNo}{" sur 7"}
+            {"Créer mon garage · étape "}{v.stepNo}{` sur ${v.stepNb}`}
           </p>
           {" "}
           <h1 style={{ "margin": "0", "fontFamily": "Archivo", "fontStretch": "118%", "fontWeight": "800", "fontSize": "40px" }}>
-            <Mots>{v.stepTitle}</Mots>
+            {v.stepTitle}
           </h1>
           {" "}
           <p style={{ "margin": "8px 0 22px", "fontSize": "16px", "color": "var(--texte-2)", "maxWidth": "760px" }}>
-            {"Plus votre profil est complet, plus les devis générés sont précis : temps, taux, sous-traitance et disponibilité de l'atelier."}
+            {"L’essentiel pour commencer. Tout se modifie ensuite dans les réglages."}
           </p>
           {" "}
           <nav aria-label="Étapes" style={{ "display": "grid", "gridTemplateColumns": "repeat(auto-fit, minmax(min(100%, 150px), 1fr))", "gap": "6px" }}>
@@ -664,21 +664,21 @@ export default class Ecran extends Component {
             <div style={{ "display": "flex", "justifyContent": "space-between", "gap": "12px", "marginTop": "28px", "borderTop": "1px solid var(--trait)", "paddingTop": "20px" }}>
               {" "}
               <button type="button" onClick={v.prev} style={{ "minHeight": "46px", "padding": "0 20px", "borderRadius": "10px", "border": "1px solid var(--trait-fort)", "background": "var(--carte)", "fontSize": "15px", "fontWeight": "600", "color": "var(--texte-2)" }}>
-                {"← Précédent"}
+                {"Retour"}
               </button>
               {" "}
               {v.notLast ? (
                 <>
-                <button type="button" onClick={v.next} style={{ "minHeight": "46px", "padding": "0 22px", "borderRadius": "10px", "border": "0", "background": "var(--relief)", "color": "var(--texte)", "fontSize": "15px", "fontWeight": "600" }}>
-                  {"Suivant →"}
+                <button type="button" onClick={v.next} style={{ "minHeight": "46px", "padding": "0 22px", "borderRadius": "10px", "border": "0", "background": "var(--plein)", "color": "var(--sur-plein)", "fontSize": "15px", "fontWeight": "600" }}>
+                  {"Continuer"}
                 </button>
                 </>
               ) : null}
               {" "}
               {v.last ? (
                 <>
-                <a href="/direction" style={{ "display": "inline-flex", "alignItems": "center", "minHeight": "46px", "padding": "0 22px", "borderRadius": "10px", "background": "var(--laiton)", "color": "var(--sur-plein)", "fontSize": "15px", "fontWeight": "600", "textDecoration": "none" }}>
-                  {"Ouvrir mon tableau de bord →"}
+                <a href="/direction" style={{ "display": "inline-flex", "alignItems": "center", "minHeight": "46px", "padding": "0 22px", "borderRadius": "10px", "background": "var(--plein)", "color": "var(--sur-plein)", "fontSize": "15px", "fontWeight": "600", "textDecoration": "none" }}>
+                  {"Ouvrir mon garage"}
                 </a>
                 </>
               ) : null}
@@ -687,39 +687,7 @@ export default class Ecran extends Component {
             {" "}
           </div>
           {" "}
-          <aside style={{ "flex": "1 1 300px", "minWidth": "0", "background": "var(--vert-doux)", "color": "var(--texte)", "borderRadius": "18px", "padding": "24px" }}>
-            {" "}
-            <div style={{ "fontFamily": "'IBM Plex Mono', monospace", "fontSize": "12px", "letterSpacing": ".12em", "textTransform": "uppercase", "color": "var(--laiton)" }}>
-              {"Profil complété"}
-            </div>
-            {" "}
-            <div style={{ "fontFamily": "Archivo", "fontStretch": "115%", "fontWeight": "800", "fontSize": "40px", "margin": "6px 0 10px" }}>
-              {v.pct}{" %"}
-            </div>
-            {" "}
-            <div style={{ "height": "6px", "background": "var(--relief)", "borderRadius": "20px", "overflow": "hidden", "marginBottom": "18px" }}>
-              <div style={sx(`width: ${v.pct ?? ""}%; height: 100%; background: var(--laiton)`)}></div>
-            </div>
-            {" "}
-            <div style={{ "fontSize": "14px", "fontWeight": "600", "marginBottom": "8px" }}>
-              {"Ce que ça sert dans le devis"}
-            </div>
-            {" "}
-            <div style={{ "fontSize": "14px", "lineHeight": "1.7", "color": "var(--texte-3)" }}>
-              {"Équipe → bon taux par tâche"}
-              <br />
-              {"Ponts et cabines → date de début"}
-              <br />
-              {"Équipements → fait maison ou sous-traité"}
-              <br />
-              {"Sous-traitants → prix et délais réels"}
-              <br />
-              {"Tarifs et coefficients → montant final"}
-              <br />
-              {"Assurances → mention sur le devis"}
-            </div>
-            {" "}
-          </aside>
+          {v.complet ? null : <p style={{ "flex": "1 1 100%", "margin": 0 }}><button type="button" onClick={v.toutVoir} style={{ "minHeight": "44px", "padding": 0, "border": 0, "background": "none", "color": "var(--texte-2)", "fontSize": "15px", "textDecoration": "underline" }}>Ajouter aussi mes équipements et mes sous-traitants</button></p>}
           {" "}
         </main>
         {" "}

@@ -4,7 +4,7 @@
 // On peut maintenant le modifier à la main : c'est du React normal.
 import { Fragment } from "react";
 import { DCLogic, sx, list } from "@/lib/dc";
-import { CoeurLiquide, Mots, Pastille } from "@/components/anime";
+import { CoeurLiquide, Pastille } from "@/components/anime";
 import { notifier } from "@/lib/bulles";
 
 
@@ -36,7 +36,7 @@ const MED = [
 ['at', 'Instagram', 'L’équipe au salon Rétromobile', '1 / 1', false]];
 const TABS = [['all', 'Tout'], ['ba', 'Avant / après'], ['vid', 'Vidéos'], ['at', 'L’atelier']];
 const tabs = TABS.map(([k, l]) => { const on = s.tab === k; return { l, on, bd: on ? 'var(--vert-trait)' : 'var(--trait-fort)', bg: on ? 'var(--plein)' : 'var(--carte)', fg: on ? 'var(--sur-plein)' : 'var(--texte-2)', go: () => this.setState({ tab: k }) }; });
-const media = MED.filter(m => s.tab === 'all' || m[0] === s.tab).map(m => ({ src: m[1], cbg: SRC[m[1]], t: m[2], ar: m[3], vid: m[4] }));
+const media = MED.filter(m => s.tab === 'all' || m[0] === s.tab).map(m => ({ src: m[1], cbg: SRC[m[1]], cfg: /^#|rouge/.test(SRC[m[1]]) ? '#fff' : 'var(--texte)', t: m[2], ar: m[3], vid: m[4] }));
 const services = [
 { t: 'Restauration complète', d: 'Retour à l’état d’origine, dans le respect de l’authenticité.', ic: 'M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z' },
 { t: 'Mécanique', d: 'Moteur, boîte, freins, trains roulants, allumage.', ic: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1' },
@@ -127,7 +127,7 @@ export default class Ecran extends Component {
         {" "}
         <section id="haut" style={{ "maxWidth": "1300px", "margin": "0 auto", "padding": "18px 32px 0" }}>
           {" "}
-          <div style={{ "position": "relative", "borderRadius": "24px", "overflow": "hidden", "minHeight": "420px", "background": "linear-gradient(120deg,var(--panneau) 0%,var(--panneau) 45%,var(--laiton) 140%)" }}>
+          <div style={{ "position": "relative", "borderRadius": "24px", "overflow": "hidden", "minHeight": "420px", "background": "linear-gradient(120deg,var(--panneau) 0%,var(--panneau) 45%,var(--laiton-doux) 140%)" }}>
             {" "}
             <svg viewBox="0 0 1200 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style={{ "position": "absolute", "inset": "0", "width": "100%", "height": "100%", "opacity": ".22" }}>
               <g fill="none" stroke="var(--texte)" strokeWidth="2">
@@ -141,13 +141,13 @@ export default class Ecran extends Component {
             <div style={{ "position": "relative", "padding": "48px 48px 40px", "color": "var(--texte)", "maxWidth": "720px" }}>
               {" "}
               <div style={{ "display": "flex", "flexWrap": "wrap", "gap": "8px", "marginBottom": "18px" }}>
-                <span style={{ "background": "rgba(255,255,255,.16)", "borderRadius": "20px", "padding": "5px 12px", "fontSize": "13px", "fontWeight": "600" }}>
+                <span style={{ "background": "var(--carte)", "borderRadius": "20px", "padding": "5px 12px", "fontSize": "13px", "fontWeight": "600" }}>
                   {"✓ Atelier vérifié Atelio"}
                 </span>
-                <span style={{ "background": "rgba(255,255,255,.16)", "borderRadius": "20px", "padding": "5px 12px", "fontSize": "13px", "fontWeight": "600" }}>
+                <span style={{ "background": "var(--carte)", "borderRadius": "20px", "padding": "5px 12px", "fontSize": "13px", "fontWeight": "600" }}>
                   {"★ 4,7 · 18 avis vérifiés"}
                 </span>
-                <span style={{ "background": "rgba(255,255,255,.16)", "borderRadius": "20px", "padding": "5px 12px", "fontSize": "13px", "fontWeight": "600" }}>
+                <span style={{ "background": "var(--carte)", "borderRadius": "20px", "padding": "5px 12px", "fontSize": "13px", "fontWeight": "600" }}>
                   {"Répond en moins de 2 h"}
                 </span>
               </div>
@@ -157,7 +157,7 @@ export default class Ecran extends Component {
               </p>
               {" "}
               <h1 style={{ "margin": "0", "fontFamily": "Archivo", "fontWeight": "640", "fontSize": "52px", "lineHeight": "1.05", "color": "var(--texte)" }}>
-                <Mots>{"Les voitures françaises d’hier, remises en route avec soin."}</Mots>
+                {"Les voitures françaises d’hier, remises en route avec soin."}
               </h1>
               {" "}
               <p style={{ "margin": "16px 0 0", "fontSize": "17px", "lineHeight": "1.55", "color": "var(--texte)" }}>
@@ -165,10 +165,10 @@ export default class Ecran extends Component {
               </p>
               {" "}
               <div style={{ "display": "flex", "flexWrap": "wrap", "gap": "10px", "marginTop": "24px" }}>
-                <a href="/rendez-vous" style={{ "display": "inline-flex", "alignItems": "center", "minHeight": "50px", "padding": "0 22px", "borderRadius": "14px", "background": "var(--laiton)", "color": "var(--sur-plein)", "textDecoration": "none", "fontWeight": "700" }}>
+                <a href="/rendez-vous" style={{ "display": "inline-flex", "alignItems": "center", "minHeight": "50px", "padding": "0 22px", "borderRadius": "14px", "background": "var(--plein)", "color": "var(--sur-plein)", "textDecoration": "none", "fontWeight": "700" }}>
                   {"Prendre rendez-vous"}
                 </a>
-                <a href="#realisations" style={{ "display": "inline-flex", "alignItems": "center", "minHeight": "50px", "padding": "0 22px", "borderRadius": "14px", "border": "1.5px solid rgba(255,255,255,.6)", "color": "var(--texte)", "textDecoration": "none", "fontWeight": "600" }}>
+                <a href="#realisations" style={{ "display": "inline-flex", "alignItems": "center", "minHeight": "50px", "padding": "0 22px", "borderRadius": "14px", "border": "1.5px solid var(--trait-fort)", "color": "var(--texte)", "textDecoration": "none", "fontWeight": "600" }}>
                   {"Voir nos réalisations"}
                 </a>
                 <CoeurLiquide nom="Garder cet atelier en favori" texte={["Garder en favori", "En favori"]} auClic={(oui) => notifier({ titre: "Atelier Rétro Mécanique", texte: oui ? "L’atelier est dans vos favoris." : "L’atelier n’est plus dans vos favoris." })} />
@@ -176,7 +176,7 @@ export default class Ecran extends Component {
               {" "}
             </div>
             {" "}
-            <p style={{ "position": "absolute", "right": "18px", "bottom": "14px", "margin": "0", "fontSize": "12px", "color": "rgba(255,255,255,.75)" }}>
+            <p style={{ "position": "absolute", "right": "18px", "bottom": "14px", "margin": "0", "fontSize": "12px", "color": "var(--texte-3)" }}>
               {"Photo de couverture choisie par l’atelier"}
             </p>
             {" "}
@@ -292,7 +292,7 @@ export default class Ecran extends Component {
               <div style={{ "position": "relative", "height": "400px", "borderRadius": "20px", "overflow": "hidden", "background": "var(--trait-fort)" }}>
                 {" "}
                 <div style={{ "position": "absolute", "inset": "0", "background": "repeating-linear-gradient(135deg,var(--trait-fort) 0 10px,var(--trait-fort) 10px 20px)", "display": "flex", "alignItems": "flex-start", "justifyContent": "flex-start", "padding": "14px" }}>
-                  <span style={{ "background": "var(--rouge-plein)", "color": "var(--texte)", "borderRadius": "8px", "padding": "4px 10px", "fontSize": "12px", "fontWeight": "700" }}>
+                  <span style={{ "background": "var(--rouge-plein)", "color": "#fff", "borderRadius": "8px", "padding": "4px 10px", "fontSize": "12px", "fontWeight": "700" }}>
                     {"AVANT · "}{v.proj?.before}
                   </span>
                 </div>
@@ -380,7 +380,7 @@ export default class Ecran extends Component {
             {list(v.media).map((m: any, __i: number) => (
               <Fragment key={__i}>
               <div className="ph" style={sx(`position: relative; aspect-ratio: ${m?.ar ?? ""}; border-radius: 16px; overflow: hidden`)}>
-                <span style={sx(`position: absolute; left: 10px; top: 10px; background: ${m?.cbg ?? ""}; color: var(--texte); border-radius: 8px; padding: 3px 8px; font-size: 11px; font-weight: 700`)}>
+                <span style={sx(`position: absolute; left: 10px; top: 10px; background: ${m?.cbg ?? ""}; color: ${m?.cfg ?? ""}; border-radius: 8px; padding: 3px 8px; font-size: 11px; font-weight: 700`)}>
                   {m?.src}
                 </span>
                 {m?.vid ? (
@@ -593,7 +593,7 @@ export default class Ecran extends Component {
                   {"Choisissez un créneau libre en ligne : l’atelier vous confirme le rendez-vous."}
                 </p>
               </div>
-              <a href="/rendez-vous" style={{ "display": "inline-flex", "alignItems": "center", "justifyContent": "center", "minHeight": "50px", "borderRadius": "14px", "background": "var(--laiton)", "color": "var(--sur-plein)", "textDecoration": "none", "fontWeight": "700" }}>
+              <a href="/rendez-vous" style={{ "display": "inline-flex", "alignItems": "center", "justifyContent": "center", "minHeight": "50px", "borderRadius": "14px", "background": "var(--plein)", "color": "var(--sur-plein)", "textDecoration": "none", "fontWeight": "700" }}>
                 {"Prendre rendez-vous"}
               </a>
             </div>

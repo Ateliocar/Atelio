@@ -4,7 +4,7 @@
 // On peut maintenant le modifier à la main : c'est du React normal.
 import { Fragment } from "react";
 import { DCLogic, sx, list } from "@/lib/dc";
-import { Mots } from "@/components/anime";
+
 
 
 class Component extends DCLogic {
@@ -46,7 +46,7 @@ export default class Ecran extends Component {
         <main style={{ "maxWidth": "1240px", "margin": "0 auto", "padding": "36px 32px 80px" }}>
           {" "}
           <h1 style={{ "margin": "0 0 6px", "fontFamily": "Archivo", "fontWeight": "800", "fontSize": "38px" }}>
-            <Mots>{"Satisfaction des garages abonnés"}</Mots>
+            {"Satisfaction des garages abonnés"}
           </h1>
           {" "}
           <p style={{ "margin": "0 0 22px", "fontSize": "16px", "color": "var(--texte-2)", "maxWidth": "820px", "lineHeight": "1.55" }}>
@@ -251,7 +251,7 @@ export default class Ecran extends Component {
           </div>
           {" "}
           <h2 style={{ "margin": "0 0 10px", "fontSize": "18px", "fontWeight": "600" }}>
-            {"Par formule"}
+            {"Par abonnement"}
           </h2>
           {" "}
           <div style={{ "overflowX": "auto", "background": "var(--carte)", "border": "1px solid var(--trait)", "borderRadius": "20px", "boxShadow": "0 1px 2px rgba(0,0,0,.03), 0 18px 40px -22px rgba(0,0,0,.16)" }}>
@@ -259,7 +259,7 @@ export default class Ecran extends Component {
               <thead>
                 <tr>
                   <th>
-                    {"Formule"}
+                    {"Abonnement"}
                   </th>
                   <th>
                     {"Garages"}
@@ -278,59 +278,40 @@ export default class Ecran extends Component {
               <tbody>
                 <tr>
                   <td style={{ "fontWeight": "600" }}>
-                    {"Essentiel"}
+                    {"Atelio"}
                   </td>
                   <td>
-                    {"14"}
+                    {"38"}
                   </td>
                   <td>
                     <strong>
-                      {"+38"}
+                      {"+49"}
                     </strong>
                   </td>
                   <td>
-                    {"84 %"}
+                    {"88 %"}
                   </td>
                   <td style={{ "fontSize": "13px", "color": "var(--texte-2)" }}>
-                    {"Veut le stock sans passer en Pro"}
+                    {"Commande des pièces très appréciée"}
                   </td>
                 </tr>
                 <tr>
                   <td style={{ "fontWeight": "600" }}>
-                    {"Pro"}
+                    {"Atelio avec téléphones"}
                   </td>
                   <td>
-                    {"29"}
-                  </td>
-                  <td>
-                    <strong>
-                      {"+55"}
-                    </strong>
-                  </td>
-                  <td>
-                    {"91 %"}
-                  </td>
-                  <td style={{ "fontSize": "13px", "color": "var(--texte-2)" }}>
-                    {"Fournisseurs reliés très appréciés"}
-                  </td>
-                </tr>
-                <tr>
-                  <td style={{ "fontWeight": "600" }}>
-                    {"Atelier+"}
-                  </td>
-                  <td>
-                    {"6"}
+                    {"11"}
                   </td>
                   <td>
                     <strong>
-                      {"+50"}
+                      {"+40"}
                     </strong>
                   </td>
                   <td>
-                    {"89 %"}
+                    {"85 %"}
                   </td>
                   <td style={{ "fontSize": "13px", "color": "var(--texte-2)" }}>
-                    {"Demande un export paie plus détaillé"}
+                    {"Téléphones prêts dès le premier jour"}
                   </td>
                 </tr>
                 <tr>

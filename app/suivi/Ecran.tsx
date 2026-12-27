@@ -4,23 +4,21 @@
 // On peut maintenant le modifier à la main : c'est du React normal.
 import { Fragment } from "react";
 import { DCLogic, sx, list } from "@/lib/dc";
-import { CoeurLiquide, Mots } from "@/components/anime";
 import BoutonJustificatif from "@/components/comptoir/BoutonJustificatif";
 import { notifier } from "@/lib/bulles";
 
 
-const NOUVELLES = ["Étape terminée : les roulements arrière sont remplacés.", "3 nouvelles photos de votre voiture.", "La facture F-090 est à régler en ligne.", "Un nouveau devis attend votre signature."];
-const rappelerNotifications = () => NOUVELLES.slice(1).forEach((texte, i) => setTimeout(() => notifier({ titre: "Atelier Rétro Mécanique", texte, duree: 9000 }), i * 650));
+const PRETE = "Un devis attend votre accord.";
 
 class Component extends DCLogic {
-componentDidMount() { this.arrivee = setTimeout(() => notifier({ titre: "Atelier Rétro Mécanique", texte: NOUVELLES[3], duree: 9000 }), 1800); }
+componentDidMount() { this.arrivee = setTimeout(() => notifier({ titre: "Atelier Rétro Mécanique", texte: PRETE, duree: 7000 }), 1800); }
 componentWillUnmount() { clearTimeout(this.arrivee); }
 constructor(p) {
 super(p);
-this.state = { dec: {}, paid: {}, payOpen: null, just: null, method: 'cb', draft: '', msgs: [
+this.state = { onglet: 'suivi', dec: {}, paid: {}, payOpen: null, just: null, method: 'cb', draft: '', msgs: [
 { me: false, d: '4 déc.', t: 'Bonjour, en découpant le bas de caisse on a trouvé le plancher arrière droit percé. Photos ajoutées, je vous envoie un devis.' },
 { me: true, d: '4 déc.', t: 'Merci. C’est grave ? On peut attendre le printemps ?' },
-{ me: false, d: '5 déc.', t: 'Déconseillé : c’est structurel. Le devis est dans « À valider ». Les cylindres de roue étaient aussi grippés, on les a remplacés.' }
+{ me: false, d: '5 déc.', t: 'Déconseillé : c’est structurel. Le devis est à valider dans « Ma voiture ». Les cylindres de roue étaient aussi grippés, on les a remplacés.' }
 ] };
 }
 renderVals() {
@@ -62,8 +60,8 @@ const dueNow = s.paid.f090 ? 0 : 312;
 const ST = [['Freins arrière, flexibles et purge', 2, 'Terminé · 12 oct.'], ['Entretien moteur', 2, 'Terminé · 19 oct.'], ['Amortisseurs', 2, 'Terminé · 9 nov.'], ['Pneumatiques', 2, 'Terminé · 16 nov.'], ['Roulements des bras arrière', 2, 'Terminé · 3 déc.'], ['Bas de caisse : soudure', 1, 'En cours'], ['Plancher arrière droit', 0, 'Attend votre accord'], ['Passages de roue, électricité, intérieur', 0, 'À venir']];
 const steps = ST.map(x => ({ t: x[0], info: x[2], ring: x[1] ? 'var(--vert)' : 'var(--texte)', fill: x[1] === 2 ? 'var(--vert)' : (x[1] === 1 ? 'var(--creux)' : 'var(--carte)'), weight: x[1] === 1 ? 600 : 400 }));
 const msgs = s.msgs.map(m => ({ ...m, who: m.me ? 'Vous' : 'Atelier', side: m.me ? 'flex-end' : 'flex-start', bg: m.me ? 'var(--vert-doux)' : 'var(--creux)', fg: m.me ? 'var(--vert)' : 'var(--texte)' }));
-return { pays, methods, isCard: s.method === 'cb', isWire: s.method === 'wire', isThree: s.method === 'three', closePay: () => this.setState({ payOpen: null }), dueNow: fmt(dueNow), dueCol: dueNow ? 'var(--rouge)' : 'var(--vert)',
-avis: !!s.avis, openAvis: () => this.setState({ avis: true }), closeAvis: () => this.setState({ avis: false }), asks, steps, msgs, pending: A.filter(a => !s.dec[a.id]).length, validated: fmt(validated), waiting: fmt(waiting), draft: s.draft,
+return { onglet: s.onglet, onglets: [['suivi', 'Ma voiture'], ['paiements', 'Paiements'], ['messages', 'Messages']].map(([id, nom]) => ({ nom, on: s.onglet === id, go: () => this.setState({ onglet: id }) })), pays, methods, isCard: s.method === 'cb', isWire: s.method === 'wire', isThree: s.method === 'three', closePay: () => this.setState({ payOpen: null }), dueNow: fmt(dueNow), dueCol: dueNow ? 'var(--rouge)' : 'var(--vert)',
+asks, steps, msgs, pending: A.filter(a => !s.dec[a.id]).length, validated: fmt(validated), waiting: fmt(waiting), draft: s.draft,
 type: (e) => this.setState({ draft: e.target.value }),
 send: () => { if (!s.draft.trim()) return; this.setState({ msgs: s.msgs.concat([{ me: true, d: 'à l’instant', t: s.draft }]), draft: '' }); },
 photos: [{ t: 'Plancher AR droit', d: 'percé · 4 déc.' }, { t: 'Bas de caisse', d: 'après découpe · 4 déc.' }, { t: 'Cylindres', d: 'grippés · 5 déc.' }, { t: 'Train arrière', d: 'remonté · 3 déc.' }, { t: 'Roulements', d: 'usés · 30 nov.' }, { t: 'Arrivée', d: 'à l’atelier · 2 déc.' }] };
@@ -79,7 +77,7 @@ export default class Ecran extends Component {
         {" "}
         <header style={{ "background": "var(--vert-doux)", "color": "var(--texte)" }}>
           {" "}
-          <div style={{ "maxWidth": "1300px", "margin": "0 auto", "padding": "14px 32px", "display": "flex", "flexWrap": "wrap", "alignItems": "center", "justifyContent": "space-between", "gap": "16px" }}>
+          <div style={{ "maxWidth": "860px", "margin": "0 auto", "padding": "14px 32px", "display": "flex", "flexWrap": "wrap", "alignItems": "center", "justifyContent": "space-between", "gap": "16px" }}>
             {" "}
             <a href="/connexion" style={{ "display": "flex", "alignItems": "center", "gap": "12px", "color": "var(--texte)", "textDecoration": "none" }}>
               {" "}
@@ -91,40 +89,27 @@ export default class Ecran extends Component {
               </svg>
               {" "}
               <span style={{ "fontFamily": "Archivo", "fontStretch": "112%", "fontWeight": "700", "fontSize": "18px", "letterSpacing": ".04em", "textTransform": "uppercase" }}>
-                {"Mon garage"}
+                {"Atelier Rétro Mécanique"}
               </span>
               {" "}
             </a>
             {" "}
             <div style={{ "display": "flex", "alignItems": "center", "gap": "18px", "fontSize": "14px", "color": "var(--texte-3)" }}>
-              <button type="button" onClick={v.openAvis} style={{ "minHeight": "40px", "padding": "0 14px", "borderRadius": "20px", "border": "1px solid var(--trait)", "background": "transparent", "color": "var(--texte)", "fontSize": "13px", "fontWeight": "600" }}>
-                {"Donner mon avis"}
-              </button>
               <a className="on-dark" href="/rendez-vous" style={{ "color": "var(--sur-plein)", "background": "var(--plein)", "padding": "10px 16px", "borderRadius": "12px", "textDecoration": "none", "fontWeight": "600" }}>
                 {"Prendre rendez-vous"}
               </a>
-              <a href="/direction" style={{ "color": "var(--texte-3)" }}>
-                {"Voir côté atelier"}
-              </a>
-              <span style={{ "width": "36px", "height": "36px", "borderRadius": "50%", "background": "var(--vert-doux)", "color": "var(--texte)", "display": "flex", "alignItems": "center", "justifyContent": "center", "fontWeight": "600" }}>
-                {"M"}
-              </span>
             </div>
             {" "}
           </div>
           {" "}
         </header>
         {" "}
-        <section style={{ "maxWidth": "1300px", "margin": "0 auto", "padding": "32px 32px 0", "display": "flex", "flexWrap": "wrap", "justifyContent": "space-between", "alignItems": "end", "gap": "20px" }}>
+        <section style={{ "maxWidth": "860px", "margin": "0 auto", "padding": "32px 32px 0", "display": "flex", "flexWrap": "wrap", "justifyContent": "space-between", "alignItems": "end", "gap": "20px" }}>
           {" "}
           <div>
             {" "}
-            <p style={{ "margin": "0 0 8px", "fontFamily": "'IBM Plex Mono', monospace", "fontSize": "13px", "letterSpacing": ".14em", "textTransform": "uppercase", "color": "var(--vert)" }}>
-              {"Suivi client · compte gratuit"}
-            </p>
-            {" "}
             <h1 style={{ "margin": "0", "fontFamily": "Archivo", "fontStretch": "118%", "fontWeight": "800", "fontSize": "40px" }}>
-              <Mots>{"Super 5 Baccara"}</Mots>
+              {"Super 5 Baccara"}
             </h1>
             {" "}
             <p style={{ "margin": "6px 0 0", "fontSize": "15px", "color": "var(--texte-2)" }}>
@@ -132,7 +117,7 @@ export default class Ecran extends Component {
               <strong>
                 {"Atelier Rétro Mécanique"}
               </strong>
-              {" depuis le 2 déc. 2026 · Rénovation · livraison prévue le "}
+              {", livraison prévue le "}
               <strong>
                 {"18 déc."}
               </strong>
@@ -140,23 +125,11 @@ export default class Ecran extends Component {
             {" "}
           </div>
           {" "}
-          <button type="button" onClick={rappelerNotifications} style={{ "display": "inline-flex", "alignItems": "center", "gap": "9px", "minHeight": "44px", "padding": "0 16px", "border": "1px solid var(--trait-fort)", "borderRadius": "22px", "background": "var(--creux)", "color": "var(--texte)", "fontSize": "14px", "fontWeight": "600", "float": "right" }}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4" /></svg>
-              {"4 notifications"}
-            </button>
-          <BoutonJustificatif voiture="Super 5 Baccara" plaque="AB-123-CD" client="Marin B." />
-          {" "}
-          <span style={{ "display": "inline-flex", "alignItems": "center", "gap": "8px", "border": "1px solid var(--trait-fort)", "borderRadius": "20px", "padding": "8px 14px", "fontSize": "13px", "color": "var(--texte-2)" }}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-              <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"></path>
-              <circle cx="12" cy="12" r="3"></circle>
-            </svg>
-            {"Consultation seule · vous validez, le garage met à jour"}
-          </span>
-          {" "}
         </section>
         {" "}
-        <section style={{ "maxWidth": "1300px", "margin": "0 auto", "padding": "24px 32px 0" }}>
+        <nav className="onglets-client" aria-label="Mon compte">{v.onglets.map((o) => <button key={o.nom} type="button" aria-current={o.on ? "page" : undefined} onClick={o.go}>{o.nom}</button>)}</nav>
+        {v.onglet === "suivi" ? (
+        <section style={{ "maxWidth": "860px", "margin": "0 auto", "padding": "24px 32px 0" }}>
           {" "}
           <h2 style={{ "margin": "0 0 12px", "fontSize": "20px", "fontWeight": "600" }}>
             {"À valider "}
@@ -238,7 +211,7 @@ export default class Ecran extends Component {
                         </strong>
                       </div>
                       {" "}
-                      <button type="button" onClick={a?.sign} style={{ "minHeight": "46px", "borderRadius": "10px", "border": "0", "background": "var(--laiton)", "color": "var(--sur-plein)", "fontSize": "15px", "fontWeight": "600" }}>
+                      <button type="button" onClick={a?.sign} style={{ "minHeight": "46px", "borderRadius": "10px", "border": "0", "background": "var(--plein)", "color": "var(--sur-plein)", "fontSize": "15px", "fontWeight": "600" }}>
                         {"Signer et passer au paiement"}
                       </button>
                       {" "}
@@ -347,11 +320,13 @@ export default class Ecran extends Component {
           </div>
           {" "}
         </section>
+        ) : null}
         {" "}
-        <main style={{ "maxWidth": "1300px", "margin": "0 auto", "padding": "28px 32px 96px", "display": "flex", "flexWrap": "wrap", "gap": "24px", "alignItems": "flex-start" }}>
+        <main style={{ "maxWidth": "860px", "margin": "0 auto", "padding": "28px 32px 96px", "display": "flex", "flexWrap": "wrap", "gap": "24px", "alignItems": "flex-start" }}>
           {" "}
-          <div style={{ "flex": "999 1 640px", "minWidth": "0", "display": "flex", "flexDirection": "column", "gap": "24px" }}>
+          <div style={{ "flex": "999 1 640px", "minWidth": "0", "display": v.onglet === "messages" ? "none" : "flex", "flexDirection": "column", "gap": "24px" }}>
             {" "}
+            {v.onglet === "suivi" ? (
             <section style={{ "background": "var(--carte)", "border": "1px solid var(--trait)", "borderRadius": "16px", "padding": "22px" }}>
               {" "}
               <div style={{ "display": "flex", "flexWrap": "wrap", "justifyContent": "space-between", "gap": "10px", "marginBottom": "10px" }}>
@@ -367,7 +342,6 @@ export default class Ecran extends Component {
                 <div style={{ "width": "46%", "height": "100%", "background": "var(--vert-trait)" }}></div>
               </div>
               {" "}
-              <div style={{ "marginBottom": "16px" }}><CoeurLiquide nom="Remercier l’atelier" texte={["Remercier l’atelier", "Merci envoyé"]} auClic={(oui) => { if (oui && !this.state.merci) this.setState({ merci: true, msgs: this.state.msgs.concat([{ me: true, d: "à l’instant", t: "Merci pour votre travail !" }]) }); }} /></div>
               {list(v.steps).map((s: any, __i: number) => (
                 <Fragment key={__i}>
                 {" "}
@@ -389,7 +363,9 @@ export default class Ecran extends Component {
               ))}
               {" "}
             </section>
+            ) : null}
             {" "}
+            {v.onglet === "suivi" ? (
             <section style={{ "background": "var(--carte)", "border": "1px solid var(--trait)", "borderRadius": "16px", "padding": "22px" }}>
               {" "}
               <h2 style={{ "margin": "0 0 14px", "fontSize": "20px", "fontWeight": "600" }}>
@@ -414,7 +390,10 @@ export default class Ecran extends Component {
               </div>
               {" "}
             </section>
+            ) : null}
+            {v.onglet === "suivi" ? <section style={{ "background": "var(--carte)", "border": "1px solid var(--trait)", "borderRadius": "16px", "padding": "22px" }}><h2 style={{ "margin": "0 0 8px", "fontSize": "20px", "fontWeight": "600" }}>Carnet d’entretien</h2><p style={{ "margin": "0 0 16px", "fontSize": "15px", "color": "var(--texte-2)" }}>Tous les entretiens de votre voiture, à montrer le jour de la revente.</p><BoutonJustificatif voiture="Super 5 Baccara" plaque="AB-123-CD" client="Marin B." /></section> : null}
             {" "}
+            {v.onglet === "paiements" ? (
             <section style={{ "background": "var(--carte)", "border": "1px solid var(--trait)", "borderRadius": "16px", "padding": "22px" }}>
               {" "}
               <h2 style={{ "margin": "0 0 14px", "fontSize": "20px", "fontWeight": "600" }}>
@@ -453,7 +432,9 @@ export default class Ecran extends Component {
               </div>
               {" "}
             </section>
+            ) : null}
             {" "}
+            {v.onglet === "paiements" ? (
             <section id="paiements" style={{ "background": "var(--carte)", "border": "1px solid var(--trait)", "borderRadius": "16px", "padding": "22px" }}>
               {" "}
               <div style={{ "display": "flex", "flexWrap": "wrap", "justifyContent": "space-between", "alignItems": "baseline", "gap": "10px", "marginBottom": "6px" }}>
@@ -498,7 +479,7 @@ export default class Ecran extends Component {
                     {" "}
                     {p?.canPay ? (
                       <>
-                      <button type="button" onClick={p?.open} style={{ "minHeight": "44px", "padding": "0 18px", "borderRadius": "10px", "border": "0", "background": "var(--laiton)", "color": "var(--sur-plein)", "fontSize": "14px", "fontWeight": "700" }}>
+                      <button type="button" onClick={p?.open} style={{ "minHeight": "44px", "padding": "0 18px", "borderRadius": "10px", "border": "0", "background": "var(--plein)", "color": "var(--sur-plein)", "fontSize": "14px", "fontWeight": "700" }}>
                         {"Payer"}
                       </button>
                       </>
@@ -612,9 +593,11 @@ export default class Ecran extends Component {
               ))}
               {" "}
             </section>
+            ) : null}
             {" "}
           </div>
           {" "}
+          {v.onglet === "messages" ? (
           <aside style={{ "flex": "1 1 360px", "minWidth": "0", "background": "var(--carte)", "border": "1px solid var(--trait)", "borderRadius": "16px", "display": "flex", "flexDirection": "column" }}>
             {" "}
             <div style={{ "padding": "18px 20px", "borderBottom": "1px solid var(--trait)" }}>
@@ -657,40 +640,17 @@ export default class Ecran extends Component {
                 <input type="text" value={v.draft} onChange={v.type} placeholder="Écrire au garage…" style={{ "flex": "1", "minHeight": "46px", "border": "1px solid var(--trait-fort)", "borderRadius": "12px", "padding": "0 12px", "fontSize": "15px", "boxSizing": "border-box" }} />
               </label>
               {" "}
-              <button type="button" onClick={v.send} style={{ "minHeight": "46px", "padding": "0 16px", "borderRadius": "10px", "border": "0", "background": "var(--laiton)", "color": "var(--sur-plein)", "fontSize": "15px", "fontWeight": "600" }}>
+              <button type="button" onClick={v.send} style={{ "minHeight": "46px", "padding": "0 16px", "borderRadius": "10px", "border": "0", "background": "var(--plein)", "color": "var(--sur-plein)", "fontSize": "15px", "fontWeight": "600" }}>
                 {"Envoyer"}
               </button>
               {" "}
             </div>
             {" "}
           </aside>
+          ) : null}
           {" "}
         </main>
         {" "}
-        {v.avis ? (
-          <>
-          {" "}
-          <div role="dialog" aria-label="Donner mon avis" style={{ "position": "fixed", "right": "24px", "bottom": "24px", "width": "340px", "maxWidth": "calc(100% - 48px)", "background": "var(--carte)", "border": "1px solid var(--trait)", "borderRadius": "20px", "boxShadow": "0 24px 60px rgba(0,0,0,.25)", "padding": "20px", "zIndex": "40" }}>
-            {" "}
-            <div style={{ "display": "flex", "justifyContent": "space-between", "alignItems": "center" }}>
-              <strong>
-                {"Votre avis compte"}
-              </strong>
-              <button type="button" onClick={v.closeAvis} aria-label="Fermer" style={{ "width": "40px", "height": "40px", "border": "0", "background": "none", "fontSize": "18px" }}>
-                {"✕"}
-              </button>
-            </div>
-            {" "}
-            <textarea rows="3" aria-label="Votre avis" style={{ "width": "100%", "boxSizing": "border-box", "marginTop": "8px", "border": "1px solid var(--trait-fort)", "borderRadius": "16px", "padding": "10px", "fontSize": "14px" }} defaultValue={"Recevoir une notification quand une photo est ajoutée."} />
-            {" "}
-            <button type="button" onClick={v.closeAvis} style={{ "marginTop": "10px", "width": "100%", "minHeight": "44px", "borderRadius": "12px", "border": "0", "background": "var(--plein)", "color": "var(--sur-plein)", "fontWeight": "600" }}>
-              {"Envoyer"}
-            </button>
-            {" "}
-          </div>
-          {" "}
-          </>
-        ) : null}
         {" "}
       </div>
       </>

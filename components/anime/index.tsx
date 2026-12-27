@@ -5,9 +5,58 @@ import s from "./anime.module.css";
 
 const calme = () => typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** Un titre dont les mots se posent l'un après l'autre. */
+/** Marque un élément « en attente » tant qu'il est sous l'écran, puis le découvre au défilement. Sans JavaScript, il est visible. */
+export function useVu<T extends HTMLElement>() {
+  const el = useRef<T>(null);
+  useLayoutEffect(() => {
+    const e = el.current!;
+    if (calme() || e.getBoundingClientRect().top < innerHeight * 0.92) { e.dataset.vu = ""; return; }
+    e.dataset.attend = "";
+    const o = new IntersectionObserver(([x]) => {
+      if (!x.isIntersecting && x.boundingClientRect.top > 0) return;
+      delete e.dataset.attend;
+      e.dataset.vu = "";
+      o.disconnect();
+    }, { rootMargin: "0px 0px -12% 0px" });
+    o.observe(e);
+    return () => o.disconnect();
+  }, []);
+  return el;
+}
+
+/** Un bloc qui monte à sa place quand il arrive à l'écran. */
+export function Apparait({ children, delai = 0, className = "" }: { children: React.ReactNode; delai?: number; className?: string }) {
+  return <div ref={useVu<HTMLDivElement>()} className={`${s.apparait} ${className}`} style={delai ? { transitionDelay: `${delai}ms` } : undefined}>{children}</div>;
+}
+
+/** Un titre dont les mots se posent l'un après l'autre, quand il arrive à l'écran. */
 export function Mots({ children, delai = 0 }: { children: string; delai?: number }) {
-  return <span aria-label={children} role="text">{children.split(" ").map((m, i) => <span key={i} aria-hidden="true"><span className={s.mot} style={{ animationDelay: `${delai + i * 65}ms` }}>{m}</span> </span>)}</span>;
+  return <span ref={useVu<HTMLSpanElement>()} className={s.mots} aria-label={children} role="text">{children.split(" ").map((m, i) => <span key={i} aria-hidden="true"><span className={s.mot} style={{ animationDelay: `${delai + i * 65}ms` }}>{m}</span> </span>)}</span>;
+}
+
+/** L'ouverture : le logo se trace, l'aiguille monte, le nom s'élargit. Une fois par visite, et sans bloquer la page. */
+export function Ouverture({ cle, texte }: { cle: "site" | "garage" | "client"; texte: string }) {
+  const [la, setLa] = useState(true);
+  useLayoutEffect(() => {
+    const vu = `atelio-vu-${cle}`, passe = () => { try { return !!sessionStorage.getItem(vu); } catch { return false; } };
+    if (calme() || passe()) { setLa(false); return; }
+    const h = setTimeout(() => { setLa(false); try { sessionStorage.setItem(vu, "1"); } catch { /* rejouée à la page suivante */ } }, 1750);
+    return () => clearTimeout(h);
+  }, [cle]);
+  if (!la) return null;
+  return (
+    <div className={s.ouverture} data-cle={cle} role="status">
+      <svg width="84" height="84" viewBox="0 0 40 40" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <circle cx="20" cy="20" r="18" stroke="var(--laiton)" strokeWidth="1.6" pathLength="1" />
+        <path d="M12.5 29 L20 11.5 L27.5 29" stroke="var(--plein)" strokeWidth="3" pathLength="1" />
+        <path className={s.aiguille} d="M20 23.5 V14" stroke="var(--laiton)" strokeWidth="1.8" />
+        <circle className={s.axe} cx="20" cy="23.5" r="1.8" fill="var(--laiton)" />
+      </svg>
+      <b aria-hidden="true">Atelio</b>
+      <span>{texte}</span>
+      <i />
+    </div>
+  );
 }
 
 /** Un nombre qui monte jusqu'à sa valeur quand il apparaît. Garde le texte autour (« 38 420 € »). */

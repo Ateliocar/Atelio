@@ -9,6 +9,7 @@ import Monde, { voyager } from "@/components/plan/Monde";
 import type { Action } from "@/lib/atelier/actions";
 import { aVoir, chiffre, questions, signaux } from "@/lib/atelier/avoir";
 import { executer, interroger, type Tour } from "@/lib/atelier/cerveau";
+import { deposer as deposerFacture } from "@/lib/comptoir/factures";
 import { ACCEPTES, changerDocument, lireFichier, ranger, useDocuments } from "@/lib/atelier/documents";
 import { doute, enLigne, TYPES } from "@/lib/atelier/documents-regles";
 import { EQUIPE, JOURS, LIEUX, situation, voiture, type PosteId } from "@/lib/atelier/donnees";
@@ -189,6 +190,13 @@ export default function Ecran() {
       setLecture(f.name);
       try {
         const [{ lu, ia }] = await Promise.all([lireFichier(f, new AbortController().signal), pause(1500)]);
+        // Une facture de pièces va dans sa voiture, pas dans les papiers.
+        if (lu.type === "pieces") {
+          setVisee("pieces");
+          await voyager(monde.current, ACCUEIL, "pieces", true);
+          if (!deposerFacture(f.name, lu)) notifier({ titre: prenoms.pieces, salle: "pieces", texte: "Cette facture de pièces, c’est pour quelle voiture ?", duree: 20000, actions: [{ libelle: "Choisir", fort: true, faire: () => { setOrigine(null); setPanneau({ type: "rubrique", id: "stock" }); } }] });
+          continue;
+        }
         const d = ranger(f.name, lu, ia), avis = doute(d);
         setVisee(d.salle);
         await voyager(monde.current, ACCUEIL, d.salle, true);
@@ -200,8 +208,9 @@ export default function Ecran() {
         });
       } catch (e) {
         notifier({ titre: prenoms[ACCUEIL], salle: ACCUEIL, texte: e instanceof Error ? e.message : "Ce fichier n’a pas pu être ouvert." });
+      } finally {
+        setLecture(null);
       }
-      setLecture(null);
       await pause(500);
     }
     setTimeout(() => setVisee(null), 1500);
@@ -248,7 +257,7 @@ export default function Ecran() {
   ];
 
   return (
-    <div ref={page} className={s.page} data-dedans={!!ouverte} onPointerMove={eclairer} onPointerLeave={() => monde.current?.style.setProperty("--mo", "0")}
+    <div ref={page} data-nuit="page" className={s.page} data-dedans={!!ouverte} onPointerMove={eclairer} onPointerLeave={() => monde.current?.style.setProperty("--mo", "0")}
       onDragOver={(e) => { if (e.dataTransfer.types.includes("Files")) { e.preventDefault(); setSurvol(true); } }} onDragLeave={(e) => { if (!e.relatedTarget) setSurvol(false); }}
       onDrop={(e) => { e.preventDefault(); setSurvol(false); deposer([...e.dataTransfer.files]); }}>
       <input ref={fichier} type="file" hidden multiple accept={ACCEPTES} onChange={(e) => { deposer([...(e.target.files ?? [])]); e.target.value = ""; }} />
