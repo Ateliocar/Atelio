@@ -677,7 +677,7 @@ export default class Ecran extends Component {
               {" "}
               {v.last ? (
                 <>
-                <a href="/direction" style={{ "display": "inline-flex", "alignItems": "center", "minHeight": "46px", "padding": "0 22px", "borderRadius": "10px", "background": "var(--laiton)", "color": "var(--sur-plein)", "fontSize": "15px", "fontWeight": "600", "textDecoration": "none" }}>
+                <a href="/direction" style={{ "display": "inline-flex", "alignItems": "center", "minHeight": "46px", "padding": "0 22px", "borderRadius": "10px", "background": "var(--plein)", "color": "var(--sur-plein)", "fontSize": "15px", "fontWeight": "600", "textDecoration": "none" }}>
                   {"Ouvrir mon garage"}
                 </a>
                 </>

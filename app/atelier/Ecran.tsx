@@ -257,7 +257,7 @@ export default function Ecran() {
   ];
 
   return (
-    <div ref={page} className={s.page} data-dedans={!!ouverte} onPointerMove={eclairer} onPointerLeave={() => monde.current?.style.setProperty("--mo", "0")}
+    <div ref={page} data-nuit="page" className={s.page} data-dedans={!!ouverte} onPointerMove={eclairer} onPointerLeave={() => monde.current?.style.setProperty("--mo", "0")}
       onDragOver={(e) => { if (e.dataTransfer.types.includes("Files")) { e.preventDefault(); setSurvol(true); } }} onDragLeave={(e) => { if (!e.relatedTarget) setSurvol(false); }}
       onDrop={(e) => { e.preventDefault(); setSurvol(false); deposer([...e.dataTransfer.files]); }}>
       <input ref={fichier} type="file" hidden multiple accept={ACCEPTES} onChange={(e) => { deposer([...(e.target.files ?? [])]); e.target.value = ""; }} />

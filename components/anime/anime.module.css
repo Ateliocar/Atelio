@@ -3,7 +3,7 @@
 .nombre { font-variant-numeric: tabular-nums; }
 
 .coeur { position: relative; display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 14px 0 11px; border: 0; border-radius: 22px; background: var(--creux); color: var(--texte-2); font: 600 15px Inter, sans-serif; cursor: pointer; }
-.coeur[aria-pressed="true"] { color: #ff8f9c; }
+.coeur[aria-pressed="true"] { color: #c73349; }
 .coeur svg { transition: scale 0.7s var(--rebond); }
 .coeur:active svg { scale: 0.78; transition-duration: 0.12s; }
 .coeur[aria-pressed="true"] svg { animation: bat 0.8s 0.35s var(--rebond) both; }
@@ -12,7 +12,7 @@
 .coeur[aria-pressed="true"] .niveau { translate: 0 -8px; }
 .vague { fill: #ff5d73; animation: vague 1.1s linear infinite; }
 @keyframes vague { to { transform: translateX(12px); } }
-.coeur > i { position: absolute; left: 24px; top: 50%; width: 5px; height: 5px; margin: -2px; border-radius: 50%; background: #ff8f9c; opacity: 0; }
+.coeur > i { position: absolute; left: 24px; top: 50%; width: 5px; height: 5px; margin: -2px; border-radius: 50%; background: #c73349; opacity: 0; }
 .coeur[aria-pressed="true"] > i { animation: goutte 0.75s 0.42s cubic-bezier(0.1, 0.8, 0.3, 1) both; }
 @keyframes goutte { 0% { opacity: 1; transform: rotate(var(--a)) translateY(-8px); } 100% { opacity: 0; transform: rotate(var(--a)) translateY(-27px) scale(0.3); } }
 

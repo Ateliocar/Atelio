@@ -563,7 +563,7 @@ export default class Ecran extends Component {
                   {"L’atelier peut publier mon avis avec mon prénom"}
                 </label>
                 {" "}
-                <button type="button" onClick={v.sendAvis} style={{ "marginTop": "12px", "width": "100%", "minHeight": "46px", "borderRadius": "12px", "border": "0", "background": "var(--laiton)", "color": "var(--sur-plein)", "fontSize": "15px", "fontWeight": "700" }}>
+                <button type="button" onClick={v.sendAvis} style={{ "marginTop": "12px", "width": "100%", "minHeight": "46px", "borderRadius": "12px", "border": "0", "background": "var(--plein)", "color": "var(--sur-plein)", "fontSize": "15px", "fontWeight": "700" }}>
                   {"Envoyer mes réponses"}
                 </button>
                 {" "}

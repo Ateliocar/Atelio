@@ -1,10 +1,25 @@
 /*
- * Le style du site : sombre, neutre, à plat. Une seule couleur d'accent (la menthe), le laiton pour ce qui attend.
+ * Le style du site : fond blanc, texte sombre, à plat. Une seule couleur d'accent (le vert), le laiton pour ce qui attend.
  * Les écrans écrivent leurs couleurs avec ces variables (style={{ color: "var(--texte)" }}).
  * Pas d'effet décoratif : une animation ne sert qu'à montrer ce qui vient de changer.
  */
 :root {
-  color-scheme: dark;
+  color-scheme: light;
+  --fond: #ffffff; --carte: #ffffff; --creux: #f4f6f5; --relief: #e2e7e5; --panneau: #f4f6f5;
+  --texte: #17201d; --texte-2: #414c48; --texte-3: #5c6864; --texte-4: #6d7874;
+  --trait: #e3e7e5; --trait-fort: #c6cecb;
+  --vert: #17694d; --vert-doux: #e7f3ed; --vert-trait: #2c8a68; --plein: #17694d; --sur-plein: #ffffff;
+  --laiton: #875907; --laiton-doux: #fbf3e1; --rouge: #b3372c; --rouge-doux: #fcebe9; --rouge-plein: #b9473d; --bleu: #27608c; --bleu-doux: #e8f1f8;
+  --verre: rgba(255, 255, 255, 0.95);
+  --ombre: 0 0 0 1px var(--trait);
+  --ombre-haute: 0 0 0 1px var(--trait-fort);
+  --souple: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --rebond: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --rebond-doux: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+/* La vue du dessus est une image de nuit : elle seule garde les couleurs sombres. */
+[data-nuit] {
+  color-scheme: dark; color: var(--texte);
   --fond: #0e1211; --carte: #151a19; --creux: #1d2322; --relief: #2b3331; --panneau: #151a19;
   --texte: #eef1f0; --texte-2: #c3cac7; --texte-3: #99a29f; --texte-4: #7f8986;
   --trait: rgba(226, 238, 233, 0.1); --trait-fort: rgba(226, 238, 233, 0.2);
@@ -13,10 +28,8 @@
   --verre: rgba(21, 26, 25, 0.94);
   --ombre: 0 0 0 1px var(--trait);
   --ombre-haute: 0 0 0 1px var(--trait-fort);
-  --souple: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --rebond: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --rebond-doux: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
+html:has([data-nuit="page"]), html:has([data-nuit="page"]) body { background: #0e1211; }
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 24px; background: var(--fond); }
 body { margin: 0; background: var(--fond); color: var(--texte); font-family: Inter, system-ui, sans-serif; }
@@ -63,7 +76,7 @@ a { color: var(--vert); }
 .pg :is(button, a) { transition: background-color 0.15s, color 0.15s, border-color 0.15s; }
 .pg :is(a, button)[style*="background: var(--plein)"]:hover { filter: brightness(1.07); }
 .pg button:disabled { opacity: 0.45; cursor: default; }
-/* Sur un fond clair (menthe, laiton), le texte est toujours sombre. */
+/* Sur un fond plein (vert, laiton), le texte est toujours celui prévu pour. */
 .pg :is([style*="background: var(--plein)"], [style*="background: var(--vert);"], [style*="background: var(--laiton)"]) { color: var(--sur-plein) !important; }
 
 /* ---- L'onglet choisi ---- */
@@ -76,13 +89,13 @@ html body [data-onglets] > :is([aria-pressed="true"], [aria-selected="true"], [a
 .onglets-client [aria-current] { border-color: var(--vert); color: var(--texte); }
 
 /* ---- Champs et tableaux ---- */
-.pg :is(input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea) { background: var(--creux) !important; color: var(--texte); border: 1px solid var(--trait-fort) !important; border-radius: 8px !important; }
-.pg :is(input, select, textarea):focus { outline: none; border-color: var(--vert) !important; box-shadow: 0 0 0 3px rgba(139, 208, 178, 0.18); }
+.pg :is(input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea) { background: var(--fond) !important; color: var(--texte); border: 1px solid var(--trait-fort) !important; border-radius: 8px !important; }
+.pg :is(input, select, textarea):focus { outline: none; border-color: var(--vert) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--vert) 18%, transparent); }
 .pg input:is([type="checkbox"], [type="radio"], [type="range"]) { accent-color: var(--vert); }
 .pg ::placeholder { color: var(--texte-4); }
 .pg :is(td, th) { padding: 13px 12px; text-align: left; border-bottom: 1px solid var(--trait); font-size: 15px; vertical-align: middle; }
 .pg th { font-size: 14px; color: var(--texte-3) !important; font-weight: 500 !important; }
-.pg tbody tr:hover { background: rgba(255, 255, 255, 0.02); }
+.pg tbody tr:hover { background: color-mix(in srgb, var(--creux) 55%, transparent); }
 .f { display: flex; flex-direction: column; gap: 7px; font-size: 14.5px; font-weight: 500; }
 .f :is(input, select) { min-height: 48px; padding: 0 14px; font-size: 16px; }
 .f textarea { padding: 11px 14px; font-size: 16px; line-height: 1.45; resize: vertical; }

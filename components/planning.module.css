@@ -14,7 +14,7 @@
 button.case:hover { border-color: var(--vert-trait); }
 .case strong { display: block; font-weight: 600; }
 .case span { display: block; font-size: 12px; }
-.case i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35); }
+.case i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; box-shadow: 0 0 0 1px rgba(20, 35, 29, 0.25); }
 .case[data-genre="travail"] { background: var(--vert-doux); }
 .case[data-genre="attente"] { background: var(--laiton-doux); border: 1.5px dashed var(--laiton); }
 .case[data-genre="autre"] { background: var(--bleu-doux); }

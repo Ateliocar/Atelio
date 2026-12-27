@@ -77,7 +77,7 @@ const TM = [['Antoine R.', 'Direction', 'Mécanique M2, diagnostic', 'Compte dir
 const mk = () => 'AT-' + (1000 + Math.floor(Math.random() * 8999)) + '-' + 'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random() * 24)] + 'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random() * 24)];
 const teamList = s.added ? TM.concat([['Nadia K.', 'Collaboratrice', 'Sellerie, cuir', s.added]]) : TM;
 const team = teamList.map(m => { const pr = !!s.price[m[0]], code = s.codes[m[0]] || m[3];
-return { n: m[0], role: m[1], skills: m[2], code, codeBg: s.codes[m[0]] ? 'var(--creux)' : 'var(--creux)', price: pr, swBg: pr ? 'var(--vert)' : 'var(--texte)', swX: pr ? '25px' : '3px',
+return { n: m[0], role: m[1], skills: m[2], code, codeBg: s.codes[m[0]] ? 'var(--creux)' : 'var(--creux)', price: pr, swBg: pr ? 'var(--vert)' : 'var(--trait-fort)', swX: pr ? '25px' : '3px',
 togglePrice: () => this.setState({ price: Object.assign({}, s.price, { [m[0]]: !pr }) }),
 regen: () => { const c = mk(); this.setState({ codes: Object.assign({}, s.codes, { [m[0]]: c }), newCode: c, newFor: m[0] }); } }; });
 const pal = { ok: ['var(--vert-doux)', 'var(--vert)'], warn: ['var(--creux)', 'var(--vert)'], bad: ['var(--rouge-doux)', 'var(--rouge)'], info: ['var(--bleu-doux)', 'var(--bleu)'], mute: ['var(--creux)', 'var(--texte-2)'] };
@@ -134,7 +134,7 @@ createCode: () => { const c = mk(); this.setState({ added: c, adding: false, new
 newCode: s.newCode, newFor: s.newFor,
 kpiCards, kpiRows,
 cliList, cliSel, relGroups,
-autoRel: s.autoRel, autoBg: s.autoRel ? 'var(--vert)' : 'var(--texte)', autoX: s.autoRel ? '19px' : '3px', toggleAuto: () => this.setState({ autoRel: !s.autoRel }),
+autoRel: s.autoRel, autoBg: s.autoRel ? 'var(--vert)' : 'var(--trait-fort)', autoX: s.autoRel ? '19px' : '3px', toggleAuto: () => this.setState({ autoRel: !s.autoRel }),
 payments, flows,
 exported: s.exported, notExported: !s.exported, doExport: () => dire('facturation', 'L’export est parti chez votre comptable.') || this.setState({ exported: true }), habs, prod, equip, wastes, safety, stored, spots,
 autoMsgs, sites, impSteps,
@@ -773,7 +773,7 @@ export default class Ecran extends Component {
                       <input type="text" defaultValue="4 janv. 2027" style={{ "minHeight": "44px", "border": "1px solid var(--trait-fort)", "borderRadius": "12px", "padding": "0 10px", "fontSize": "15px", "boxSizing": "border-box" }} />
                     </label>
                     {" "}
-                    <button type="button" onClick={v.createCode} style={{ "minHeight": "44px", "borderRadius": "12px", "border": "0", "background": "var(--laiton)", "color": "var(--sur-plein)", "fontSize": "14px", "fontWeight": "700" }}>
+                    <button type="button" onClick={v.createCode} style={{ "minHeight": "44px", "borderRadius": "12px", "border": "0", "background": "var(--plein)", "color": "var(--sur-plein)", "fontSize": "14px", "fontWeight": "700" }}>
                       {"Créer et générer le code"}
                     </button>
                     {" "}
@@ -859,7 +859,7 @@ export default class Ecran extends Component {
                       <button type="button" style={{ "minHeight": "44px", "padding": "0 16px", "borderRadius": "12px", "border": "1px solid var(--trait)", "background": "transparent", "color": "var(--texte)", "fontWeight": "600" }}>
                         {"Imprimer"}
                       </button>
-                      <button type="button" style={{ "minHeight": "44px", "padding": "0 16px", "borderRadius": "12px", "border": "0", "background": "var(--laiton)", "color": "var(--sur-plein)", "fontWeight": "700" }}>
+                      <button type="button" style={{ "minHeight": "44px", "padding": "0 16px", "borderRadius": "12px", "border": "0", "background": "var(--plein)", "color": "var(--sur-plein)", "fontWeight": "700" }}>
                         {"Envoyer par SMS"}
                       </button>
                     </div>
@@ -3016,7 +3016,7 @@ export default class Ecran extends Component {
                       </strong>
                       <span style={{ "color": "var(--laiton)", "letterSpacing": "2px" }} aria-label="3 étoiles sur 5">
                         {"★★★"}
-                        <span style={{ "color": "var(--texte)" }}>
+                        <span style={{ "color": "var(--trait-fort)" }}>
                           {"★★"}
                         </span>
                       </span>

@@ -24,6 +24,7 @@ Tout suit un seul parcours : arrivée au comptoir, contrôle et travaux à l’a
 ## Technique
 
 - [Next.js](https://nextjs.org) (App Router) + React + TypeScript, prêt pour [Vercel](https://vercel.com).
+- Style : fond blanc, couleurs dans `app/theme.css`. La vue du dessus (`/atelier`) reste sombre.
 - Chaque écran est dans `app/<page>/` : `page.tsx` (titre de la page), `Ecran.tsx` (l’écran, en React), `styles.ts` (ses styles et animations).
 - `maquette/` garde les fichiers d’origine de la maquette, et `scripts/convertir-maquette.mjs` les a transformés en pages. Relancer ce script **écrase** les écrans : à ne faire que tant qu’ils n’ont pas été modifiés à la main.
 - La vidéo de présentation est dans `public/video/`. Elle montre l’ancien style : elle n’est plus affichée sur le site.

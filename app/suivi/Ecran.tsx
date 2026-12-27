@@ -211,7 +211,7 @@ export default class Ecran extends Component {
                         </strong>
                       </div>
                       {" "}
-                      <button type="button" onClick={a?.sign} style={{ "minHeight": "46px", "borderRadius": "10px", "border": "0", "background": "var(--laiton)", "color": "var(--sur-plein)", "fontSize": "15px", "fontWeight": "600" }}>
+                      <button type="button" onClick={a?.sign} style={{ "minHeight": "46px", "borderRadius": "10px", "border": "0", "background": "var(--plein)", "color": "var(--sur-plein)", "fontSize": "15px", "fontWeight": "600" }}>
                         {"Signer et passer au paiement"}
                       </button>
                       {" "}
@@ -479,7 +479,7 @@ export default class Ecran extends Component {
                     {" "}
                     {p?.canPay ? (
                       <>
-                      <button type="button" onClick={p?.open} style={{ "minHeight": "44px", "padding": "0 18px", "borderRadius": "10px", "border": "0", "background": "var(--laiton)", "color": "var(--sur-plein)", "fontSize": "14px", "fontWeight": "700" }}>
+                      <button type="button" onClick={p?.open} style={{ "minHeight": "44px", "padding": "0 18px", "borderRadius": "10px", "border": "0", "background": "var(--plein)", "color": "var(--sur-plein)", "fontSize": "14px", "fontWeight": "700" }}>
                         {"Payer"}
                       </button>
                       </>
@@ -640,7 +640,7 @@ export default class Ecran extends Component {
                 <input type="text" value={v.draft} onChange={v.type} placeholder="Écrire au garage…" style={{ "flex": "1", "minHeight": "46px", "border": "1px solid var(--trait-fort)", "borderRadius": "12px", "padding": "0 12px", "fontSize": "15px", "boxSizing": "border-box" }} />
               </label>
               {" "}
-              <button type="button" onClick={v.send} style={{ "minHeight": "46px", "padding": "0 16px", "borderRadius": "10px", "border": "0", "background": "var(--laiton)", "color": "var(--sur-plein)", "fontSize": "15px", "fontWeight": "600" }}>
+              <button type="button" onClick={v.send} style={{ "minHeight": "46px", "padding": "0 16px", "borderRadius": "10px", "border": "0", "background": "var(--plein)", "color": "var(--sur-plein)", "fontSize": "15px", "fontWeight": "600" }}>
                 {"Envoyer"}
               </button>
               {" "}

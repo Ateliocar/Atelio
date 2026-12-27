@@ -1,6 +1,6 @@
 .pile { position: fixed; z-index: 1000; top: max(12px, env(safe-area-inset-top)); left: 50%; width: min(390px, calc(100vw - 20px)); translate: -50% 0; display: grid; pointer-events: none; }
-.bulle { grid-area: 1 / 1; align-self: start; pointer-events: auto; touch-action: none; user-select: none; border-radius: 14px; overflow: hidden; color: #f3f7f5; font-family: Inter, system-ui, sans-serif;
-  background: var(--creux); box-shadow: 0 0 0 1px var(--trait-fort), 0 16px 40px -12px rgba(0, 0, 0, 0.7);
+.bulle { grid-area: 1 / 1; align-self: start; pointer-events: auto; touch-action: none; user-select: none; border-radius: 14px; overflow: hidden; color: var(--texte); font-family: Inter, system-ui, sans-serif;
+  background: var(--carte); box-shadow: 0 0 0 1px var(--trait-fort), 0 16px 40px -12px rgba(20, 35, 29, 0.35);
   translate: 0 calc(var(--rang) * 13px + var(--tire)); scale: calc(1 - var(--rang) * 0.055); transform-origin: 50% 0; transition: translate 0.6s var(--rebond), scale 0.6s var(--rebond), opacity 0.3s; animation: arrive 0.3s var(--rebond) both; }
 .bulle[data-tire="true"] { transition: none; }
 .bulle.bulle[data-sort="true"] { opacity: 0; transition: opacity 0.2s; }
@@ -12,13 +12,13 @@
 .texte { min-width: 0; font-size: 15px; line-height: 1.33; }
 .texte b { display: block; font-weight: 600; }
 .texte > span { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
-.corps small { align-self: start; font-size: 13px; color: rgba(235, 245, 240, 0.62); padding-top: 1px; }
-.actions { display: flex; border-top: 0.5px solid rgba(255, 255, 255, 0.14); }
-.actions button { flex: 1; min-height: 46px; border: 0; background: none; color: #dfe9e4; font: inherit; font-size: 15px; cursor: pointer; transition: background-color 0.2s; }
-.actions button + button { border-left: 0.5px solid rgba(255, 255, 255, 0.14); }
+.corps small { align-self: start; font-size: 13px; color: var(--texte-3); padding-top: 1px; }
+.actions { display: flex; border-top: 0.5px solid var(--trait); }
+.actions button { flex: 1; min-height: 46px; border: 0; background: none; color: var(--texte-2); font: inherit; font-size: 15px; cursor: pointer; transition: background-color 0.2s; }
+.actions button + button { border-left: 0.5px solid var(--trait); }
 .actions button[data-fort="true"] { color: var(--vert); font-weight: 600; }
-.actions button:hover { background: rgba(255, 255, 255, 0.08); }
-.actions button:active { background: rgba(255, 255, 255, 0.16); }
+.actions button:hover { background: var(--creux); }
+.actions button:active { background: var(--relief); }
 @media (prefers-reduced-motion: reduce) { .bulle, .corps { animation: none; transition: opacity 0.2s; } }
 /* Sur un ordinateur, elles restent en bas à droite, hors du travail en cours. */
 @media (min-width: 761px) { .pile { top: auto; bottom: 20px; left: auto; right: 20px; translate: 0; } .bulle { align-self: end; translate: 0 calc(var(--rang) * -13px); transform-origin: 50% 100%; } @keyframes arrive { from { translate: 0 24px; opacity: 0; } } }
