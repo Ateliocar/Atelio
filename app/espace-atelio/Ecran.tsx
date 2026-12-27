@@ -251,7 +251,7 @@ export default class Ecran extends Component {
           </div>
           {" "}
           <h2 style={{ "margin": "0 0 10px", "fontSize": "18px", "fontWeight": "600" }}>
-            {"Par formule"}
+            {"Par abonnement"}
           </h2>
           {" "}
           <div style={{ "overflowX": "auto", "background": "var(--carte)", "border": "1px solid var(--trait)", "borderRadius": "20px", "boxShadow": "0 1px 2px rgba(0,0,0,.03), 0 18px 40px -22px rgba(0,0,0,.16)" }}>
@@ -259,7 +259,7 @@ export default class Ecran extends Component {
               <thead>
                 <tr>
                   <th>
-                    {"Formule"}
+                    {"Abonnement"}
                   </th>
                   <th>
                     {"Garages"}
@@ -278,37 +278,18 @@ export default class Ecran extends Component {
               <tbody>
                 <tr>
                   <td style={{ "fontWeight": "600" }}>
-                    {"Essentiel"}
+                    {"Atelio"}
                   </td>
                   <td>
-                    {"14"}
-                  </td>
-                  <td>
-                    <strong>
-                      {"+38"}
-                    </strong>
-                  </td>
-                  <td>
-                    {"84 %"}
-                  </td>
-                  <td style={{ "fontSize": "13px", "color": "var(--texte-2)" }}>
-                    {"Veut le stock sans passer en Pro"}
-                  </td>
-                </tr>
-                <tr>
-                  <td style={{ "fontWeight": "600" }}>
-                    {"Pro"}
-                  </td>
-                  <td>
-                    {"29"}
+                    {"38"}
                   </td>
                   <td>
                     <strong>
-                      {"+55"}
+                      {"+49"}
                     </strong>
                   </td>
                   <td>
-                    {"91 %"}
+                    {"88 %"}
                   </td>
                   <td style={{ "fontSize": "13px", "color": "var(--texte-2)" }}>
                     {"Commande des pièces très appréciée"}
@@ -316,21 +297,21 @@ export default class Ecran extends Component {
                 </tr>
                 <tr>
                   <td style={{ "fontWeight": "600" }}>
-                    {"Atelier+"}
+                    {"Atelio avec téléphones"}
                   </td>
                   <td>
-                    {"6"}
+                    {"11"}
                   </td>
                   <td>
                     <strong>
-                      {"+50"}
+                      {"+40"}
                     </strong>
                   </td>
                   <td>
-                    {"89 %"}
+                    {"85 %"}
                   </td>
                   <td style={{ "fontSize": "13px", "color": "var(--texte-2)" }}>
-                    {"Demande un export paie plus détaillé"}
+                    {"Téléphones prêts dès le premier jour"}
                   </td>
                 </tr>
                 <tr>

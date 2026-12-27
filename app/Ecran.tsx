@@ -15,10 +15,11 @@ const PUBLICS = [
   ["Les mécaniciens", "Ils ont leurs voitures et leurs points de contrôle sur leur téléphone, sans les prix."],
   ["Les clients", "Ils retrouvent leur facture, l’état de leur voiture et un dossier à montrer le jour de la revente."],
 ];
-const FORMULES: [nom: string, mois: number, points: string[]][] = [
-  ["Essentiel", 29, ["Planning de l’atelier", "Devis et factures, facture électronique incluse", "Compte client gratuit", "Rendez-vous en ligne"]],
-  ["Pro", 59, ["Tout Essentiel", "Pièces à commander et stock", "SMS et e-mails automatiques", "Téléphone des collaborateurs"]],
-  ["Atelier+", 99, ["Tout Pro", "Plusieurs garages sous un compte", "Variables de paie", "Support prioritaire et reprise de vos données"]],
+// Deux abonnements complets : aucune fonction n'est réservée à l'un des deux (choix de marin, 27 déc. 2026).
+// Le prix de 59 € est provisoire. Sans prix (null), l'abonnement est sur devis.
+const ABONNEMENTS: { nom: string; mois: number | null; resume: string; points: string[] }[] = [
+  { nom: "Atelio", mois: 59, resume: "Tout le logiciel, sur vos propres appareils.", points: ["Comptoir, clés avec QR code et planning", "Devis, factures et pièces à commander", "Points de contrôle sur le téléphone des mécaniciens", "Compte client et dossier de revente", "Toutes les nouveautés, sans supplément"] },
+  { nom: "Atelio avec téléphones", mois: null, resume: "Le même logiciel complet, avec les téléphones de l’équipe.", points: ["Tout ce que contient l’abonnement Atelio", "Des téléphones achetés pour votre équipe", "Atelio déjà installé et réglé dessus", "Envoyés à votre garage, prêts à servir"] },
 ];
 const QUESTIONS = [
   ["Est-ce que ça marche pour mon garage ?", "Atelio sert aux garages d’entretien courant et aux ateliers de voitures de collection. Vous choisissez votre activité à l’inscription, les écrans s’y adaptent."],
@@ -55,17 +56,18 @@ export default function Ecran() {
         </section>
 
         <section className={s.bloc} id="tarifs">
-          <div className={s.haut}><h2>Tarifs</h2><div className={s.duree} role="group" aria-label="Durée"><button type="button" aria-pressed={!an} onClick={() => setAn(false)}>Par mois</button><button type="button" aria-pressed={an} onClick={() => setAn(true)}>Par an, 2 mois offerts</button></div></div>
-          <p className={s.lancement}><b>Offre de lancement : 19,99 € HT par mois, à vie,</b> pour les 100 premiers garages, avec toute la formule Pro.</p>
-          <div className={s.formules}>{FORMULES.map(([nom, mois, points]) => (
+          <div className={s.haut}><h2>Deux abonnements, tous les deux complets</h2><div className={s.duree} role="group" aria-label="Durée"><button type="button" aria-pressed={!an} onClick={() => setAn(false)}>Par mois</button><button type="button" aria-pressed={an} onClick={() => setAn(true)}>Par an, 2 mois offerts</button></div></div>
+          <p className={s.lancement}><b>Offre de lancement : 19,99 € HT par mois, à vie,</b> pour les 100 premiers garages, avec l’abonnement Atelio.</p>
+          <div className={s.formules}>{ABONNEMENTS.map(({ nom, mois, resume, points }) => (
             <article key={nom}>
               <h3>{nom}</h3>
-              <p className={s.prix}><b>{an ? mois * 10 : mois} €</b> HT {an ? "par an" : "par mois"}</p>
+              <p className={s.prix}>{mois === null ? <b>Sur devis</b> : <><b>{an ? mois * 10 : mois} €</b> HT {an ? "par an" : "par mois"}, prix provisoire</>}</p>
+              <p className={s.resume}>{resume}</p>
               <ul>{points.map((p) => <li key={p}>{p}</li>)}</ul>
-              <a href="/inscription" className={nom === "Pro" ? s.fort : s.second}>Essayer {nom}</a>
+              <a href="/inscription" className={mois === null ? s.second : s.fort}>Essayer 30 jours</a>
             </article>
           ))}</div>
-          <p className={s.petit}>30 jours d’essai, sans engagement.</p>
+          <p className={s.petit}>30 jours d’essai, sans engagement. Le devis des téléphones se fait pendant l’appel de démarrage, selon la taille de votre équipe.</p>
         </section>
 
         <section className={s.bloc}>
