@@ -16,7 +16,7 @@ const PUBLICS = [
   ["Les clients", "Ils retrouvent leur facture, l’état de leur voiture et un dossier à montrer le jour de la revente."],
 ];
 // Deux abonnements complets : aucune fonction n'est réservée à l'un des deux (choix de marin, 27 déc. 2026).
-// Le prix de 59 € est provisoire. Sans prix (null), l'abonnement est sur devis.
+// 59 € validé par marin. Sans prix (null), l'abonnement est sur devis.
 const ABONNEMENTS: { nom: string; mois: number | null; resume: string; points: string[] }[] = [
   { nom: "Atelio", mois: 59, resume: "Tout le logiciel, sur vos propres appareils.", points: ["Comptoir, clés avec QR code et planning", "Devis, factures et pièces à commander", "Points de contrôle sur le téléphone des mécaniciens", "Compte client et dossier de revente", "Toutes les nouveautés, sans supplément"] },
   { nom: "Atelio avec téléphones", mois: null, resume: "Le même logiciel complet, avec les téléphones de l’équipe.", points: ["Tout ce que contient l’abonnement Atelio", "Des téléphones achetés pour votre équipe", "Atelio déjà installé et réglé dessus", "Envoyés à votre garage, prêts à servir"] },
@@ -61,7 +61,7 @@ export default function Ecran() {
           <div className={s.formules}>{ABONNEMENTS.map(({ nom, mois, resume, points }) => (
             <article key={nom}>
               <h3>{nom}</h3>
-              <p className={s.prix}>{mois === null ? <b>Sur devis</b> : <><b>{an ? mois * 10 : mois} €</b> HT {an ? "par an" : "par mois"}, prix provisoire</>}</p>
+              <p className={s.prix}>{mois === null ? <b>Sur devis</b> : <><b>{an ? mois * 10 : mois} €</b> HT {an ? "par an" : "par mois"}</>}</p>
               <p className={s.resume}>{resume}</p>
               <ul>{points.map((p) => <li key={p}>{p}</li>)}</ul>
               <a href="/inscription" className={mois === null ? s.second : s.fort}>Essayer 30 jours</a>

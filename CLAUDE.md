@@ -14,5 +14,5 @@
 - `lib/atelier/plan.ts` et `scripts/atelier/vue_dessus.py` décrivent le même bâtiment : garder les deux d'accord. Après un changement de murs, relancer le rendu (Blender, environ 45 min) puis `images.py`.
 - Notifications : toujours `notifier()` de `lib/bulles.ts` (bulle façon téléphone), jamais un encart. Animations communes dans `components/anime/`.
 - Règle métier : ne jamais afficher de durée de travaux au client avant le devis.
-- Abonnements (marin, 27 déc. 2026) : deux, tous les deux complets, avec toutes les mises à jour. Aucune fonction réservée à une formule. « Atelio » (59 € HT/mois, provisoire) et « Atelio avec téléphones » (téléphones achetés, configurés et envoyés par marin ; sur devis). Seule source : `ABONNEMENTS` dans `app/Ecran.tsx`.
+- Abonnements (marin, 27 déc. 2026) : deux, tous les deux complets, avec toutes les mises à jour. Aucune fonction réservée à une formule. « Atelio » (59 € HT/mois, validé) et « Atelio avec téléphones » (téléphones achetés, configurés et envoyés par marin ; sur devis). `/collaborateur` s'installe sur Android grâce à `public/mecanicien.webmanifest`. Seule source : `ABONNEMENTS` dans `app/Ecran.tsx`.
 - Prévu : Supabase (comptes, données, photos), Stripe (abonnements), déploiement Vercel.

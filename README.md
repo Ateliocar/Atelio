@@ -77,4 +77,4 @@ Puis ouvrir http://localhost:3000.
 
 1. Mise en ligne automatique avec Vercel (relié à ce dépôt).
 2. Comptes et données avec Supabase (connexion direction / collaborateur par code / client par e-mail + code de suivi).
-3. Abonnements avec Stripe (deux abonnements complets : Atelio, 59 € HT/mois, prix provisoire ; Atelio avec téléphones, sur devis ; offre de lancement 19,99 € à confirmer).
+3. Abonnements avec Stripe (deux abonnements complets : Atelio, 59 € HT/mois ; Atelio avec téléphones, sur devis ; offre de lancement 19,99 € à confirmer).
